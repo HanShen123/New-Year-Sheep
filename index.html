@@ -79,6 +79,16 @@
         .yuanbao-drop {
             animation: yuanbaoDrop var(--dur, 1.5s) cubic-bezier(0.25, 0.46, 0.45, 0.94) var(--delay, 0s) forwards;
         }
+        @keyframes stageShake {
+            0%, 100% { transform: translate(0, 0); }
+            20% { transform: translate(-4px, 2px); }
+            40% { transform: translate(4px, -2px); }
+            60% { transform: translate(-3px, -1px); }
+            80% { transform: translate(3px, 1px); }
+        }
+        .stage-shake {
+            animation: stageShake 0.35s ease-out;
+        }
     </style>
 </head>
 <body class="min-h-screen w-full flex flex-col justify-between bg-gradient-to-b from-red-950 via-red-800 to-red-900 text-amber-50 overflow-x-hidden">
@@ -205,7 +215,9 @@
                         <ellipse cx="122" cy="130" rx="8" ry="5" fill="#fb7185" opacity="0.65"/>
                         <ellipse cx="178" cy="130" rx="8" ry="5" fill="#fb7185" opacity="0.65"/>
                         <path d="M 145 128 L 155 128 L 150 134 Z" fill="#fda4af"/>
-                        <path id="sheep-mouth" d="M 141 139 Q 150 147 159 139" fill="none" stroke="#78350f" stroke-width="2.5" stroke-linecap="round"/>
+                        <g id="sheep-mouth-group">
+                            <path id="sheep-mouth" d="M 141 139 Q 150 147 159 139" fill="none" stroke="#78350f" stroke-width="2.5" stroke-linecap="round"/>
+                        </g>
                     </g>
 
                     <!-- Headwear Layer -->
@@ -243,23 +255,27 @@
             
             <!-- Category Tabs -->
             <div class="flex items-center justify-between gap-1.5 overflow-x-auto no-scrollbar pb-3 border-b border-amber-500/20">
-                <button type="button" onclick="switchTab('outfits')" id="tab-outfits" class="tab-btn flex-1 min-w-[72px] py-2 px-3 rounded-xl text-xs sm:text-sm font-bold transition flex flex-col items-center gap-1 bg-amber-500 text-red-950 shadow-md">
+                <button type="button" onclick="switchTab('outfits')" id="tab-outfits" class="tab-btn flex-1 min-w-[64px] py-2 px-2.5 rounded-xl text-xs sm:text-sm font-bold transition flex flex-col items-center gap-1 bg-amber-500 text-red-950 shadow-md">
                     <span class="text-base">👘</span>
                     <span id="tab-label-outfits">Clothes</span>
                 </button>
-                <button type="button" onclick="switchTab('hats')" id="tab-hats" class="tab-btn flex-1 min-w-[72px] py-2 px-3 rounded-xl text-xs sm:text-sm font-bold transition flex flex-col items-center gap-1 bg-red-900/60 text-amber-200 hover:bg-red-800/80">
+                <button type="button" onclick="switchTab('hats')" id="tab-hats" class="tab-btn flex-1 min-w-[64px] py-2 px-2.5 rounded-xl text-xs sm:text-sm font-bold transition flex flex-col items-center gap-1 bg-red-900/60 text-amber-200 hover:bg-red-800/80">
                     <span class="text-base">👑</span>
                     <span id="tab-label-hats">Hats</span>
                 </button>
-                <button type="button" onclick="switchTab('props')" id="tab-props" class="tab-btn flex-1 min-w-[72px] py-2 px-3 rounded-xl text-xs sm:text-sm font-bold transition flex flex-col items-center gap-1 bg-red-900/60 text-amber-200 hover:bg-red-800/80">
+                <button type="button" onclick="switchTab('emotions')" id="tab-emotions" class="tab-btn flex-1 min-w-[64px] py-2 px-2.5 rounded-xl text-xs sm:text-sm font-bold transition flex flex-col items-center gap-1 bg-red-900/60 text-amber-200 hover:bg-red-800/80">
+                    <span class="text-base">😊</span>
+                    <span id="tab-label-emotions">Mood</span>
+                </button>
+                <button type="button" onclick="switchTab('props')" id="tab-props" class="tab-btn flex-1 min-w-[64px] py-2 px-2.5 rounded-xl text-xs sm:text-sm font-bold transition flex flex-col items-center gap-1 bg-red-900/60 text-amber-200 hover:bg-red-800/80">
                     <span class="text-base">🧧</span>
                     <span id="tab-label-props">Props</span>
                 </button>
-                <button type="button" onclick="switchTab('wool')" id="tab-wool" class="tab-btn flex-1 min-w-[72px] py-2 px-3 rounded-xl text-xs sm:text-sm font-bold transition flex flex-col items-center gap-1 bg-red-900/60 text-amber-200 hover:bg-red-800/80">
+                <button type="button" onclick="switchTab('wool')" id="tab-wool" class="tab-btn flex-1 min-w-[64px] py-2 px-2.5 rounded-xl text-xs sm:text-sm font-bold transition flex flex-col items-center gap-1 bg-red-900/60 text-amber-200 hover:bg-red-800/80">
                     <span class="text-base">🎨</span>
                     <span id="tab-label-wool">Color</span>
                 </button>
-                <button type="button" onclick="switchTab('scene')" id="tab-scene" class="tab-btn flex-1 min-w-[72px] py-2 px-3 rounded-xl text-xs sm:text-sm font-bold transition flex flex-col items-center gap-1 bg-red-900/60 text-amber-200 hover:bg-red-800/80">
+                <button type="button" onclick="switchTab('scene')" id="tab-scene" class="tab-btn flex-1 min-w-[64px] py-2 px-2.5 rounded-xl text-xs sm:text-sm font-bold transition flex flex-col items-center gap-1 bg-red-900/60 text-amber-200 hover:bg-red-800/80">
                     <span class="text-base">🏮</span>
                     <span id="tab-label-scene">Scene</span>
                 </button>
@@ -286,6 +302,7 @@
             outfit: 'tang_red',
             hat: 'mandarin',
             eyewear: 'none',
+            emotion: 'happy',
             prop: 'hongbao',
             wool: 'white',
             scene: 'crimson'
@@ -305,6 +322,7 @@
                 tabs: {
                     outfits: 'Clothes',
                     hats: 'Hats',
+                    emotions: 'Mood',
                     props: 'Props',
                     wool: 'Color',
                     scene: 'Scene'
@@ -335,6 +353,7 @@
                 tabs: {
                     outfits: '服饰',
                     hats: '头饰',
+                    emotions: '表情',
                     props: '道具',
                     wool: '毛色',
                     scene: '背景'
@@ -374,6 +393,16 @@
                 { id: 'blossom', name: 'Plum Flower', nameZh: '梅花', icon: '🌺' },
                 { id: 'sunglasses', name: 'Cool Shades', nameZh: '酷墨镜', icon: '😎', isEyewear: true },
                 { id: 'glasses', name: 'Scholar', nameZh: '书生镜', icon: '🤓', isEyewear: true }
+            ],
+            emotions: [
+                { id: 'happy', name: 'Happy', nameZh: '开心', icon: '😊' },
+                { id: 'joyful', name: 'Laughing', nameZh: '大笑', icon: '😄' },
+                { id: 'wink', name: 'Wink', nameZh: '眨眼', icon: '😉' },
+                { id: 'starry', name: 'Starry', nameZh: '星星眼', icon: '🤩' },
+                { id: 'love', name: 'In Love', nameZh: '爱心眼', icon: '😍' },
+                { id: 'wealthy', name: 'Rich', nameZh: '财迷眼', icon: '🤑' },
+                { id: 'sleepy', name: 'Sleepy', nameZh: '困倦', icon: '😴' },
+                { id: 'cheeky', name: 'Cheeky', nameZh: '调皮', icon: '😋' }
             ],
             props: [
                 { id: 'none', name: 'Hands Free', nameZh: '空手', icon: '👐' },
@@ -442,30 +471,166 @@
 
         // --- Shared Web Audio Context ---
         let sharedAudioCtx = null;
+        function getAudioCtx() {
+            const AudioCtx = window.AudioContext || window.webkitAudioContext;
+            if (!AudioCtx) return null;
+            if (!sharedAudioCtx) {
+                sharedAudioCtx = new AudioCtx();
+            }
+            if (sharedAudioCtx.state === 'suspended') {
+                sharedAudioCtx.resume();
+            }
+            return sharedAudioCtx;
+        }
+
         function playChime(freq = 523.25) {
             try {
-                const AudioCtx = window.AudioContext || window.webkitAudioContext;
-                if (!AudioCtx) return;
-                if (!sharedAudioCtx) {
-                    sharedAudioCtx = new AudioCtx();
-                }
-                if (sharedAudioCtx.state === 'suspended') {
-                    sharedAudioCtx.resume();
-                }
-                const osc = sharedAudioCtx.createOscillator();
-                const gain = sharedAudioCtx.createGain();
+                const ctx = getAudioCtx();
+                if (!ctx) return;
+                const osc = ctx.createOscillator();
+                const gain = ctx.createGain();
                 osc.type = 'sine';
-                osc.frequency.setValueAtTime(freq, sharedAudioCtx.currentTime);
-                osc.frequency.exponentialRampToValueAtTime(freq * 1.5, sharedAudioCtx.currentTime + 0.15);
-                gain.gain.setValueAtTime(0.15, sharedAudioCtx.currentTime);
-                gain.gain.exponentialRampToValueAtTime(0.001, sharedAudioCtx.currentTime + 0.35);
+                osc.frequency.setValueAtTime(freq, ctx.currentTime);
+                osc.frequency.exponentialRampToValueAtTime(freq * 1.5, ctx.currentTime + 0.15);
+                gain.gain.setValueAtTime(0.15, ctx.currentTime);
+                gain.gain.exponentialRampToValueAtTime(0.001, ctx.currentTime + 0.35);
                 osc.connect(gain);
-                gain.connect(sharedAudioCtx.destination);
+                gain.connect(ctx.destination);
                 osc.start();
-                osc.stop(sharedAudioCtx.currentTime + 0.35);
+                osc.stop(ctx.currentTime + 0.35);
             } catch (e) {
                 // Ignore audio errors on restricted devices
             }
+        }
+
+        // Booming Lion Dance Drum (Tanggu) synthesizer
+        function playDrumHit(intensity = 1.0) {
+            try {
+                const ctx = getAudioCtx();
+                if (!ctx) return;
+                const now = ctx.currentTime;
+
+                // Deep drum body thump
+                const osc = ctx.createOscillator();
+                const gain = ctx.createGain();
+                osc.type = 'triangle';
+                osc.frequency.setValueAtTime(155 * intensity, now);
+                osc.frequency.exponentialRampToValueAtTime(48, now + 0.22);
+
+                gain.gain.setValueAtTime(0.55 * intensity, now);
+                gain.gain.exponentialRampToValueAtTime(0.001, now + 0.38);
+
+                osc.connect(gain);
+                gain.connect(ctx.destination);
+                osc.start(now);
+                osc.stop(now + 0.4);
+
+                // Crisp drum-skin slap (short filtered noise burst)
+                const bufferSize = Math.floor(ctx.sampleRate * 0.08);
+                const noiseBuffer = ctx.createBuffer(1, bufferSize, ctx.sampleRate);
+                const data = noiseBuffer.getChannelData(0);
+                for (let i = 0; i < bufferSize; i++) {
+                    data[i] = (Math.random() * 2 - 1) * Math.exp(-i / (bufferSize * 0.25));
+                }
+                const noise = ctx.createBufferSource();
+                noise.buffer = noiseBuffer;
+                const filter = ctx.createBiquadFilter();
+                filter.type = 'bandpass';
+                filter.frequency.setValueAtTime(900, now);
+                const noiseGain = ctx.createGain();
+                noiseGain.gain.setValueAtTime(0.35 * intensity, now);
+                noiseGain.gain.exponentialRampToValueAtTime(0.001, now + 0.08);
+
+                noise.connect(filter);
+                filter.connect(noiseGain);
+                noiseGain.connect(ctx.destination);
+                noise.start(now);
+            } catch (e) {
+                // Ignore audio errors
+            }
+        }
+
+        // Resonant CNY Brass Gong & Cymbal crash for the final "Huat Ah!"
+        function playGongCrash() {
+            try {
+                const ctx = getAudioCtx();
+                if (!ctx) return;
+                const now = ctx.currentTime;
+
+                // Inharmonic metallic gong partials
+                const freqs = [220, 311, 415, 587, 740, 1046];
+                freqs.forEach((f, idx) => {
+                    const osc = ctx.createOscillator();
+                    const g = ctx.createGain();
+                    osc.type = idx % 2 === 0 ? 'sine' : 'triangle';
+                    osc.frequency.setValueAtTime(f, now);
+                    osc.frequency.exponentialRampToValueAtTime(f * 0.97, now + 1.1);
+                    g.gain.setValueAtTime(0.14 / (idx * 0.45 + 1), now);
+                    g.gain.exponentialRampToValueAtTime(0.001, now + 1.15);
+                    osc.connect(g);
+                    g.connect(ctx.destination);
+                    osc.start(now);
+                    osc.stop(now + 1.2);
+                });
+
+                // Shimmering cymbal wash
+                const bufferSize = Math.floor(ctx.sampleRate * 0.65);
+                const noiseBuffer = ctx.createBuffer(1, bufferSize, ctx.sampleRate);
+                const data = noiseBuffer.getChannelData(0);
+                for (let i = 0; i < bufferSize; i++) {
+                    data[i] = (Math.random() * 2 - 1) * Math.exp(-i / (bufferSize * 0.35));
+                }
+                const noise = ctx.createBufferSource();
+                noise.buffer = noiseBuffer;
+                const hp = ctx.createBiquadFilter();
+                hp.type = 'highpass';
+                hp.frequency.setValueAtTime(3200, now);
+                const nGain = ctx.createGain();
+                nGain.gain.setValueAtTime(0.22, now);
+                nGain.gain.exponentialRampToValueAtTime(0.001, now + 0.65);
+
+                noise.connect(hp);
+                hp.connect(nGain);
+                nGain.connect(ctx.destination);
+                noise.start(now);
+            } catch (e) {
+                // Ignore audio errors
+            }
+        }
+
+        // Preload and select the most natural human voice available on the device
+        let cachedVoices = [];
+        function loadVoices() {
+            if ('speechSynthesis' in window) {
+                cachedVoices = window.speechSynthesis.getVoices() || [];
+            }
+        }
+        loadVoices();
+        if ('speechSynthesis' in window && typeof window.speechSynthesis.onvoiceschanged !== 'undefined') {
+            window.speechSynthesis.onvoiceschanged = loadVoices;
+        }
+
+        function getBestHumanVoice() {
+            if (!cachedVoices.length) loadVoices();
+            if (!cachedVoices.length) return null;
+
+            const englishVoices = cachedVoices.filter(v => /^en/i.test(v.lang));
+            if (!englishVoices.length) return cachedVoices[0];
+
+            // Rank voices to favor natural/enhanced/neural human voices and avoid robotic ones
+            const scoreVoice = (v) => {
+                let score = 0;
+                const name = (v.name || '').toLowerCase();
+                const lang = (v.lang || '').toLowerCase();
+                if (/(premium|enhanced|natural|neural|siri)/i.test(name)) score += 50;
+                if (/(google|daniel|samantha|karen|rishi|moira|arthur|aaron|nicky|gordon)/i.test(name)) score += 30;
+                if (/en-(sg|my)/.test(lang)) score += 25;
+                if (/en-(gb|au|us)/.test(lang)) score += 15;
+                if (/(compact|espeak|novelty|bad|bells|boing|bubbles|cellos|whisper|zarvox|trinoids)/i.test(name)) score -= 100;
+                return score;
+            };
+
+            return [...englishVoices].sort((a, b) => scoreVoice(b) - scoreVoice(a))[0];
         }
 
         // --- Render Functions ---
@@ -490,6 +655,7 @@
                 if (state.activeTab === 'hats') {
                     isSelected = item.isEyewear ? state.eyewear === item.id : state.hat === item.id;
                 }
+                if (state.activeTab === 'emotions') isSelected = state.emotion === item.id;
                 if (state.activeTab === 'props') isSelected = state.prop === item.id;
                 if (state.activeTab === 'wool') isSelected = state.wool === item.id;
                 if (state.activeTab === 'scene') isSelected = state.scene === item.id;
@@ -534,6 +700,7 @@
                     state.hat = item.id;
                 }
             }
+            if (state.activeTab === 'emotions') state.emotion = item.id;
             if (state.activeTab === 'props') state.prop = item.id;
             if (state.activeTab === 'wool') state.wool = item.id;
             if (state.activeTab === 'scene') state.scene = item.id;
@@ -603,8 +770,91 @@
             if (legL) legL.setAttribute('fill', woolData.leg);
             if (legR) legR.setAttribute('fill', woolData.leg);
 
-            const mouthEl = document.getElementById('sheep-mouth');
-            if (mouthEl) mouthEl.setAttribute('stroke', woolData.mouth);
+            // 1b. Render Sheep Emotion (Eyes & Mouth)
+            const eyesGroup = document.getElementById('sheep-eyes');
+            const mouthGroup = document.getElementById('sheep-mouth-group');
+            const mColor = woolData.mouth;
+            const eColor = woolData.face === '#57534e' ? '#fef3c7' : '#18181b';
+
+            if (eyesGroup && mouthGroup) {
+                if (state.emotion === 'joyful') {
+                    eyesGroup.innerHTML = `
+                        <path d="M 124 120 Q 132 110 140 120" fill="none" stroke="${eColor}" stroke-width="3.2" stroke-linecap="round"/>
+                        <path d="M 160 120 Q 168 110 176 120" fill="none" stroke="${eColor}" stroke-width="3.2" stroke-linecap="round"/>
+                    `;
+                    mouthGroup.innerHTML = `
+                        <path d="M 138 137 Q 150 154 162 137 Z" fill="#ef4444" stroke="${mColor}" stroke-width="2.2" stroke-linejoin="round"/>
+                        <path d="M 144 146 Q 150 142 156 146" fill="none" stroke="#fda4af" stroke-width="2" stroke-linecap="round"/>
+                    `;
+                } else if (state.emotion === 'wink') {
+                    eyesGroup.innerHTML = `
+                        <circle cx="132" cy="118" r="6.5" fill="#18181b"/>
+                        <circle cx="134" cy="116" r="2.2" fill="#ffffff"/>
+                        <path d="M 161 118 Q 168 111 175 118" fill="none" stroke="${eColor}" stroke-width="3.2" stroke-linecap="round"/>
+                    `;
+                    mouthGroup.innerHTML = `
+                        <path d="M 141 139 Q 150 147 160 137" fill="none" stroke="${mColor}" stroke-width="2.5" stroke-linecap="round"/>
+                    `;
+                } else if (state.emotion === 'starry') {
+                    eyesGroup.innerHTML = `
+                        <polygon points="132,109 134.5,115 141,115.5 136,119.5 137.5,126 132,122.5 126.5,126 128,119.5 123,115.5 129.5,115" fill="#facc15" stroke="#b45309" stroke-width="1.2"/>
+                        <polygon points="168,109 170.5,115 177,115.5 172,119.5 173.5,126 168,122.5 162.5,126 164,119.5 159,115.5 165.5,115" fill="#facc15" stroke="#b45309" stroke-width="1.2"/>
+                    `;
+                    mouthGroup.innerHTML = `
+                        <ellipse cx="150" cy="143" rx="6" ry="5" fill="#ef4444" stroke="${mColor}" stroke-width="2"/>
+                    `;
+                } else if (state.emotion === 'love') {
+                    eyesGroup.innerHTML = `
+                        <path d="M 132 125 C 122 118 123 110 128 111 C 130 111.5 131.5 113 132 114.5 C 132.5 113 134 111.5 136 111 C 141 110 142 118 132 125 Z" fill="#f43f5e"/>
+                        <path d="M 168 125 C 158 118 159 110 164 111 C 166 111.5 167.5 113 168 114.5 C 168.5 113 170 111.5 172 111 C 177 110 178 118 168 125 Z" fill="#f43f5e"/>
+                    `;
+                    mouthGroup.innerHTML = `
+                        <path d="M 140 138 Q 150 149 160 138" fill="none" stroke="${mColor}" stroke-width="2.5" stroke-linecap="round"/>
+                    `;
+                } else if (state.emotion === 'wealthy') {
+                    eyesGroup.innerHTML = `
+                        <circle cx="132" cy="118" r="8.5" fill="#facc15" stroke="#b45309" stroke-width="1.8"/>
+                        <text x="132" y="122" text-anchor="middle" font-size="11" font-weight="bold" fill="#991b1b">$</text>
+                        <circle cx="168" cy="118" r="8.5" fill="#facc15" stroke="#b45309" stroke-width="1.8"/>
+                        <text x="168" y="122" text-anchor="middle" font-size="11" font-weight="bold" fill="#991b1b">$</text>
+                    `;
+                    mouthGroup.innerHTML = `
+                        <path d="M 138 137 Q 150 152 162 137 Z" fill="#fef08a" stroke="${mColor}" stroke-width="2.2" stroke-linejoin="round"/>
+                    `;
+                } else if (state.emotion === 'sleepy') {
+                    eyesGroup.innerHTML = `
+                        <path d="M 124 118 Q 132 124 140 118" fill="none" stroke="${eColor}" stroke-width="2.8" stroke-linecap="round"/>
+                        <path d="M 160 118 Q 168 124 176 118" fill="none" stroke="${eColor}" stroke-width="2.8" stroke-linecap="round"/>
+                        <text x="184" y="100" font-size="11" font-weight="bold" fill="#fde047">z</text>
+                        <text x="192" y="92" font-size="13" font-weight="bold" fill="#fde047">Z</text>
+                    `;
+                    mouthGroup.innerHTML = `
+                        <circle cx="150" cy="142" r="3.5" fill="#fda4af" stroke="${mColor}" stroke-width="2"/>
+                    `;
+                } else if (state.emotion === 'cheeky') {
+                    eyesGroup.innerHTML = `
+                        <circle cx="132" cy="118" r="6.5" fill="#18181b"/>
+                        <circle cx="134" cy="116" r="2.2" fill="#ffffff"/>
+                        <circle cx="168" cy="118" r="6.5" fill="#18181b"/>
+                        <circle cx="170" cy="116" r="2.2" fill="#ffffff"/>
+                    `;
+                    mouthGroup.innerHTML = `
+                        <path d="M 140 138 Q 150 146 160 138" fill="none" stroke="${mColor}" stroke-width="2.5" stroke-linecap="round"/>
+                        <path d="M 147 142 Q 150 154 156 146 Q 154 141 147 142 Z" fill="#fb7185" stroke="#be123c" stroke-width="1.2"/>
+                    `;
+                } else {
+                    // Default: happy
+                    eyesGroup.innerHTML = `
+                        <circle cx="132" cy="118" r="6.5" fill="#18181b"/>
+                        <circle cx="134" cy="116" r="2.2" fill="#ffffff"/>
+                        <circle cx="168" cy="118" r="6.5" fill="#18181b"/>
+                        <circle cx="170" cy="116" r="2.2" fill="#ffffff"/>
+                    `;
+                    mouthGroup.innerHTML = `
+                        <path d="M 141 139 Q 150 147 159 139" fill="none" stroke="${mColor}" stroke-width="2.5" stroke-linecap="round"/>
+                    `;
+                }
+            }
 
             renderQuickColorSwitch();
 
@@ -779,31 +1029,84 @@
             const count = 18;
             for (let i = 0; i < count; i++) {
                 const wrapper = document.createElement('div');
-                const leftPct = 5 + Math.random() * 88;
-                const delay = (Math.random() * 0.45).toFixed(2);
-                const duration = (1.15 + Math.random() * 0.65).toFixed(2);
-                const rotStart = Math.floor(-45 + Math.random() * 90);
-                const rotEnd = rotStart + (Math.random() > 0.5 ? 65 : -65);
-                const size = Math.floor(28 + Math.random() * 14);
+                const left = 5 + Math.random() * 88;
+                const dur = (1.1 + Math.random() * 0.9).toFixed(2) + 's';
+                const delay = (Math.random() * 0.45).toFixed(2) + 's';
+                const rotStart = Math.floor(Math.random() * 60 - 30) + 'deg';
+                const rotEnd = Math.floor(Math.random() * 90 - 45) + 'deg';
+                const size = 28 + Math.floor(Math.random() * 18);
 
-                wrapper.className = 'absolute top-0 yuanbao-drop drop-shadow-lg';
-                wrapper.style.left = `${leftPct}%`;
-                wrapper.style.setProperty('--delay', `${delay}s`);
-                wrapper.style.setProperty('--dur', `${duration}s`);
-                wrapper.style.setProperty('--rot-start', `${rotStart}deg`);
-                wrapper.style.setProperty('--rot-end', `${rotEnd}deg`);
+                wrapper.className = 'absolute top-0 yuanbao-drop pointer-events-none';
+                wrapper.style.left = `${left}%`;
+                wrapper.style.setProperty('--dur', dur);
+                wrapper.style.setProperty('--delay', delay);
+                wrapper.style.setProperty('--rot-start', rotStart);
+                wrapper.style.setProperty('--rot-end', rotEnd);
 
                 wrapper.innerHTML = `
-                    <svg width="${size}" height="${Math.round(size * 0.72)}" viewBox="0 0 60 44">
-                        <path d="M 4 14 Q 30 34 56 14 L 46 34 Q 30 44 14 34 Z" fill="#f59e0b" stroke="#fef08a" stroke-width="2.5"/>
+                    <svg width="${size}" height="${Math.round(size * 0.65)}" viewBox="0 0 60 38" class="drop-shadow-md">
+                        <path d="M 4 14 Q 30 34 56 14 L 48 32 Q 30 40 12 32 Z" fill="#f59e0b" stroke="#fef08a" stroke-width="2"/>
                         <ellipse cx="30" cy="14" rx="16" ry="9" fill="#fde047" stroke="#d97706" stroke-width="2"/>
-                        <ellipse cx="26" cy="12" rx="6" ry="3" fill="#ffffff" opacity="0.65"/>
+                        <ellipse cx="26" cy="11" rx="5" ry="2.5" fill="#ffffff" opacity="0.65"/>
                     </svg>
                 `;
 
                 rainContainer.appendChild(wrapper);
-                setTimeout(() => wrapper.remove(), (parseFloat(duration) + parseFloat(delay) + 0.1) * 1000);
+                setTimeout(() => wrapper.remove(), 2600);
             }
+        }
+
+        function playHengOngHuatSound() {
+            let speechStarted = false;
+
+            // Chant in 3 punchy, rising beats with natural Hokkien-friendly phonetics
+            try {
+                if ('speechSynthesis' in window) {
+                    window.speechSynthesis.cancel();
+                    const bestVoice = getBestHumanVoice();
+
+                    const beats = [
+                        { text: 'Heng!', rate: 0.96, pitch: 0.92, drum: 0.95, gong: false },
+                        { text: 'Ong!', rate: 0.96, pitch: 1.0, drum: 1.05, gong: false },
+                        { text: 'Hwat ah!', rate: 0.9, pitch: 1.08, drum: 1.25, gong: true }
+                    ];
+
+                    beats.forEach((beat) => {
+                        const u = new SpeechSynthesisUtterance(beat.text);
+                        u.lang = bestVoice ? bestVoice.lang : 'en-SG';
+                        if (bestVoice) u.voice = bestVoice;
+                        u.rate = beat.rate;
+                        u.pitch = beat.pitch;
+                        u.volume = 1.0;
+
+                        u.onstart = () => {
+                            speechStarted = true;
+                            playDrumHit(beat.drum);
+                            if (beat.gong) {
+                                playGongCrash();
+                                playChime(783.99);
+                            }
+                        };
+
+                        window.speechSynthesis.speak(u);
+                    });
+                }
+            } catch (e) {
+                // Fallback gracefully if speech synthesis is unavailable
+            }
+
+            // Fallback drum + gong cadence if device speech synthesis doesn't trigger onstart
+            setTimeout(() => {
+                if (!speechStarted) {
+                    playDrumHit(0.95);
+                    setTimeout(() => playDrumHit(1.05), 320);
+                    setTimeout(() => {
+                        playDrumHit(1.25);
+                        playGongCrash();
+                        playChime(783.99);
+                    }, 640);
+                }
+            }, 150);
         }
 
         function openRedPacket(event) {
@@ -822,9 +1125,15 @@
             ];
             const amount = luckyAmounts[Math.floor(Math.random() * luckyAmounts.length)];
 
-            playChime(783.99);
-            setTimeout(() => playChime(1046.50), 110);
-            setTimeout(() => playChime(1318.51), 220);
+            playHengOngHuatSound();
+
+            // Subtle celebratory impact shake on the stage card
+            const stage = document.getElementById('stage-container');
+            if (stage) {
+                stage.classList.remove('stage-shake');
+                void stage.offsetWidth;
+                stage.classList.add('stage-shake');
+            }
 
             spawnYuanbaoRain();
 
@@ -870,6 +1179,7 @@
             const eyewearList = catalog.hats.filter(h => h.isEyewear);
             state.hat = pick(regularHats);
             state.eyewear = Math.random() > 0.55 ? pick(eyewearList) : 'none';
+            state.emotion = pick(catalog.emotions);
             state.prop = pick(catalog.props);
             state.scene = pick(catalog.scene);
 

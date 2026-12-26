@@ -1,0 +1,868 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+    <title>Year of the Sheep Customizer</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <link href="https://fonts.googleapis.com/css2?family=Fredoka:wght@400;600;700&family=Noto+Serif+SC:wght@700&display=swap" rel="stylesheet">
+    <style>
+        body {
+            font-family: 'Fredoka', sans-serif;
+            touch-action: manipulation;
+            user-select: none;
+            -webkit-tap-highlight-color: transparent;
+            background-color: #7f1d1d;
+        }
+        .chinese-font {
+            font-family: 'Noto Serif SC', serif;
+        }
+        @keyframes gentleBounce {
+            0%, 100% { transform: translateY(0px); }
+            50% { transform: translateY(-6px); }
+        }
+        .sheep-float {
+            animation: gentleBounce 3.5s ease-in-out infinite;
+        }
+        @keyframes sway {
+            0%, 100% { transform: rotate(-4deg); }
+            50% { transform: rotate(4deg); }
+        }
+        .lantern-sway {
+            transform-origin: top center;
+            animation: sway 4s ease-in-out infinite;
+        }
+        .no-scrollbar::-webkit-scrollbar {
+            display: none;
+        }
+        .no-scrollbar {
+            -ms-overflow-style: none;
+            scrollbar-width: none;
+        }
+        @keyframes moneyPopBurst {
+            0% {
+                opacity: 0;
+                transform: translate(-50%, 10px) scale(0.4);
+            }
+            20% {
+                opacity: 1;
+                transform: translate(-50%, -15px) scale(1.18);
+            }
+            75% {
+                opacity: 1;
+                transform: translate(-50%, -35px) scale(1.08);
+            }
+            100% {
+                opacity: 0;
+                transform: translate(-50%, -65px) scale(0.95);
+            }
+        }
+        .money-pop-anim {
+            animation: moneyPopBurst 1.6s cubic-bezier(0.22, 1, 0.36, 1) forwards;
+        }
+        @keyframes yuanbaoDrop {
+            0% {
+                opacity: 0;
+                transform: translateY(-40px) rotate(var(--rot-start, -25deg)) scale(0.7);
+            }
+            15% {
+                opacity: 1;
+            }
+            85% {
+                opacity: 1;
+            }
+            100% {
+                opacity: 0;
+                transform: translateY(380px) rotate(var(--rot-end, 35deg)) scale(1.05);
+            }
+        }
+        .yuanbao-drop {
+            animation: yuanbaoDrop var(--dur, 1.5s) cubic-bezier(0.25, 0.46, 0.45, 0.94) var(--delay, 0s) forwards;
+        }
+    </style>
+</head>
+<body class="min-h-screen w-full flex flex-col justify-between bg-gradient-to-b from-red-950 via-red-800 to-red-900 text-amber-50 overflow-x-hidden">
+
+    <!-- Top Header -->
+    <header class="w-full px-4 py-3 flex items-center justify-between bg-red-950/60 backdrop-blur-md border-b border-amber-500/20 z-20">
+        <div class="flex items-center gap-2">
+            <div class="w-9 h-9 rounded-full bg-amber-500 text-red-950 flex items-center justify-center font-bold text-lg shadow-md border-2 border-amber-200 chinese-font">
+                羊
+            </div>
+            <div>
+                <h1 class="text-base sm:text-lg font-bold text-amber-300 leading-tight">Lucky Sheep Studio</h1>
+                <p class="text-xs text-amber-200/80">2027 Chinese New Year Edition</p>
+            </div>
+        </div>
+        <div class="flex items-center gap-2">
+            <button type="button" onclick="randomizeSheep()" class="px-3 py-2 rounded-xl bg-amber-500/20 hover:bg-amber-500/30 active:scale-95 transition border border-amber-400/40 text-amber-200 text-xs sm:text-sm font-semibold flex items-center gap-1.5">
+                <span>🎲</span> <span class="hidden sm:inline">Random</span>
+            </button>
+            <button type="button" onclick="downloadGreetingCard()" class="px-3.5 py-2 rounded-xl bg-gradient-to-r from-amber-400 to-yellow-500 hover:from-amber-300 hover:to-yellow-400 active:scale-95 transition text-red-950 text-xs sm:text-sm font-bold shadow-lg shadow-amber-500/20 flex items-center gap-1.5">
+                <span>📸</span> <span>Save Card</span>
+            </button>
+        </div>
+    </header>
+
+    <!-- Main Interactive Stage -->
+    <main class="flex-1 flex flex-col items-center justify-center relative px-4 py-2 overflow-hidden">
+        
+        <!-- Dynamic Stage Card Container -->
+        <div id="stage-container" class="relative w-full max-w-md aspect-[4/5] sm:aspect-square max-h-[540px] rounded-3xl shadow-2xl border-4 border-amber-400/50 overflow-hidden flex flex-col items-center justify-between px-3 py-3 gap-1 transition-all duration-500 bg-gradient-to-b from-red-700 via-red-600 to-amber-700">
+            
+            <!-- Decorative Background Pattern Overlay -->
+            <div id="bg-pattern" class="absolute inset-0 opacity-20 pointer-events-none" style="background-image: radial-gradient(#fcd34d 2px, transparent 2px); background-size: 24px 24px;"></div>
+
+            <!-- Hanging Lanterns SVG -->
+            <div class="w-full flex justify-between items-start px-1 z-10 pointer-events-none shrink-0">
+                <svg class="w-10 h-16 sm:w-12 sm:h-18 lantern-sway" viewBox="0 0 60 100">
+                    <line x1="30" y1="0" x2="30" y2="18" stroke="#fcd34d" stroke-width="2"/>
+                    <rect x="20" y="16" width="20" height="6" rx="2" fill="#f59e0b"/>
+                    <ellipse cx="30" cy="45" rx="22" ry="26" fill="#dc2626" stroke="#fbbf24" stroke-width="2"/>
+                    <path d="M 18 22 Q 30 45 18 68 M 42 22 Q 30 45 42 68" fill="none" stroke="#fbbf24" stroke-width="1.5"/>
+                    <rect x="20" y="68" width="20" height="6" rx="2" fill="#f59e0b"/>
+                    <line x1="30" y1="74" x2="30" y2="95" stroke="#fcd34d" stroke-width="2.5"/>
+                </svg>
+
+                <!-- Greeting Banner -->
+                <div class="mt-1 px-3 py-1 rounded-full bg-red-950/75 border border-amber-400/60 backdrop-blur-sm shadow-lg text-center">
+                    <p id="greeting-display" class="text-xs sm:text-sm font-bold text-amber-300 tracking-wide">恭喜发财 • Happy New Year</p>
+                </div>
+
+                <svg class="w-10 h-16 sm:w-12 sm:h-18 lantern-sway" style="animation-delay: -1.5s;" viewBox="0 0 60 100">
+                    <line x1="30" y1="0" x2="30" y2="18" stroke="#fcd34d" stroke-width="2"/>
+                    <rect x="20" y="16" width="20" height="6" rx="2" fill="#f59e0b"/>
+                    <ellipse cx="30" cy="45" rx="22" ry="26" fill="#dc2626" stroke="#fbbf24" stroke-width="2"/>
+                    <path d="M 18 22 Q 30 45 18 68 M 42 22 Q 30 45 42 68" fill="none" stroke="#fbbf24" stroke-width="1.5"/>
+                    <rect x="20" y="68" width="20" height="6" rx="2" fill="#f59e0b"/>
+                    <line x1="30" y1="74" x2="30" y2="95" stroke="#fcd34d" stroke-width="2.5"/>
+                </svg>
+            </div>
+
+            <!-- Dropping Yuanbao Rain Layer -->
+            <div id="yuanbao-rain" class="absolute inset-0 pointer-events-none overflow-hidden z-20"></div>
+
+            <!-- Interactive Sheep Character SVG -->
+            <div onclick="petSheep()" class="relative flex-1 min-h-0 w-full max-w-[230px] sm:max-w-[260px] flex items-center justify-center cursor-pointer z-10 sheep-float" title="Tap me for blessings!">
+                <svg id="sheep-svg" viewBox="0 0 300 320" class="w-full h-full max-h-full object-contain drop-shadow-2xl">
+                    <!-- Floor Shadow -->
+                    <ellipse cx="150" cy="295" rx="75" ry="14" fill="rgba(0,0,0,0.28)"/>
+
+                    <!-- Legs -->
+                    <g id="sheep-legs">
+                        <rect id="sheep-leg-l" x="112" y="230" width="18" height="55" rx="9" fill="#e7d3c5"/>
+                        <rect id="sheep-leg-r" x="170" y="230" width="18" height="55" rx="9" fill="#e7d3c5"/>
+                        <path d="M 112 272 L 130 272 L 130 280 Q 130 286 121 286 Q 112 286 112 280 Z" fill="#18181b"/>
+                        <path d="M 170 272 L 188 272 L 188 280 Q 188 286 179 286 Q 170 286 170 280 Z" fill="#18181b"/>
+                    </g>
+
+                    <!-- Fluffy Wool Body -->
+                    <g id="sheep-wool" fill="#ffffff" stroke="#e2e8f0" stroke-width="2">
+                        <circle cx="150" cy="185" r="68"/>
+                        <circle cx="95" cy="175" r="32"/>
+                        <circle cx="205" cy="175" r="32"/>
+                        <circle cx="105" cy="220" r="30"/>
+                        <circle cx="195" cy="220" r="30"/>
+                        <circle cx="150" cy="232" r="34"/>
+                        <circle cx="115" cy="135" r="28"/>
+                        <circle cx="185" cy="135" r="28"/>
+                    </g>
+
+                    <!-- Outfits Layer -->
+                    <g id="layer-outfit"></g>
+
+                    <!-- Ears -->
+                    <g id="sheep-ears">
+                        <ellipse id="sheep-ear-l" cx="95" cy="112" rx="22" ry="11" transform="rotate(-25 95 112)" fill="#f3dfd0"/>
+                        <ellipse cx="95" cy="112" rx="14" ry="6" transform="rotate(-25 95 112)" fill="#fda4af"/>
+                        <ellipse id="sheep-ear-r" cx="205" cy="112" rx="22" ry="11" transform="rotate(25 205 112)" fill="#f3dfd0"/>
+                        <ellipse cx="205" cy="112" rx="14" ry="6" transform="rotate(25 205 112)" fill="#fda4af"/>
+                    </g>
+
+                    <!-- Horns -->
+                    <g id="sheep-horns" fill="none" stroke="#f59e0b" stroke-width="11" stroke-linecap="round">
+                        <path d="M 122 85 C 102 60, 75 75, 88 98"/>
+                        <path d="M 178 85 C 198 60, 225 75, 212 98"/>
+                    </g>
+
+                    <!-- Head -->
+                    <g id="sheep-head">
+                        <rect id="sheep-face" x="110" y="82" width="80" height="76" rx="38" fill="#fff1e6" stroke="#e7d3c5" stroke-width="1.5"/>
+                        <g id="head-wool" fill="#ffffff">
+                            <circle cx="132" cy="82" r="18"/>
+                            <circle cx="150" cy="78" r="20"/>
+                            <circle cx="168" cy="82" r="18"/>
+                        </g>
+                        <g id="sheep-eyes">
+                            <circle cx="132" cy="118" r="6.5" fill="#18181b"/>
+                            <circle cx="134" cy="116" r="2.2" fill="#ffffff"/>
+                            <circle cx="168" cy="118" r="6.5" fill="#18181b"/>
+                            <circle cx="170" cy="116" r="2.2" fill="#ffffff"/>
+                        </g>
+                        <ellipse cx="122" cy="130" rx="8" ry="5" fill="#fb7185" opacity="0.65"/>
+                        <ellipse cx="178" cy="130" rx="8" ry="5" fill="#fb7185" opacity="0.65"/>
+                        <path d="M 145 128 L 155 128 L 150 134 Z" fill="#fda4af"/>
+                        <path id="sheep-mouth" d="M 141 139 Q 150 147 159 139" fill="none" stroke="#78350f" stroke-width="2.5" stroke-linecap="round"/>
+                    </g>
+
+                    <!-- Headwear Layer -->
+                    <g id="layer-hat"></g>
+
+                    <!-- Eyes Accessories Layer -->
+                    <g id="layer-eyewear"></g>
+
+                    <!-- Held Props Layer -->
+                    <g id="layer-prop"></g>
+                </svg>
+
+                <!-- Floating Blessing & Ang Pow Popups Container -->
+                <div id="blessing-popups" class="absolute inset-0 pointer-events-none"></div>
+            </div>
+
+            <!-- Bottom Stage Controls: Color Switcher & Hint -->
+            <div class="z-20 shrink-0 w-full flex flex-col items-center gap-1.5">
+                <!-- Quick Sheep Color Switch Bar -->
+                <div id="quick-color-switch" class="flex items-center gap-1.5 bg-red-950/75 backdrop-blur-md px-3 py-1.5 rounded-full border border-amber-400/40 shadow-lg">
+                    <!-- Populated dynamically by JS -->
+                </div>
+
+                <!-- Bottom Hint Pill -->
+                <div class="text-[11px] sm:text-xs text-amber-100 font-medium bg-red-950/65 px-3 py-1 rounded-full border border-amber-300/30 text-center shadow">
+                    🧧 Tap the Red Packet for RM • Tap Sheep for Blessings!
+                </div>
+            </div>
+        </div>
+    </main>
+
+    <!-- Bottom Customization Dock -->
+    <section class="w-full bg-red-950/90 backdrop-blur-xl border-t border-amber-500/30 rounded-t-3xl shadow-2xl z-20 pb-safe">
+        <div class="max-w-xl mx-auto px-4 pt-3 pb-5">
+            
+            <!-- Category Tabs -->
+            <div class="flex items-center justify-between gap-1.5 overflow-x-auto no-scrollbar pb-3 border-b border-amber-500/20">
+                <button type="button" onclick="switchTab('outfits')" id="tab-outfits" class="tab-btn flex-1 min-w-[72px] py-2 px-3 rounded-xl text-xs sm:text-sm font-bold transition flex flex-col items-center gap-1 bg-amber-500 text-red-950 shadow-md">
+                    <span class="text-base">👘</span>
+                    <span>Clothes</span>
+                </button>
+                <button type="button" onclick="switchTab('hats')" id="tab-hats" class="tab-btn flex-1 min-w-[72px] py-2 px-3 rounded-xl text-xs sm:text-sm font-bold transition flex flex-col items-center gap-1 bg-red-900/60 text-amber-200 hover:bg-red-800/80">
+                    <span class="text-base">👑</span>
+                    <span>Hats</span>
+                </button>
+                <button type="button" onclick="switchTab('props')" id="tab-props" class="tab-btn flex-1 min-w-[72px] py-2 px-3 rounded-xl text-xs sm:text-sm font-bold transition flex flex-col items-center gap-1 bg-red-900/60 text-amber-200 hover:bg-red-800/80">
+                    <span class="text-base">🧧</span>
+                    <span>Props</span>
+                </button>
+                <button type="button" onclick="switchTab('wool')" id="tab-wool" class="tab-btn flex-1 min-w-[72px] py-2 px-3 rounded-xl text-xs sm:text-sm font-bold transition flex flex-col items-center gap-1 bg-red-900/60 text-amber-200 hover:bg-red-800/80">
+                    <span class="text-base">🎨</span>
+                    <span>Color</span>
+                </button>
+                <button type="button" onclick="switchTab('scene')" id="tab-scene" class="tab-btn flex-1 min-w-[72px] py-2 px-3 rounded-xl text-xs sm:text-sm font-bold transition flex flex-col items-center gap-1 bg-red-900/60 text-amber-200 hover:bg-red-800/80">
+                    <span class="text-base">🏮</span>
+                    <span>Scene</span>
+                </button>
+            </div>
+
+            <!-- Option Grid -->
+            <div id="options-container" class="pt-3 grid grid-cols-4 gap-2.5 max-h-40 overflow-y-auto">
+                <!-- Populated dynamically by JS -->
+            </div>
+        </div>
+    </section>
+
+    <!-- Custom Toast Notification -->
+    <div id="toast-box" class="fixed top-16 left-1/2 -translate-x-1/2 px-4 py-2.5 rounded-2xl bg-amber-400 text-red-950 font-bold text-sm shadow-2xl border-2 border-white opacity-0 pointer-events-none transition-all duration-300 z-50 flex items-center gap-2">
+        <span id="toast-icon">🎉</span>
+        <span id="toast-text">Greeting Card Saved!</span>
+    </div>
+
+    <script>
+        // --- State Configuration ---
+        const state = {
+            activeTab: 'outfits',
+            outfit: 'tang_red',
+            hat: 'mandarin',
+            eyewear: 'none',
+            prop: 'hongbao',
+            wool: 'white',
+            scene: 'crimson'
+        };
+
+        // --- Customization Catalog ---
+        const catalog = {
+            outfits: [
+                { id: 'none', name: 'Natural', icon: '🐑' },
+                { id: 'tang_red', name: 'Red Tang', icon: '🧧' },
+                { id: 'tang_gold', name: 'Royal Gold', icon: '👑' },
+                { id: 'qipao_pink', name: 'Blossom', icon: '🌸' },
+                { id: 'scarf', name: 'Lucky Scarf', icon: '🧣' },
+                { id: 'jade_vest', name: 'Jade Vest', icon: '💚' },
+                { id: 'god_wealth', name: 'Cai Shen', icon: '💰' }
+            ],
+            hats: [
+                { id: 'none', name: 'No Hat', icon: '❌' },
+                { id: 'mandarin', name: 'Emperor', icon: '👲' },
+                { id: 'lion', name: 'Lion Mask', icon: '🦁' },
+                { id: 'ingot', name: 'Gold Ingot', icon: '🪙' },
+                { id: 'blossom', name: 'Plum Flower', icon: '🌺' },
+                { id: 'sunglasses', name: 'Cool Shades', icon: '😎', isEyewear: true },
+                { id: 'glasses', name: 'Scholar', icon: '🤓', isEyewear: true }
+            ],
+            props: [
+                { id: 'none', name: 'Hands Free', icon: '👐' },
+                { id: 'hongbao', name: 'Red Packet', icon: '🧧' },
+                { id: 'orange', name: 'Mandarin', icon: '🍊' },
+                { id: 'ingot', name: 'Sycee Gold', icon: '🧈' },
+                { id: 'lantern', name: 'Mini Lantern', icon: '🏮' },
+                { id: 'firecracker', name: 'Firecrackers', icon: '🧨' },
+                { id: 'fan', name: 'Silk Fan', icon: '🪭' }
+            ],
+            wool: [
+                { id: 'white', name: 'Pure White', color: '#ffffff', stroke: '#e2e8f0', face: '#fff1e6', faceStroke: '#e7d3c5', ear: '#f3dfd0', leg: '#e7d3c5', mouth: '#78350f', swatch: 'bg-white' },
+                { id: 'classic', name: 'Classic Dark', color: '#ffffff', stroke: '#e2e8f0', face: '#57534e', faceStroke: '#44403c', ear: '#44403c', leg: '#3f3f46', mouth: '#fef3c7', swatch: 'bg-gradient-to-br from-white via-stone-300 to-stone-700' },
+                { id: 'cream', name: 'Cloud Cream', color: '#fffbeb', stroke: '#fde68a', face: '#f5e0c8', faceStroke: '#e6c9a8', ear: '#ebd0b3', leg: '#d6b896', mouth: '#78350f', swatch: 'bg-amber-100' },
+                { id: 'pink', name: 'Peach Pink', color: '#ffe4e6', stroke: '#fda4af', face: '#ffd6dc', faceStroke: '#fda4af', ear: '#fecdd3', leg: '#f9a8d4', mouth: '#9f1239', swatch: 'bg-rose-200' },
+                { id: 'gold', name: 'Golden Fleece', color: '#fef08a', stroke: '#eab308', face: '#fef3c7', faceStroke: '#f59e0b', ear: '#fde68a', leg: '#eab308', mouth: '#92400e', swatch: 'bg-yellow-300' },
+                { id: 'matcha', name: 'Jade Mint', color: '#d1fae5', stroke: '#6ee7b7', face: '#ecfdf5', faceStroke: '#6ee7b7', ear: '#a7f3d0', leg: '#6ee7b7', mouth: '#065f46', swatch: 'bg-emerald-200' },
+                { id: 'lavender', name: 'Taro Purple', color: '#f3e8ff', stroke: '#d8b4fe', face: '#faf5ff', faceStroke: '#d8b4fe', ear: '#e9d5ff', leg: '#c084fc', mouth: '#6b21a8', swatch: 'bg-purple-200' },
+                { id: 'cocoa', name: 'Brown Sugar', color: '#d6d3d1', stroke: '#a8a29e', face: '#57534e', faceStroke: '#44403c', ear: '#44403c', leg: '#3f3f46', mouth: '#fef3c7', swatch: 'bg-stone-400' }
+            ],
+            scene: [
+                { id: 'crimson', name: 'Imperial Red', classes: 'from-red-700 via-red-600 to-amber-700', greeting: '恭喜发财 • Prosperity' },
+                { id: 'blossom', name: 'Spring Peach', classes: 'from-rose-700 via-pink-600 to-amber-600', greeting: '花开富贵 • Blooming Luck' },
+                { id: 'midnight', name: 'Lantern Night', classes: 'from-slate-900 via-red-950 to-amber-800', greeting: '岁岁平安 • Peace & Joy' },
+                { id: 'jade', name: 'Emerald Jade', classes: 'from-emerald-900 via-teal-800 to-amber-700', greeting: '大吉大利 • Great Fortune' }
+            ]
+        };
+
+        const blessings = [
+            "恭喜发财! (Prosperity!)",
+            "洋洋得意! (Joyful Sheep!)",
+            "万事如意! (All Wishes True!)",
+            "身体健康! (Good Health!)",
+            "大吉大利! (Great Luck!)",
+            "红包拿来! (Lucky Money!)"
+        ];
+
+        // --- Shared Web Audio Context ---
+        let sharedAudioCtx = null;
+        function playChime(freq = 523.25) {
+            try {
+                const AudioCtx = window.AudioContext || window.webkitAudioContext;
+                if (!AudioCtx) return;
+                if (!sharedAudioCtx) {
+                    sharedAudioCtx = new AudioCtx();
+                }
+                if (sharedAudioCtx.state === 'suspended') {
+                    sharedAudioCtx.resume();
+                }
+                const osc = sharedAudioCtx.createOscillator();
+                const gain = sharedAudioCtx.createGain();
+                osc.type = 'sine';
+                osc.frequency.setValueAtTime(freq, sharedAudioCtx.currentTime);
+                osc.frequency.exponentialRampToValueAtTime(freq * 1.5, sharedAudioCtx.currentTime + 0.15);
+                gain.gain.setValueAtTime(0.15, sharedAudioCtx.currentTime);
+                gain.gain.exponentialRampToValueAtTime(0.001, sharedAudioCtx.currentTime + 0.35);
+                osc.connect(gain);
+                gain.connect(sharedAudioCtx.destination);
+                osc.start();
+                osc.stop(sharedAudioCtx.currentTime + 0.35);
+            } catch (e) {
+                // Ignore audio errors on restricted devices
+            }
+        }
+
+        // --- Render Functions ---
+        function renderOptions() {
+            const container = document.getElementById('options-container');
+            container.innerHTML = '';
+
+            document.querySelectorAll('.tab-btn').forEach(btn => {
+                btn.classList.remove('bg-amber-500', 'text-red-950', 'shadow-md');
+                btn.classList.add('bg-red-900/60', 'text-amber-200');
+            });
+            const activeBtn = document.getElementById(`tab-${state.activeTab}`);
+            if (activeBtn) {
+                activeBtn.classList.remove('bg-red-900/60', 'text-amber-200');
+                activeBtn.classList.add('bg-amber-500', 'text-red-950', 'shadow-md');
+            }
+
+            const items = catalog[state.activeTab];
+            items.forEach(item => {
+                let isSelected = false;
+                if (state.activeTab === 'outfits') isSelected = state.outfit === item.id;
+                if (state.activeTab === 'hats') {
+                    isSelected = item.isEyewear ? state.eyewear === item.id : state.hat === item.id;
+                }
+                if (state.activeTab === 'props') isSelected = state.prop === item.id;
+                if (state.activeTab === 'wool') isSelected = state.wool === item.id;
+                if (state.activeTab === 'scene') isSelected = state.scene === item.id;
+
+                const btn = document.createElement('button');
+                btn.type = 'button';
+                btn.className = `p-2.5 rounded-2xl border-2 transition active:scale-95 flex flex-col items-center justify-center gap-1 ${
+                    isSelected 
+                    ? 'bg-amber-400/25 border-amber-300 text-white shadow-inner' 
+                    : 'bg-red-900/40 border-amber-500/20 text-amber-100/80 hover:bg-red-800/50'
+                }`;
+
+                if (state.activeTab === 'wool') {
+                    btn.innerHTML = `
+                        <span class="w-7 h-7 rounded-full border-2 border-red-950/30 shadow-sm ${item.swatch}"></span>
+                        <span class="text-[11px] font-semibold truncate w-full text-center">${item.name}</span>
+                    `;
+                } else if (state.activeTab === 'scene') {
+                    btn.innerHTML = `
+                        <span class="w-7 h-7 rounded-full bg-gradient-to-br ${item.classes} border border-amber-200"></span>
+                        <span class="text-[11px] font-semibold truncate w-full text-center">${item.name}</span>
+                    `;
+                } else {
+                    btn.innerHTML = `
+                        <span class="text-2xl leading-none">${item.icon}</span>
+                        <span class="text-[11px] font-semibold truncate w-full text-center">${item.name}</span>
+                    `;
+                }
+
+                btn.onclick = () => selectOption(item);
+                container.appendChild(btn);
+            });
+        }
+
+        function selectOption(item) {
+            playChime(587.33);
+            if (state.activeTab === 'outfits') state.outfit = item.id;
+            if (state.activeTab === 'hats') {
+                if (item.isEyewear) {
+                    state.eyewear = state.eyewear === item.id ? 'none' : item.id;
+                } else {
+                    state.hat = item.id;
+                }
+            }
+            if (state.activeTab === 'props') state.prop = item.id;
+            if (state.activeTab === 'wool') state.wool = item.id;
+            if (state.activeTab === 'scene') state.scene = item.id;
+
+            renderOptions();
+            renderSheep();
+        }
+
+        function switchTab(tab) {
+            state.activeTab = tab;
+            playChime(440);
+            renderOptions();
+        }
+
+        function setSheepColor(colorId) {
+            state.wool = colorId;
+            playChime(587.33);
+            renderSheep();
+            renderOptions();
+        }
+
+        function renderQuickColorSwitch() {
+            const bar = document.getElementById('quick-color-switch');
+            if (!bar) return;
+            bar.innerHTML = '';
+
+            catalog.wool.forEach(item => {
+                const isSelected = state.wool === item.id;
+                const dot = document.createElement('button');
+                dot.type = 'button';
+                dot.title = item.name;
+                dot.setAttribute('aria-label', `Switch sheep color to ${item.name}`);
+                dot.className = `w-6 h-6 sm:w-7 sm:h-7 rounded-full transition-transform active:scale-90 ${item.swatch} ${
+                    isSelected
+                        ? 'ring-2 ring-amber-300 ring-offset-2 ring-offset-red-950 scale-110 shadow-md'
+                        : 'border border-red-950/40 opacity-85 hover:opacity-100 hover:scale-105'
+                }`;
+                dot.onclick = (e) => {
+                    e.stopPropagation();
+                    setSheepColor(item.id);
+                };
+                bar.appendChild(dot);
+            });
+        }
+
+        function renderSheep() {
+            // 1. Update Sheep Color (Wool, Face, Ears, Legs, Mouth)
+            const woolData = catalog.wool.find(w => w.id === state.wool) || catalog.wool[0];
+            const woolGroup = document.getElementById('sheep-wool');
+            const headWoolGroup = document.getElementById('head-wool');
+            woolGroup.setAttribute('fill', woolData.color);
+            woolGroup.setAttribute('stroke', woolData.stroke);
+            headWoolGroup.setAttribute('fill', woolData.color);
+
+            const faceEl = document.getElementById('sheep-face');
+            if (faceEl) {
+                faceEl.setAttribute('fill', woolData.face);
+                faceEl.setAttribute('stroke', woolData.faceStroke);
+            }
+            const earL = document.getElementById('sheep-ear-l');
+            const earR = document.getElementById('sheep-ear-r');
+            if (earL) earL.setAttribute('fill', woolData.ear);
+            if (earR) earR.setAttribute('fill', woolData.ear);
+
+            const legL = document.getElementById('sheep-leg-l');
+            const legR = document.getElementById('sheep-leg-r');
+            if (legL) legL.setAttribute('fill', woolData.leg);
+            if (legR) legR.setAttribute('fill', woolData.leg);
+
+            const mouthEl = document.getElementById('sheep-mouth');
+            if (mouthEl) mouthEl.setAttribute('stroke', woolData.mouth);
+
+            renderQuickColorSwitch();
+
+            // 2. Update Scene Background & Greeting
+            const sceneData = catalog.scene.find(s => s.id === state.scene) || catalog.scene[0];
+            const stage = document.getElementById('stage-container');
+            stage.className = `relative w-full max-w-md aspect-[4/5] sm:aspect-square max-h-[540px] rounded-3xl shadow-2xl border-4 border-amber-400/50 overflow-hidden flex flex-col items-center justify-between px-3 py-3 gap-1 transition-all duration-500 bg-gradient-to-b ${sceneData.classes}`;
+            document.getElementById('greeting-display').textContent = sceneData.greeting;
+
+            // 3. Render Outfits
+            const outfitLayer = document.getElementById('layer-outfit');
+            outfitLayer.innerHTML = '';
+            if (state.outfit === 'tang_red' || state.outfit === 'tang_gold' || state.outfit === 'jade_vest' || state.outfit === 'god_wealth') {
+                const colors = {
+                    tang_red: { main: '#dc2626', trim: '#fbbf24' },
+                    tang_gold: { main: '#f59e0b', trim: '#fef08a' },
+                    jade_vest: { main: '#059669', trim: '#fde047' },
+                    god_wealth: { main: '#b91c1c', trim: '#facc15' }
+                }[state.outfit];
+
+                outfitLayer.innerHTML = `
+                    <path d="M 96 155 Q 150 175 204 155 L 214 235 Q 150 255 86 235 Z" fill="${colors.main}" stroke="${colors.trim}" stroke-width="3"/>
+                    <path d="M 122 156 Q 150 170 178 156 L 172 168 Q 150 180 128 168 Z" fill="${colors.trim}"/>
+                    <line x1="150" y1="170" x2="150" y2="242" stroke="${colors.trim}" stroke-width="2.5"/>
+                    <rect x="140" y="182" width="20" height="4" rx="2" fill="${colors.trim}"/>
+                    <rect x="140" y="202" width="20" height="4" rx="2" fill="${colors.trim}"/>
+                    <rect x="140" y="222" width="20" height="4" rx="2" fill="${colors.trim}"/>
+                    ${state.outfit === 'god_wealth' ? `<circle cx="150" cy="205" r="16" fill="#fef08a" stroke="#b45309" stroke-width="2"/><text x="150" y="211" text-anchor="middle" font-size="16" font-weight="bold" fill="#991b1b">福</text>` : ''}
+                `;
+            } else if (state.outfit === 'qipao_pink') {
+                outfitLayer.innerHTML = `
+                    <path d="M 98 155 Q 150 172 202 155 L 210 235 Q 150 252 90 235 Z" fill="#f43f5e" stroke="#fecdd3" stroke-width="3"/>
+                    <path d="M 125 156 Q 150 168 175 156 L 155 182 L 155 242" fill="none" stroke="#fde047" stroke-width="2.5"/>
+                    <circle cx="130" cy="205" r="8" fill="#fda4af"/>
+                    <circle cx="172" cy="192" r="7" fill="#fda4af"/>
+                    <circle cx="168" cy="222" r="9" fill="#fda4af"/>
+                `;
+            } else if (state.outfit === 'scarf') {
+                outfitLayer.innerHTML = `
+                    <path d="M 105 152 Q 150 175 195 152 Q 202 168 190 176 Q 150 194 110 176 Q 98 168 105 152 Z" fill="#dc2626" stroke="#fbbf24" stroke-width="2"/>
+                    <path d="M 162 172 L 182 225 L 164 228 L 150 178 Z" fill="#dc2626" stroke="#fbbf24" stroke-width="2"/>
+                    <line x1="165" y1="226" x2="164" y2="236" stroke="#fbbf24" stroke-width="2"/>
+                    <line x1="173" y1="226" x2="173" y2="236" stroke="#fbbf24" stroke-width="2"/>
+                    <line x1="180" y1="225" x2="181" y2="235" stroke="#fbbf24" stroke-width="2"/>
+                `;
+            }
+
+            // 4. Render Hats
+            const hatLayer = document.getElementById('layer-hat');
+            hatLayer.innerHTML = '';
+            if (state.hat === 'mandarin') {
+                hatLayer.innerHTML = `
+                    <path d="M 112 82 C 112 46, 188 46, 188 82 Z" fill="#dc2626" stroke="#fbbf24" stroke-width="2.5"/>
+                    <rect x="108" y="76" width="84" height="10" rx="5" fill="#18181b" stroke="#fbbf24" stroke-width="1.5"/>
+                    <circle cx="150" cy="48" r="8" fill="#fbbf24"/>
+                    <circle cx="150" cy="70" r="9" fill="#10b981" stroke="#fbbf24" stroke-width="2"/>
+                `;
+            } else if (state.hat === 'lion') {
+                hatLayer.innerHTML = `
+                    <path d="M 102 92 C 100 35, 200 35, 198 92 Z" fill="#ef4444" stroke="#fde047" stroke-width="3"/>
+                    <circle cx="106" cy="88" r="10" fill="#fef08a"/>
+                    <circle cx="194" cy="88" r="10" fill="#fef08a"/>
+                    <circle cx="150" cy="44" r="12" fill="#fef08a"/>
+                    <circle cx="130" cy="68" r="9" fill="#ffffff" stroke="#18181b" stroke-width="2"/>
+                    <circle cx="130" cy="68" r="4" fill="#18181b"/>
+                    <circle cx="170" cy="68" r="9" fill="#ffffff" stroke="#18181b" stroke-width="2"/>
+                    <circle cx="170" cy="68" r="4" fill="#18181b"/>
+                    <path d="M 144 46 L 150 26 L 156 46 Z" fill="#f59e0b"/>
+                `;
+            } else if (state.hat === 'ingot') {
+                hatLayer.innerHTML = `
+                    <path d="M 110 66 Q 150 86 190 66 L 180 86 Q 150 94 120 86 Z" fill="#f59e0b" stroke="#fef08a" stroke-width="2"/>
+                    <ellipse cx="150" cy="66" rx="22" ry="11" fill="#fde047" stroke="#d97706" stroke-width="2"/>
+                `;
+            } else if (state.hat === 'blossom') {
+                hatLayer.innerHTML = `
+                    <g transform="translate(178, 72)">
+                        <circle cx="0" cy="-10" r="8" fill="#fb7185"/>
+                        <circle cx="10" cy="-3" r="8" fill="#fb7185"/>
+                        <circle cx="6" cy="9" r="8" fill="#fb7185"/>
+                        <circle cx="-6" cy="9" r="8" fill="#fb7185"/>
+                        <circle cx="-10" cy="-3" r="8" fill="#fb7185"/>
+                        <circle cx="0" cy="0" r="5" fill="#fde047"/>
+                    </g>
+                `;
+            }
+
+            // 5. Render Eyewear
+            const eyeLayer = document.getElementById('layer-eyewear');
+            eyeLayer.innerHTML = '';
+            if (state.eyewear === 'sunglasses') {
+                eyeLayer.innerHTML = `
+                    <rect x="115" y="109" width="30" height="18" rx="6" fill="#18181b" stroke="#fbbf24" stroke-width="2"/>
+                    <rect x="155" y="109" width="30" height="18" rx="6" fill="#18181b" stroke="#fbbf24" stroke-width="2"/>
+                    <line x1="145" y1="115" x2="155" y2="115" stroke="#fbbf24" stroke-width="2.5"/>
+                    <line x1="120" y1="113" x2="128" y2="121" stroke="#ffffff" stroke-width="1.5" opacity="0.5"/>
+                    <line x1="160" y1="113" x2="168" y2="121" stroke="#ffffff" stroke-width="1.5" opacity="0.5"/>
+                `;
+            } else if (state.eyewear === 'glasses') {
+                eyeLayer.innerHTML = `
+                    <circle cx="132" cy="118" r="12" fill="rgba(255,255,255,0.2)" stroke="#d97706" stroke-width="2.5"/>
+                    <circle cx="168" cy="118" r="12" fill="rgba(255,255,255,0.2)" stroke="#d97706" stroke-width="2.5"/>
+                    <line x1="144" y1="118" x2="156" y2="118" stroke="#d97706" stroke-width="2.5"/>
+                `;
+            }
+
+            // 6. Render Props
+            const propLayer = document.getElementById('layer-prop');
+            propLayer.innerHTML = '';
+            if (state.prop === 'hongbao') {
+                propLayer.innerHTML = `
+                    <g onclick="openRedPacket(event)" class="cursor-pointer" transform="translate(195, 178) rotate(12)">
+                        <rect x="-6" y="-6" width="46" height="60" fill="transparent"/>
+                        <rect x="0" y="0" width="34" height="48" rx="5" fill="#dc2626" stroke="#fbbf24" stroke-width="2"/>
+                        <path d="M 0 12 Q 17 24 34 12" fill="none" stroke="#fbbf24" stroke-width="2"/>
+                        <circle cx="17" cy="24" r="7" fill="#fbbf24"/>
+                        <text x="17" y="28" text-anchor="middle" font-size="10" font-weight="bold" fill="#991b1b">福</text>
+                    </g>
+                `;
+            } else if (state.prop === 'orange') {
+                propLayer.innerHTML = `
+                    <g transform="translate(208, 200)">
+                        <circle cx="0" cy="0" r="18" fill="#f97316" stroke="#ea580c" stroke-width="2"/>
+                        <circle cx="-5" cy="-5" r="4" fill="#fdba74" opacity="0.6"/>
+                        <path d="M 0 -18 Q 10 -28 20 -20 Q 10 -12 0 -18 Z" fill="#16a34a"/>
+                    </g>
+                `;
+            } else if (state.prop === 'ingot') {
+                propLayer.innerHTML = `
+                    <g transform="translate(185, 190)">
+                        <path d="M 0 10 Q 25 26 50 10 L 42 26 Q 25 34 8 26 Z" fill="#f59e0b" stroke="#fef08a" stroke-width="2"/>
+                        <ellipse cx="25" cy="10" rx="14" ry="8" fill="#fde047" stroke="#d97706" stroke-width="1.5"/>
+                    </g>
+                `;
+            } else if (state.prop === 'lantern') {
+                propLayer.innerHTML = `
+                    <g transform="translate(212, 185)">
+                        <line x1="0" y1="-15" x2="0" y2="0" stroke="#fde047" stroke-width="2.5"/>
+                        <ellipse cx="0" cy="18" rx="16" ry="18" fill="#dc2626" stroke="#fbbf24" stroke-width="2"/>
+                        <rect x="-8" y="0" width="16" height="4" fill="#f59e0b"/>
+                        <rect x="-8" y="34" width="16" height="4" fill="#f59e0b"/>
+                        <line x1="0" y1="38" x2="0" y2="52" stroke="#fbbf24" stroke-width="2"/>
+                    </g>
+                `;
+            } else if (state.prop === 'firecracker') {
+                propLayer.innerHTML = `
+                    <g transform="translate(205, 175)">
+                        <line x1="8" y1="-12" x2="8" y2="50" stroke="#fde047" stroke-width="2"/>
+                        <rect x="-6" y="0" width="14" height="8" rx="2" fill="#dc2626" stroke="#fbbf24" stroke-width="1" transform="rotate(-15)"/>
+                        <rect x="4" y="12" width="14" height="8" rx="2" fill="#dc2626" stroke="#fbbf24" stroke-width="1" transform="rotate(15)"/>
+                        <rect x="-6" y="24" width="14" height="8" rx="2" fill="#dc2626" stroke="#fbbf24" stroke-width="1" transform="rotate(-15)"/>
+                        <rect x="4" y="36" width="14" height="8" rx="2" fill="#dc2626" stroke="#fbbf24" stroke-width="1" transform="rotate(15)"/>
+                    </g>
+                `;
+            } else if (state.prop === 'fan') {
+                propLayer.innerHTML = `
+                    <g transform="translate(205, 205) rotate(15)">
+                        <path d="M 0 0 L -24 -26 A 35 35 0 0 1 24 -26 Z" fill="#f43f5e" stroke="#fde047" stroke-width="2"/>
+                        <line x1="0" y1="0" x2="-12" y2="-30" stroke="#fde047" stroke-width="1"/>
+                        <line x1="0" y1="0" x2="0" y2="-34" stroke="#fde047" stroke-width="1"/>
+                        <line x1="0" y1="0" x2="12" y2="-30" stroke="#fde047" stroke-width="1"/>
+                    </g>
+                `;
+            }
+        }
+
+        // --- Interactive Red Packet (Ang Pow) Money Feature ---
+        function spawnYuanbaoRain() {
+            const rainContainer = document.getElementById('yuanbao-rain');
+            if (!rainContainer) return;
+
+            const count = 18;
+            for (let i = 0; i < count; i++) {
+                const wrapper = document.createElement('div');
+                const leftPct = 5 + Math.random() * 88;
+                const delay = (Math.random() * 0.45).toFixed(2);
+                const duration = (1.15 + Math.random() * 0.65).toFixed(2);
+                const rotStart = Math.floor(-45 + Math.random() * 90);
+                const rotEnd = rotStart + (Math.random() > 0.5 ? 65 : -65);
+                const size = Math.floor(28 + Math.random() * 14);
+
+                wrapper.className = 'absolute top-0 yuanbao-drop drop-shadow-lg';
+                wrapper.style.left = `${leftPct}%`;
+                wrapper.style.setProperty('--delay', `${delay}s`);
+                wrapper.style.setProperty('--dur', `${duration}s`);
+                wrapper.style.setProperty('--rot-start', `${rotStart}deg`);
+                wrapper.style.setProperty('--rot-end', `${rotEnd}deg`);
+
+                wrapper.innerHTML = `
+                    <svg width="${size}" height="${Math.round(size * 0.72)}" viewBox="0 0 60 44">
+                        <path d="M 4 14 Q 30 34 56 14 L 46 34 Q 30 44 14 34 Z" fill="#f59e0b" stroke="#fef08a" stroke-width="2.5"/>
+                        <ellipse cx="30" cy="14" rx="16" ry="9" fill="#fde047" stroke="#d97706" stroke-width="2"/>
+                        <ellipse cx="26" cy="12" rx="6" ry="3" fill="#ffffff" opacity="0.65"/>
+                    </svg>
+                `;
+
+                rainContainer.appendChild(wrapper);
+                setTimeout(() => wrapper.remove(), (parseFloat(duration) + parseFloat(delay) + 0.1) * 1000);
+            }
+        }
+
+        function openRedPacket(event) {
+            if (event) event.stopPropagation();
+
+            const luckyAmounts = [
+                'RM 8.88',
+                'RM 18.88',
+                'RM 28.88',
+                'RM 38.88',
+                'RM 68.88',
+                'RM 88.88',
+                'RM 128.00',
+                'RM 168.00',
+                'RM 888.88'
+            ];
+            const amount = luckyAmounts[Math.floor(Math.random() * luckyAmounts.length)];
+
+            playChime(783.99);
+            setTimeout(() => playChime(1046.50), 110);
+            setTimeout(() => playChime(1318.51), 220);
+
+            spawnYuanbaoRain();
+
+            const popups = document.getElementById('blessing-popups');
+            const el = document.createElement('div');
+            el.className = 'absolute left-1/2 top-16 px-6 py-3.5 rounded-3xl bg-gradient-to-br from-red-600 via-red-700 to-red-900 text-amber-300 font-black text-2xl sm:text-3xl tracking-wide shadow-2xl border-4 border-amber-300 whitespace-nowrap flex flex-col items-center z-30 money-pop-anim';
+            el.innerHTML = `
+                <span class="text-xs sm:text-sm uppercase tracking-widest text-amber-100 font-bold mb-0.5">🧧 Ang Pow Huat Ah! 🧧</span>
+                <span>+${amount}</span>
+            `;
+            popups.appendChild(el);
+
+            setTimeout(() => el.remove(), 1650);
+        }
+
+        // --- Interactive Petting Feature ---
+        function petSheep() {
+            playChime(659.25);
+            const popups = document.getElementById('blessing-popups');
+            const text = blessings[Math.floor(Math.random() * blessings.length)];
+            
+            const el = document.createElement('div');
+            el.className = 'absolute left-1/2 -translate-x-1/2 top-6 px-3 py-1.5 rounded-full bg-amber-300 text-red-950 font-bold text-xs sm:text-sm shadow-xl border-2 border-white whitespace-nowrap transition-all duration-1000 transform';
+            el.textContent = text;
+            popups.appendChild(el);
+
+            requestAnimationFrame(() => {
+                el.style.transform = 'translate(-50%, -40px) scale(1.05)';
+                el.style.opacity = '0';
+            });
+
+            setTimeout(() => el.remove(), 1000);
+        }
+
+        // --- Randomizer ---
+        function randomizeSheep() {
+            playChime(783.99);
+            const pick = arr => arr[Math.floor(Math.random() * arr.length)].id;
+            
+            state.outfit = pick(catalog.outfits);
+            const regularHats = catalog.hats.filter(h => !h.isEyewear);
+            const eyewearList = catalog.hats.filter(h => h.isEyewear);
+            state.hat = pick(regularHats);
+            state.eyewear = Math.random() > 0.55 ? pick(eyewearList) : 'none';
+            state.prop = pick(catalog.props);
+            state.scene = pick(catalog.scene);
+
+            renderOptions();
+            renderSheep();
+            showToast('🎲', 'Lucky New Look Generated!');
+        }
+
+        // --- Toast Message Box ---
+        function showToast(icon, message) {
+            const toast = document.getElementById('toast-box');
+            document.getElementById('toast-icon').textContent = icon;
+            document.getElementById('toast-text').textContent = message;
+            toast.classList.remove('opacity-0');
+            toast.classList.add('opacity-100');
+            setTimeout(() => {
+                toast.classList.remove('opacity-100');
+                toast.classList.add('opacity-0');
+            }, 2500);
+        }
+
+        // --- Export Greeting Card as PNG Image ---
+        function downloadGreetingCard() {
+            playChime(880);
+            const svgElement = document.getElementById('sheep-svg');
+            const serializer = new XMLSerializer();
+            const svgString = serializer.serializeToString(svgElement);
+            const svgBlob = new Blob([svgString], { type: 'image/svg+xml;charset=utf-8' });
+            const url = URL.createObjectURL(svgBlob);
+
+            const img = new Image();
+            img.onload = function() {
+                const canvas = document.createElement('canvas');
+                canvas.width = 800;
+                canvas.height = 1000;
+                const ctx = canvas.getContext('2d');
+
+                const sceneColors = {
+                    crimson: ['#b91c1c', '#dc2626', '#b45309'],
+                    blossom: ['#be123c', '#db2777', '#d97706'],
+                    midnight: ['#0f172a', '#450a0a', '#92400e'],
+                    jade: ['#064e3b', '#115e59', '#b45309']
+                }[state.scene] || ['#b91c1c', '#dc2626', '#b45309'];
+
+                const grad = ctx.createLinearGradient(0, 0, 0, 1000);
+                grad.addColorStop(0, sceneColors[0]);
+                grad.addColorStop(0.5, sceneColors[1]);
+                grad.addColorStop(1, sceneColors[2]);
+                ctx.fillStyle = grad;
+                ctx.fillRect(0, 0, 800, 1000);
+
+                ctx.strokeStyle = '#fbbf24';
+                ctx.lineWidth = 16;
+                ctx.strokeRect(24, 24, 752, 952);
+
+                ctx.fillStyle = '#fde047';
+                ctx.font = 'bold 42px sans-serif';
+                ctx.textAlign = 'center';
+                const sceneData = catalog.scene.find(s => s.id === state.scene) || catalog.scene[0];
+                ctx.fillText(sceneData.greeting, 400, 120);
+
+                ctx.drawImage(img, 100, 180, 600, 640);
+
+                ctx.fillStyle = '#fef3c7';
+                ctx.font = 'bold 28px sans-serif';
+                ctx.fillText('2027 Year of the Sheep • Lucky Sheep Studio', 400, 910);
+
+                const pngUrl = canvas.toDataURL('image/png');
+                const a = document.createElement('a');
+                a.href = pngUrl;
+                a.download = 'CNY-2027-Lucky-Sheep.png';
+                document.body.appendChild(a);
+                a.click();
+                document.body.removeChild(a);
+                URL.revokeObjectURL(url);
+
+                showToast('📸', 'CNY Greeting Card Saved!');
+            };
+            img.src = url;
+        }
+
+        // Initialize App immediately and on DOMContentLoaded
+        function initApp() {
+            renderOptions();
+            renderSheep();
+        }
+        if (document.readyState === 'loading') {
+            document.addEventListener('DOMContentLoaded', initApp);
+        } else {
+            initApp();
+        }
+    </script>
+</body>
+</html>

@@ -170,15 +170,37 @@
                     </g>
 
                     <!-- Fluffy Wool Body -->
-                    <g id="sheep-wool" fill="#ffffff" stroke="#e2e8f0" stroke-width="2">
-                        <circle cx="150" cy="185" r="68"/>
-                        <circle cx="95" cy="175" r="32"/>
-                        <circle cx="205" cy="175" r="32"/>
-                        <circle cx="105" cy="220" r="30"/>
-                        <circle cx="195" cy="220" r="30"/>
-                        <circle cx="150" cy="232" r="34"/>
-                        <circle cx="115" cy="135" r="28"/>
-                        <circle cx="185" cy="135" r="28"/>
+                    <g id="sheep-wool" fill="#ffffff" stroke="#e2e8f0">
+                        <!-- Outer fluffy silhouette border -->
+                        <g stroke-width="5" stroke-linejoin="round">
+                            <circle cx="150" cy="186" r="64"/>
+                            <circle cx="98" cy="176" r="29"/>
+                            <circle cx="202" cy="176" r="29"/>
+                            <circle cx="108" cy="218" r="28"/>
+                            <circle cx="192" cy="218" r="28"/>
+                            <circle cx="150" cy="228" r="32"/>
+                            <circle cx="116" cy="144" r="24"/>
+                            <circle cx="184" cy="144" r="24"/>
+                        </g>
+                        <!-- Seamless inner wool fill (hides overlapping circle lines) -->
+                        <g stroke="none">
+                            <circle cx="150" cy="186" r="64"/>
+                            <circle cx="98" cy="176" r="29"/>
+                            <circle cx="202" cy="176" r="29"/>
+                            <circle cx="108" cy="218" r="28"/>
+                            <circle cx="192" cy="218" r="28"/>
+                            <circle cx="150" cy="228" r="32"/>
+                            <circle cx="116" cy="144" r="24"/>
+                            <circle cx="184" cy="144" r="24"/>
+                        </g>
+                        <!-- Soft wool texture curls -->
+                        <g fill="none" stroke-width="2.2" stroke-linecap="round" opacity="0.65">
+                            <path d="M 122 176 Q 130 168 138 176"/>
+                            <path d="M 162 178 Q 170 170 178 178"/>
+                            <path d="M 140 202 Q 150 194 160 202"/>
+                            <path d="M 118 214 Q 125 208 132 214"/>
+                            <path d="M 168 214 Q 175 208 182 214"/>
+                        </g>
                     </g>
 
                     <!-- Outfits Layer -->
@@ -201,10 +223,17 @@
                     <!-- Head -->
                     <g id="sheep-head">
                         <rect id="sheep-face" x="110" y="82" width="80" height="76" rx="38" fill="#fff1e6" stroke="#e7d3c5" stroke-width="1.5"/>
-                        <g id="head-wool" fill="#ffffff">
-                            <circle cx="132" cy="82" r="18"/>
-                            <circle cx="150" cy="78" r="20"/>
-                            <circle cx="168" cy="82" r="18"/>
+                        <g id="head-wool" fill="#ffffff" stroke="#e2e8f0">
+                            <g stroke-width="4">
+                                <circle cx="132" cy="82" r="18"/>
+                                <circle cx="150" cy="77" r="20"/>
+                                <circle cx="168" cy="82" r="18"/>
+                            </g>
+                            <g stroke="none">
+                                <circle cx="132" cy="82" r="18"/>
+                                <circle cx="150" cy="77" r="20"/>
+                                <circle cx="168" cy="82" r="18"/>
+                            </g>
                         </g>
                         <g id="sheep-eyes">
                             <circle cx="132" cy="118" r="6.5" fill="#18181b"/>
@@ -754,6 +783,7 @@
             woolGroup.setAttribute('fill', woolData.color);
             woolGroup.setAttribute('stroke', woolData.stroke);
             headWoolGroup.setAttribute('fill', woolData.color);
+            headWoolGroup.setAttribute('stroke', woolData.stroke);
 
             const faceEl = document.getElementById('sheep-face');
             if (faceEl) {

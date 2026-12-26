@@ -90,16 +90,19 @@
                 羊
             </div>
             <div>
-                <h1 class="text-base sm:text-lg font-bold text-amber-300 leading-tight">Lucky Sheep Studio</h1>
-                <p class="text-xs text-amber-200/80">2027 Chinese New Year Edition</p>
+                <h1 id="app-title" class="text-base sm:text-lg font-bold text-amber-300 leading-tight">Lucky Sheep Studio</h1>
+                <p id="app-subtitle" class="text-xs text-amber-200/80">2027 Chinese New Year Edition</p>
             </div>
         </div>
-        <div class="flex items-center gap-2">
+        <div class="flex items-center gap-1.5 sm:gap-2">
+            <button type="button" onclick="toggleLanguage()" id="lang-toggle-btn" class="px-2.5 py-2 rounded-xl bg-red-900/80 hover:bg-red-800 active:scale-95 transition border border-amber-400/50 text-amber-200 text-xs sm:text-sm font-bold flex items-center gap-1" title="Switch Language">
+                <span>🌐</span> <span id="lang-btn-label">中文</span>
+            </button>
             <button type="button" onclick="randomizeSheep()" class="px-3 py-2 rounded-xl bg-amber-500/20 hover:bg-amber-500/30 active:scale-95 transition border border-amber-400/40 text-amber-200 text-xs sm:text-sm font-semibold flex items-center gap-1.5">
-                <span>🎲</span> <span class="hidden sm:inline">Random</span>
+                <span>🎲</span> <span id="btn-random-label" class="hidden sm:inline">Random</span>
             </button>
             <button type="button" onclick="downloadGreetingCard()" class="px-3.5 py-2 rounded-xl bg-gradient-to-r from-amber-400 to-yellow-500 hover:from-amber-300 hover:to-yellow-400 active:scale-95 transition text-red-950 text-xs sm:text-sm font-bold shadow-lg shadow-amber-500/20 flex items-center gap-1.5">
-                <span>📸</span> <span>Save Card</span>
+                <span>📸</span> <span id="btn-save-label">Save Card</span>
             </button>
         </div>
     </header>
@@ -143,7 +146,7 @@
             <div id="yuanbao-rain" class="absolute inset-0 pointer-events-none overflow-hidden z-20"></div>
 
             <!-- Interactive Sheep Character SVG -->
-            <div onclick="petSheep()" class="relative flex-1 min-h-0 w-full max-w-[230px] sm:max-w-[260px] flex items-center justify-center cursor-pointer z-10 sheep-float" title="Tap me for blessings!">
+            <div id="sheep-touch-area" onclick="petSheep()" class="relative flex-1 min-h-0 w-full max-w-[230px] sm:max-w-[260px] flex items-center justify-center cursor-pointer z-10 sheep-float" title="Tap me for blessings!">
                 <svg id="sheep-svg" viewBox="0 0 300 320" class="w-full h-full max-h-full object-contain drop-shadow-2xl">
                     <!-- Floor Shadow -->
                     <ellipse cx="150" cy="295" rx="75" ry="14" fill="rgba(0,0,0,0.28)"/>
@@ -227,7 +230,7 @@
                 </div>
 
                 <!-- Bottom Hint Pill -->
-                <div class="text-[11px] sm:text-xs text-amber-100 font-medium bg-red-950/65 px-3 py-1 rounded-full border border-amber-300/30 text-center shadow">
+                <div id="hint-pill" class="text-[11px] sm:text-xs text-amber-100 font-medium bg-red-950/65 px-3 py-1 rounded-full border border-amber-300/30 text-center shadow">
                     🧧 Tap the Red Packet for RM • Tap Sheep for Blessings!
                 </div>
             </div>
@@ -242,23 +245,23 @@
             <div class="flex items-center justify-between gap-1.5 overflow-x-auto no-scrollbar pb-3 border-b border-amber-500/20">
                 <button type="button" onclick="switchTab('outfits')" id="tab-outfits" class="tab-btn flex-1 min-w-[72px] py-2 px-3 rounded-xl text-xs sm:text-sm font-bold transition flex flex-col items-center gap-1 bg-amber-500 text-red-950 shadow-md">
                     <span class="text-base">👘</span>
-                    <span>Clothes</span>
+                    <span id="tab-label-outfits">Clothes</span>
                 </button>
                 <button type="button" onclick="switchTab('hats')" id="tab-hats" class="tab-btn flex-1 min-w-[72px] py-2 px-3 rounded-xl text-xs sm:text-sm font-bold transition flex flex-col items-center gap-1 bg-red-900/60 text-amber-200 hover:bg-red-800/80">
                     <span class="text-base">👑</span>
-                    <span>Hats</span>
+                    <span id="tab-label-hats">Hats</span>
                 </button>
                 <button type="button" onclick="switchTab('props')" id="tab-props" class="tab-btn flex-1 min-w-[72px] py-2 px-3 rounded-xl text-xs sm:text-sm font-bold transition flex flex-col items-center gap-1 bg-red-900/60 text-amber-200 hover:bg-red-800/80">
                     <span class="text-base">🧧</span>
-                    <span>Props</span>
+                    <span id="tab-label-props">Props</span>
                 </button>
                 <button type="button" onclick="switchTab('wool')" id="tab-wool" class="tab-btn flex-1 min-w-[72px] py-2 px-3 rounded-xl text-xs sm:text-sm font-bold transition flex flex-col items-center gap-1 bg-red-900/60 text-amber-200 hover:bg-red-800/80">
                     <span class="text-base">🎨</span>
-                    <span>Color</span>
+                    <span id="tab-label-wool">Color</span>
                 </button>
                 <button type="button" onclick="switchTab('scene')" id="tab-scene" class="tab-btn flex-1 min-w-[72px] py-2 px-3 rounded-xl text-xs sm:text-sm font-bold transition flex flex-col items-center gap-1 bg-red-900/60 text-amber-200 hover:bg-red-800/80">
                     <span class="text-base">🏮</span>
-                    <span>Scene</span>
+                    <span id="tab-label-scene">Scene</span>
                 </button>
             </div>
 
@@ -278,6 +281,7 @@
     <script>
         // --- State Configuration ---
         const state = {
+            lang: 'en',
             activeTab: 'outfits',
             outfit: 'tang_red',
             hat: 'mandarin',
@@ -287,61 +291,154 @@
             scene: 'crimson'
         };
 
+        // --- UI Translations (English & Chinese) ---
+        const i18n = {
+            en: {
+                pageTitle: 'Year of the Sheep Customizer',
+                appTitle: 'Lucky Sheep Studio',
+                appSubtitle: '2027 Chinese New Year Edition',
+                langBtn: '中文',
+                randomBtn: 'Random',
+                saveBtn: 'Save Card',
+                sheepTitle: 'Tap me for blessings!',
+                hintPill: '🧧 Tap the Red Packet for RM • Tap Sheep for Blessings!',
+                tabs: {
+                    outfits: 'Clothes',
+                    hats: 'Hats',
+                    props: 'Props',
+                    wool: 'Color',
+                    scene: 'Scene'
+                },
+                angPowTitle: '🧧 Ang Pow Huat Ah! 🧧',
+                toastRandom: 'Lucky New Look Generated!',
+                toastSaved: 'CNY Greeting Card Saved!',
+                toastLang: 'Switched to English',
+                cardFooter: '2027 Year of the Sheep • Lucky Sheep Studio',
+                blessings: [
+                    '恭喜发财! (Prosperity!)',
+                    '洋洋得意! (Joyful Sheep!)',
+                    '万事如意! (All Wishes True!)',
+                    '身体健康! (Good Health!)',
+                    '大吉大利! (Great Luck!)',
+                    '红包拿来! (Lucky Money!)'
+                ]
+            },
+            zh: {
+                pageTitle: '招财羊工坊 • 2027 农历羊年',
+                appTitle: '招财羊工坊',
+                appSubtitle: '2027 农历羊年特别版',
+                langBtn: 'EN',
+                randomBtn: '随机',
+                saveBtn: '保存贺卡',
+                sheepTitle: '点击小羊收获祝福！',
+                hintPill: '🧧 点击红包领 RM • 点击小羊收祝福！',
+                tabs: {
+                    outfits: '服饰',
+                    hats: '头饰',
+                    props: '道具',
+                    wool: '毛色',
+                    scene: '背景'
+                },
+                angPowTitle: '🧧 恭喜发财 红包拿来！🧧',
+                toastRandom: '已生成全新吉祥造型！',
+                toastSaved: '新年贺卡已保存！',
+                toastLang: '已切换为中文',
+                cardFooter: '2027 农历羊年 • 招财羊工坊',
+                blessings: [
+                    '恭喜发财！财源滚滚！',
+                    '洋洋得意！喜气洋洋！',
+                    '万事如意！心想事成！',
+                    '身体健康！平安喜乐！',
+                    '大吉大利！步步高升！',
+                    '红包拿来！好运连连！'
+                ]
+            }
+        };
+
         // --- Customization Catalog ---
         const catalog = {
             outfits: [
-                { id: 'none', name: 'Natural', icon: '🐑' },
-                { id: 'tang_red', name: 'Red Tang', icon: '🧧' },
-                { id: 'tang_gold', name: 'Royal Gold', icon: '👑' },
-                { id: 'qipao_pink', name: 'Blossom', icon: '🌸' },
-                { id: 'scarf', name: 'Lucky Scarf', icon: '🧣' },
-                { id: 'jade_vest', name: 'Jade Vest', icon: '💚' },
-                { id: 'god_wealth', name: 'Cai Shen', icon: '💰' }
+                { id: 'none', name: 'Natural', nameZh: '原色', icon: '🐑' },
+                { id: 'tang_red', name: 'Red Tang', nameZh: '红色唐装', icon: '🧧' },
+                { id: 'tang_gold', name: 'Royal Gold', nameZh: '皇室金袍', icon: '👑' },
+                { id: 'qipao_pink', name: 'Blossom', nameZh: '桃花旗袍', icon: '🌸' },
+                { id: 'scarf', name: 'Lucky Scarf', nameZh: '吉祥围巾', icon: '🧣' },
+                { id: 'jade_vest', name: 'Jade Vest', nameZh: '翡翠马甲', icon: '💚' },
+                { id: 'god_wealth', name: 'Cai Shen', nameZh: '财神服饰', icon: '💰' }
             ],
             hats: [
-                { id: 'none', name: 'No Hat', icon: '❌' },
-                { id: 'mandarin', name: 'Emperor', icon: '👲' },
-                { id: 'lion', name: 'Lion Mask', icon: '🦁' },
-                { id: 'ingot', name: 'Gold Ingot', icon: '🪙' },
-                { id: 'blossom', name: 'Plum Flower', icon: '🌺' },
-                { id: 'sunglasses', name: 'Cool Shades', icon: '😎', isEyewear: true },
-                { id: 'glasses', name: 'Scholar', icon: '🤓', isEyewear: true }
+                { id: 'none', name: 'No Hat', nameZh: '无头饰', icon: '❌' },
+                { id: 'mandarin', name: 'Emperor', nameZh: '瓜皮帽', icon: '👲' },
+                { id: 'lion', name: 'Lion Mask', nameZh: '醒狮头', icon: '🦁' },
+                { id: 'ingot', name: 'Gold Ingot', nameZh: '金元宝', icon: '🪙' },
+                { id: 'blossom', name: 'Plum Flower', nameZh: '梅花', icon: '🌺' },
+                { id: 'sunglasses', name: 'Cool Shades', nameZh: '酷墨镜', icon: '😎', isEyewear: true },
+                { id: 'glasses', name: 'Scholar', nameZh: '书生镜', icon: '🤓', isEyewear: true }
             ],
             props: [
-                { id: 'none', name: 'Hands Free', icon: '👐' },
-                { id: 'hongbao', name: 'Red Packet', icon: '🧧' },
-                { id: 'orange', name: 'Mandarin', icon: '🍊' },
-                { id: 'ingot', name: 'Sycee Gold', icon: '🧈' },
-                { id: 'lantern', name: 'Mini Lantern', icon: '🏮' },
-                { id: 'firecracker', name: 'Firecrackers', icon: '🧨' },
-                { id: 'fan', name: 'Silk Fan', icon: '🪭' }
+                { id: 'none', name: 'Hands Free', nameZh: '空手', icon: '👐' },
+                { id: 'hongbao', name: 'Red Packet', nameZh: '红包', icon: '🧧' },
+                { id: 'orange', name: 'Mandarin', nameZh: '大桔子', icon: '🍊' },
+                { id: 'ingot', name: 'Sycee Gold', nameZh: '金元宝', icon: '🧈' },
+                { id: 'lantern', name: 'Mini Lantern', nameZh: '小灯笼', icon: '🏮' },
+                { id: 'firecracker', name: 'Firecrackers', nameZh: '鞭炮', icon: '🧨' },
+                { id: 'fan', name: 'Silk Fan', nameZh: '折扇', icon: '🪭' }
             ],
             wool: [
-                { id: 'white', name: 'Pure White', color: '#ffffff', stroke: '#e2e8f0', face: '#fff1e6', faceStroke: '#e7d3c5', ear: '#f3dfd0', leg: '#e7d3c5', mouth: '#78350f', swatch: 'bg-white' },
-                { id: 'classic', name: 'Classic Dark', color: '#ffffff', stroke: '#e2e8f0', face: '#57534e', faceStroke: '#44403c', ear: '#44403c', leg: '#3f3f46', mouth: '#fef3c7', swatch: 'bg-gradient-to-br from-white via-stone-300 to-stone-700' },
-                { id: 'cream', name: 'Cloud Cream', color: '#fffbeb', stroke: '#fde68a', face: '#f5e0c8', faceStroke: '#e6c9a8', ear: '#ebd0b3', leg: '#d6b896', mouth: '#78350f', swatch: 'bg-amber-100' },
-                { id: 'pink', name: 'Peach Pink', color: '#ffe4e6', stroke: '#fda4af', face: '#ffd6dc', faceStroke: '#fda4af', ear: '#fecdd3', leg: '#f9a8d4', mouth: '#9f1239', swatch: 'bg-rose-200' },
-                { id: 'gold', name: 'Golden Fleece', color: '#fef08a', stroke: '#eab308', face: '#fef3c7', faceStroke: '#f59e0b', ear: '#fde68a', leg: '#eab308', mouth: '#92400e', swatch: 'bg-yellow-300' },
-                { id: 'matcha', name: 'Jade Mint', color: '#d1fae5', stroke: '#6ee7b7', face: '#ecfdf5', faceStroke: '#6ee7b7', ear: '#a7f3d0', leg: '#6ee7b7', mouth: '#065f46', swatch: 'bg-emerald-200' },
-                { id: 'lavender', name: 'Taro Purple', color: '#f3e8ff', stroke: '#d8b4fe', face: '#faf5ff', faceStroke: '#d8b4fe', ear: '#e9d5ff', leg: '#c084fc', mouth: '#6b21a8', swatch: 'bg-purple-200' },
-                { id: 'cocoa', name: 'Brown Sugar', color: '#d6d3d1', stroke: '#a8a29e', face: '#57534e', faceStroke: '#44403c', ear: '#44403c', leg: '#3f3f46', mouth: '#fef3c7', swatch: 'bg-stone-400' }
+                { id: 'white', name: 'Pure White', nameZh: '纯白色', color: '#ffffff', stroke: '#e2e8f0', face: '#fff1e6', faceStroke: '#e7d3c5', ear: '#f3dfd0', leg: '#e7d3c5', mouth: '#78350f', swatch: 'bg-white' },
+                { id: 'classic', name: 'Classic Dark', nameZh: '经典黑脸', color: '#ffffff', stroke: '#e2e8f0', face: '#57534e', faceStroke: '#44403c', ear: '#44403c', leg: '#3f3f46', mouth: '#fef3c7', swatch: 'bg-gradient-to-br from-white via-stone-300 to-stone-700' },
+                { id: 'cream', name: 'Cloud Cream', nameZh: '奶油白', color: '#fffbeb', stroke: '#fde68a', face: '#f5e0c8', faceStroke: '#e6c9a8', ear: '#ebd0b3', leg: '#d6b896', mouth: '#78350f', swatch: 'bg-amber-100' },
+                { id: 'pink', name: 'Peach Pink', nameZh: '蜜桃粉', color: '#ffe4e6', stroke: '#fda4af', face: '#ffd6dc', faceStroke: '#fda4af', ear: '#fecdd3', leg: '#f9a8d4', mouth: '#9f1239', swatch: 'bg-rose-200' },
+                { id: 'gold', name: 'Golden Fleece', nameZh: '招财金', color: '#fef08a', stroke: '#eab308', face: '#fef3c7', faceStroke: '#f59e0b', ear: '#fde68a', leg: '#eab308', mouth: '#92400e', swatch: 'bg-yellow-300' },
+                { id: 'matcha', name: 'Jade Mint', nameZh: '翡翠绿', color: '#d1fae5', stroke: '#6ee7b7', face: '#ecfdf5', faceStroke: '#6ee7b7', ear: '#a7f3d0', leg: '#6ee7b7', mouth: '#065f46', swatch: 'bg-emerald-200' },
+                { id: 'lavender', name: 'Taro Purple', nameZh: '香芋紫', color: '#f3e8ff', stroke: '#d8b4fe', face: '#faf5ff', faceStroke: '#d8b4fe', ear: '#e9d5ff', leg: '#c084fc', mouth: '#6b21a8', swatch: 'bg-purple-200' },
+                { id: 'cocoa', name: 'Brown Sugar', nameZh: '黑糖棕', color: '#d6d3d1', stroke: '#a8a29e', face: '#57534e', faceStroke: '#44403c', ear: '#44403c', leg: '#3f3f46', mouth: '#fef3c7', swatch: 'bg-stone-400' }
             ],
             scene: [
-                { id: 'crimson', name: 'Imperial Red', classes: 'from-red-700 via-red-600 to-amber-700', greeting: '恭喜发财 • Prosperity' },
-                { id: 'blossom', name: 'Spring Peach', classes: 'from-rose-700 via-pink-600 to-amber-600', greeting: '花开富贵 • Blooming Luck' },
-                { id: 'midnight', name: 'Lantern Night', classes: 'from-slate-900 via-red-950 to-amber-800', greeting: '岁岁平安 • Peace & Joy' },
-                { id: 'jade', name: 'Emerald Jade', classes: 'from-emerald-900 via-teal-800 to-amber-700', greeting: '大吉大利 • Great Fortune' }
+                { id: 'crimson', name: 'Imperial Red', nameZh: '宫廷红', classes: 'from-red-700 via-red-600 to-amber-700', greeting: '恭喜发财 • Prosperity', greetingZh: '恭喜发财 • 招财进宝' },
+                { id: 'blossom', name: 'Spring Peach', nameZh: '桃花春', classes: 'from-rose-700 via-pink-600 to-amber-600', greeting: '花开富贵 • Blooming Luck', greetingZh: '花开富贵 • 喜气洋洋' },
+                { id: 'midnight', name: 'Lantern Night', nameZh: '灯会夜', classes: 'from-slate-900 via-red-950 to-amber-800', greeting: '岁岁平安 • Peace & Joy', greetingZh: '岁岁平安 • 阖家欢乐' },
+                { id: 'jade', name: 'Emerald Jade', nameZh: '翡翠绿', classes: 'from-emerald-900 via-teal-800 to-amber-700', greeting: '大吉大利 • Great Fortune', greetingZh: '大吉大利 • 万事如意' }
             ]
         };
 
-        const blessings = [
-            "恭喜发财! (Prosperity!)",
-            "洋洋得意! (Joyful Sheep!)",
-            "万事如意! (All Wishes True!)",
-            "身体健康! (Good Health!)",
-            "大吉大利! (Great Luck!)",
-            "红包拿来! (Lucky Money!)"
-        ];
+        // --- Language Switcher Helpers ---
+        function getItemLabel(item) {
+            return state.lang === 'zh' ? item.nameZh : item.name;
+        }
+
+        function getSceneGreeting(sceneData) {
+            return state.lang === 'zh' ? sceneData.greetingZh : sceneData.greeting;
+        }
+
+        function applyLanguage() {
+            const t = i18n[state.lang];
+            document.title = t.pageTitle;
+            document.documentElement.lang = state.lang === 'zh' ? 'zh-CN' : 'en';
+            document.getElementById('app-title').textContent = t.appTitle;
+            document.getElementById('app-subtitle').textContent = t.appSubtitle;
+            document.getElementById('lang-btn-label').textContent = t.langBtn;
+            document.getElementById('btn-random-label').textContent = t.randomBtn;
+            document.getElementById('btn-save-label').textContent = t.saveBtn;
+            document.getElementById('hint-pill').textContent = t.hintPill;
+
+            const touchArea = document.getElementById('sheep-touch-area');
+            if (touchArea) touchArea.title = t.sheepTitle;
+
+            Object.keys(t.tabs).forEach(key => {
+                const tabEl = document.getElementById(`tab-label-${key}`);
+                if (tabEl) tabEl.textContent = t.tabs[key];
+            });
+        }
+
+        function toggleLanguage() {
+            state.lang = state.lang === 'en' ? 'zh' : 'en';
+            playChime(523.25);
+            applyLanguage();
+            renderOptions();
+            renderSheep();
+            showToast('🌐', i18n[state.lang].toastLang);
+        }
 
         // --- Shared Web Audio Context ---
         let sharedAudioCtx = null;
@@ -404,21 +501,21 @@
                     ? 'bg-amber-400/25 border-amber-300 text-white shadow-inner' 
                     : 'bg-red-900/40 border-amber-500/20 text-amber-100/80 hover:bg-red-800/50'
                 }`;
-
+                const itemLabel = getItemLabel(item);
                 if (state.activeTab === 'wool') {
                     btn.innerHTML = `
                         <span class="w-7 h-7 rounded-full border-2 border-red-950/30 shadow-sm ${item.swatch}"></span>
-                        <span class="text-[11px] font-semibold truncate w-full text-center">${item.name}</span>
+                        <span class="text-[11px] font-semibold truncate w-full text-center">${itemLabel}</span>
                     `;
                 } else if (state.activeTab === 'scene') {
                     btn.innerHTML = `
                         <span class="w-7 h-7 rounded-full bg-gradient-to-br ${item.classes} border border-amber-200"></span>
-                        <span class="text-[11px] font-semibold truncate w-full text-center">${item.name}</span>
+                        <span class="text-[11px] font-semibold truncate w-full text-center">${itemLabel}</span>
                     `;
                 } else {
                     btn.innerHTML = `
                         <span class="text-2xl leading-none">${item.icon}</span>
-                        <span class="text-[11px] font-semibold truncate w-full text-center">${item.name}</span>
+                        <span class="text-[11px] font-semibold truncate w-full text-center">${itemLabel}</span>
                     `;
                 }
 
@@ -467,8 +564,8 @@
                 const isSelected = state.wool === item.id;
                 const dot = document.createElement('button');
                 dot.type = 'button';
-                dot.title = item.name;
-                dot.setAttribute('aria-label', `Switch sheep color to ${item.name}`);
+                dot.title = getItemLabel(item);
+                dot.setAttribute('aria-label', getItemLabel(item));
                 dot.className = `w-6 h-6 sm:w-7 sm:h-7 rounded-full transition-transform active:scale-90 ${item.swatch} ${
                     isSelected
                         ? 'ring-2 ring-amber-300 ring-offset-2 ring-offset-red-950 scale-110 shadow-md'
@@ -515,7 +612,7 @@
             const sceneData = catalog.scene.find(s => s.id === state.scene) || catalog.scene[0];
             const stage = document.getElementById('stage-container');
             stage.className = `relative w-full max-w-md aspect-[4/5] sm:aspect-square max-h-[540px] rounded-3xl shadow-2xl border-4 border-amber-400/50 overflow-hidden flex flex-col items-center justify-between px-3 py-3 gap-1 transition-all duration-500 bg-gradient-to-b ${sceneData.classes}`;
-            document.getElementById('greeting-display').textContent = sceneData.greeting;
+            document.getElementById('greeting-display').textContent = getSceneGreeting(sceneData);
 
             // 3. Render Outfits
             const outfitLayer = document.getElementById('layer-outfit');
@@ -735,7 +832,7 @@
             const el = document.createElement('div');
             el.className = 'absolute left-1/2 top-16 px-6 py-3.5 rounded-3xl bg-gradient-to-br from-red-600 via-red-700 to-red-900 text-amber-300 font-black text-2xl sm:text-3xl tracking-wide shadow-2xl border-4 border-amber-300 whitespace-nowrap flex flex-col items-center z-30 money-pop-anim';
             el.innerHTML = `
-                <span class="text-xs sm:text-sm uppercase tracking-widest text-amber-100 font-bold mb-0.5">🧧 Ang Pow Huat Ah! 🧧</span>
+                <span class="text-xs sm:text-sm uppercase tracking-widest text-amber-100 font-bold mb-0.5">${i18n[state.lang].angPowTitle}</span>
                 <span>+${amount}</span>
             `;
             popups.appendChild(el);
@@ -747,7 +844,8 @@
         function petSheep() {
             playChime(659.25);
             const popups = document.getElementById('blessing-popups');
-            const text = blessings[Math.floor(Math.random() * blessings.length)];
+            const list = i18n[state.lang].blessings;
+            const text = list[Math.floor(Math.random() * list.length)];
             
             const el = document.createElement('div');
             el.className = 'absolute left-1/2 -translate-x-1/2 top-6 px-3 py-1.5 rounded-full bg-amber-300 text-red-950 font-bold text-xs sm:text-sm shadow-xl border-2 border-white whitespace-nowrap transition-all duration-1000 transform';
@@ -777,7 +875,7 @@
 
             renderOptions();
             renderSheep();
-            showToast('🎲', 'Lucky New Look Generated!');
+            showToast('🎲', i18n[state.lang].toastRandom);
         }
 
         // --- Toast Message Box ---
@@ -831,13 +929,13 @@
                 ctx.font = 'bold 42px sans-serif';
                 ctx.textAlign = 'center';
                 const sceneData = catalog.scene.find(s => s.id === state.scene) || catalog.scene[0];
-                ctx.fillText(sceneData.greeting, 400, 120);
+                ctx.fillText(getSceneGreeting(sceneData), 400, 120);
 
                 ctx.drawImage(img, 100, 180, 600, 640);
 
                 ctx.fillStyle = '#fef3c7';
                 ctx.font = 'bold 28px sans-serif';
-                ctx.fillText('2027 Year of the Sheep • Lucky Sheep Studio', 400, 910);
+                ctx.fillText(i18n[state.lang].cardFooter, 400, 910);
 
                 const pngUrl = canvas.toDataURL('image/png');
                 const a = document.createElement('a');
@@ -848,13 +946,14 @@
                 document.body.removeChild(a);
                 URL.revokeObjectURL(url);
 
-                showToast('📸', 'CNY Greeting Card Saved!');
+                showToast('📸', i18n[state.lang].toastSaved);
             };
             img.src = url;
         }
 
         // Initialize App immediately and on DOMContentLoaded
         function initApp() {
+            applyLanguage();
             renderOptions();
             renderSheep();
         }

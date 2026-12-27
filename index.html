@@ -1,9 +1,9 @@
 <!DOCTYPE html>
-<html lang="en">
+<html lang="zh-CN">
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover">
-    <title>Year of the Sheep Customizer</title>
+    <title>招财羊工坊 • 2027 农历羊年</title>
     <script src="https://cdn.tailwindcss.com"></script>
     <link href="https://fonts.googleapis.com/css2?family=Fredoka:wght@400;600;700&family=Noto+Serif+SC:wght@700&display=swap" rel="stylesheet">
     <style>
@@ -173,25 +173,25 @@
 <body class="h-[100dvh] w-full flex flex-col justify-between bg-gradient-to-b from-red-950 via-red-800 to-red-900 text-amber-50 overflow-hidden">
 
     <!-- Top Header (Clean & Phone-Friendly) -->
-    <header class="w-full px-3 sm:px-4 pb-2 pt-safe flex items-center justify-between gap-2 bg-red-950/70 backdrop-blur-md border-b border-amber-500/20 z-20 shrink-0">
-        <div class="flex items-center gap-2 min-w-0">
-            <div class="w-8 h-8 sm:w-9 sm:h-9 shrink-0 rounded-full bg-amber-500 text-red-950 flex items-center justify-center font-bold text-base sm:text-lg shadow-md border-2 border-amber-200 chinese-font">
+    <header class="w-full px-2.5 sm:px-4 pb-2 pt-safe flex items-center justify-between gap-1.5 sm:gap-2 bg-red-950/70 backdrop-blur-md border-b border-amber-500/20 z-20 shrink-0">
+        <div class="flex items-center gap-1.5 sm:gap-2 min-w-0 flex-1">
+            <div class="w-7 h-7 sm:w-9 sm:h-9 shrink-0 rounded-full bg-amber-500 text-red-950 flex items-center justify-center font-bold text-sm sm:text-lg shadow-md border-2 border-amber-200 chinese-font">
                 羊
             </div>
             <div class="min-w-0">
-                <h1 id="app-title" class="text-sm sm:text-lg font-bold text-amber-300 leading-tight truncate">Lucky Sheep Studio</h1>
-                <p id="app-subtitle" class="text-[11px] sm:text-xs text-amber-200/80 hidden sm:block truncate">2027 Chinese New Year Edition</p>
+                <h1 id="app-title" class="text-[13px] sm:text-lg font-bold text-amber-300 leading-tight truncate">招财羊工坊</h1>
+                <p id="app-subtitle" class="text-[11px] sm:text-xs text-amber-200/80 hidden sm:block truncate">2027 农历羊年新春版</p>
             </div>
         </div>
-        <div class="flex items-center gap-1.5 sm:gap-2 shrink-0">
-            <button type="button" onclick="openLuckySpin()" class="px-2.5 py-1.5 sm:py-2 rounded-xl bg-amber-500/25 hover:bg-amber-500/40 active:scale-95 transition border border-amber-300/60 text-amber-200 text-xs sm:text-sm font-bold flex items-center gap-1" title="Lucky Blessing Spin">
-                <span>🎡</span> <span id="btn-spin-label">Spin</span>
+        <div class="flex items-center gap-1 sm:gap-2 shrink-0">
+            <button type="button" onclick="openLuckySpin()" class="px-2 py-1.5 sm:px-2.5 sm:py-2 rounded-xl bg-amber-500/25 hover:bg-amber-500/40 active:scale-95 transition border border-amber-300/60 text-amber-200 text-[11px] sm:text-sm font-bold flex items-center gap-1 whitespace-nowrap" title="Lucky Blessing Spin">
+                <span>🎡</span> <span id="btn-spin-label">抽奖</span>
             </button>
-            <button type="button" onclick="toggleLanguage()" id="lang-toggle-btn" class="px-2.5 py-1.5 sm:py-2 rounded-xl bg-red-900/80 hover:bg-red-800 active:scale-95 transition border border-amber-400/50 text-amber-200 text-xs sm:text-sm font-bold flex items-center gap-1" title="Switch Language">
-                <span>🌐</span> <span id="lang-btn-label">中文</span>
+            <button type="button" onclick="toggleLanguage()" id="lang-toggle-btn" class="px-2 py-1.5 sm:px-2.5 sm:py-2 rounded-xl bg-red-900/80 hover:bg-red-800 active:scale-95 transition border border-amber-400/50 text-amber-200 text-[11px] sm:text-sm font-bold flex items-center gap-1 whitespace-nowrap" title="Switch Language">
+                <span>🌐</span> <span id="lang-btn-label">EN</span>
             </button>
-            <button type="button" onclick="downloadGreetingCard()" class="px-3 py-1.5 sm:px-3.5 sm:py-2 rounded-xl bg-gradient-to-r from-amber-400 to-yellow-500 hover:from-amber-300 hover:to-yellow-400 active:scale-95 transition text-red-950 text-xs sm:text-sm font-bold shadow-lg shadow-amber-500/20 flex items-center gap-1">
-                <span>📸</span> <span id="btn-save-label">Save Card</span>
+            <button type="button" onclick="downloadGreetingCard()" class="px-2 py-1.5 sm:px-3.5 sm:py-2 rounded-xl bg-gradient-to-r from-amber-400 to-yellow-500 hover:from-amber-300 hover:to-yellow-400 active:scale-95 transition text-red-950 text-[11px] sm:text-sm font-bold shadow-lg shadow-amber-500/20 flex items-center gap-1 whitespace-nowrap">
+                <span>📸</span> <span id="btn-save-label">保存</span>
             </button>
         </div>
     </header>
@@ -483,7 +483,7 @@
     <script>
         // --- State Configuration ---
         const state = {
-            lang: 'en',
+            lang: 'zh',
             activeTab: 'outfits',
             outfit: 'tang_red',
             hat: 'mandarin',
@@ -502,7 +502,7 @@
                 appSubtitle: '2027 Chinese New Year Edition',
                 spinBtn: 'Spin',
                 langBtn: '中文',
-                saveBtn: 'Save Card',
+                saveBtn: 'Save',
                 randomBtn: 'Random',
                 voiceBtn: 'Voice',
                 voiceRec: 'Speak!',
@@ -555,7 +555,7 @@
                 appSubtitle: '2027 农历羊年新春版',
                 spinBtn: '抽奖',
                 langBtn: 'EN',
-                saveBtn: '保存贺卡',
+                saveBtn: '保存',
                 randomBtn: '随机搭配',
                 voiceBtn: '录音',
                 voiceRec: '请喊！',

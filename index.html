@@ -147,6 +147,27 @@
         .firework-ring {
             animation: fireworkRing 0.65s ease-out forwards;
         }
+        @keyframes blessingFloat {
+            0% {
+                opacity: 0;
+                transform: translate(-50%, 10px) scale(0.85);
+            }
+            18% {
+                opacity: 1;
+                transform: translate(-50%, -6px) scale(1.04);
+            }
+            78% {
+                opacity: 1;
+                transform: translate(-50%, -28px) scale(1);
+            }
+            100% {
+                opacity: 0;
+                transform: translate(-50%, -46px) scale(0.96);
+            }
+        }
+        .blessing-float-anim {
+            animation: blessingFloat 1.35s cubic-bezier(0.22, 1, 0.36, 1) forwards;
+        }
     </style>
 </head>
 <body class="h-[100dvh] w-full flex flex-col justify-between bg-gradient-to-b from-red-950 via-red-800 to-red-900 text-amber-50 overflow-hidden">
@@ -558,14 +579,14 @@
                 { id: 'cocoa', name: 'Cocoa', nameZh: '黑糖羊', color: '#d6b49c', stroke: '#a67c52', face: '#f5e6d8', ear: '#c49a76', leg: '#8c6239', mouth: '#451a03' }
             ],
             scene: [
-                { id: 'crimson', name: 'Crimson', nameZh: '中国红', icon: '🏮', classes: 'from-red-700 via-red-600 to-amber-700', colors: ['#b91c1c', '#dc2626', '#b45309'] },
-                { id: 'sunset', name: 'Gold Palace', nameZh: '金碧辉煌', icon: '🏯', classes: 'from-amber-600 via-red-600 to-amber-800', colors: ['#d97706', '#dc2626', '#92400e'] },
-                { id: 'blossom', name: 'Blossom', nameZh: '桃花盛开', icon: '🌸', classes: 'from-rose-600 via-pink-500 to-rose-700', colors: ['#e11d48', '#ec4899', '#be123c'] },
-                { id: 'meadow', name: 'Meadow', nameZh: '吉祥草原', icon: '🌿', classes: 'from-sky-500 via-emerald-500 to-green-700', colors: ['#0ea5e9', '#10b981', '#15803d'] },
-                { id: 'jade', name: 'Jade Luck', nameZh: '翡翠吉祥', icon: '🎋', classes: 'from-emerald-800 via-teal-700 to-emerald-900', colors: ['#065f46', '#0f766e', '#064e3b'] },
-                { id: 'night', name: 'Gala Night', nameZh: '烟花盛典', icon: '🎆', classes: 'from-indigo-950 via-purple-900 to-red-950', colors: ['#1e1b4b', '#581c87', '#450a0a'] },
-                { id: 'royal', name: 'Royal', nameZh: '紫气东来', icon: '👑', classes: 'from-purple-800 via-fuchsia-800 to-rose-900', colors: ['#6b21a8', '#86198f', '#881337'] },
-                { id: 'gold', name: 'Wealth Gold', nameZh: '招财金库', icon: '💰', classes: 'from-yellow-500 via-amber-500 to-orange-700', colors: ['#eab308', '#f59e0b', '#c2410c'] }
+                { id: 'crimson', name: 'Crimson', nameZh: '中国红', icon: '🏮', classes: 'from-red-700 via-red-600 to-amber-700', colors: ['#b91c1c', '#dc2626', '#b45309'], greetingEn: '恭喜发财 • Happy New Year', greetingZh: '羊年大吉 • 恭喜发财' },
+                { id: 'sunset', name: 'Gold Palace', nameZh: '金碧辉煌', icon: '🏯', classes: 'from-amber-600 via-red-600 to-amber-800', colors: ['#d97706', '#dc2626', '#92400e'], greetingEn: '金玉满堂 • Golden Prosperity', greetingZh: '金碧辉煌 • 金玉满堂' },
+                { id: 'blossom', name: 'Blossom', nameZh: '桃花盛开', icon: '🌸', classes: 'from-rose-600 via-pink-500 to-rose-700', colors: ['#e11d48', '#ec4899', '#be123c'], greetingEn: '花开富贵 • Blooming Fortune', greetingZh: '花开富贵 • 桃花盛开' },
+                { id: 'meadow', name: 'Meadow', nameZh: '吉祥草原', icon: '🌿', classes: 'from-sky-500 via-emerald-500 to-green-700', colors: ['#0ea5e9', '#10b981', '#15803d'], greetingEn: '三羊开泰 • Auspicious & Bright', greetingZh: '三羊开泰 • 吉祥如意' },
+                { id: 'jade', name: 'Jade Luck', nameZh: '翡翠吉祥', icon: '🎋', classes: 'from-emerald-800 via-teal-700 to-emerald-900', colors: ['#065f46', '#0f766e', '#064e3b'], greetingEn: '竹报平安 • Peace & Good Health', greetingZh: '竹报平安 • 岁岁安康' },
+                { id: 'night', name: 'Gala Night', nameZh: '烟花盛典', icon: '🎆', classes: 'from-indigo-950 via-purple-900 to-red-950', colors: ['#1e1b4b', '#581c87', '#450a0a'], greetingEn: '鸿运当头 • Sparkling New Year', greetingZh: '烟花璀璨 • 鸿运当头' },
+                { id: 'royal', name: 'Royal', nameZh: '紫气东来', icon: '👑', classes: 'from-purple-800 via-fuchsia-800 to-rose-900', colors: ['#6b21a8', '#86198f', '#881337'], greetingEn: '紫气东来 • Noble Fortune', greetingZh: '紫气东来 • 尊贵吉祥' },
+                { id: 'gold', name: 'Wealth Gold', nameZh: '招财金库', icon: '💰', classes: 'from-yellow-500 via-amber-500 to-orange-700', colors: ['#eab308', '#f59e0b', '#c2410c'], greetingEn: '招财进宝 • Overflowing Wealth', greetingZh: '招财进宝 • 财源广进' }
             ],
             decor: [
                 { id: 'baby_sheep', name: 'Baby Sheep', nameZh: '小羊宝宝', icon: '🐑' },
@@ -848,16 +869,24 @@
             // 2. Otherwise use natural human Speech Synthesis
             if ('speechSynthesis' in window) {
                 try {
-                    window.speechSynthesis.cancel();
                     const isZh = state.lang === 'zh';
-                    const utter = new SpeechSynthesisUtterance(isZh ? '兴！旺！发呀！' : 'Heng! Ong! Hwat ah!');
-                    const voice = getBestHumanVoice(isZh);
-                    if (voice) utter.voice = voice;
-                    utter.lang = isZh ? 'zh-CN' : (voice ? voice.lang : 'en-SG');
-                    utter.rate = isZh ? 1.08 : 1.02;
-                    utter.pitch = 0.96;
-                    utter.volume = 1.0;
-                    window.speechSynthesis.speak(utter);
+                    const speakChant = () => {
+                        const utter = new SpeechSynthesisUtterance(isZh ? '兴！旺！发呀！' : 'Heng! Ong! Hwat ah!');
+                        const voice = getBestHumanVoice(isZh);
+                        if (voice) utter.voice = voice;
+                        utter.lang = isZh ? 'zh-CN' : (voice ? voice.lang : 'en-SG');
+                        utter.rate = isZh ? 1.08 : 1.02;
+                        utter.pitch = 0.96;
+                        utter.volume = 1.0;
+                        window.speechSynthesis.speak(utter);
+                    };
+
+                    if (window.speechSynthesis.speaking || window.speechSynthesis.pending) {
+                        window.speechSynthesis.cancel();
+                        setTimeout(speakChant, 50);
+                    } else {
+                        speakChant();
+                    }
                 } catch (e) {}
             }
         }
@@ -1023,6 +1052,11 @@
         }
 
         // --- Language Switcher ---
+        function getCurrentSceneGreeting() {
+            const sceneObj = catalog.scene.find(s => s.id === state.scene) || catalog.scene[0];
+            return state.lang === 'zh' ? sceneObj.greetingZh : sceneObj.greetingEn;
+        }
+
         function toggleLanguage() {
             state.lang = state.lang === 'en' ? 'zh' : 'en';
             playChime(659.25);
@@ -1040,7 +1074,7 @@
             document.getElementById('btn-random-label').textContent = t.randomBtn;
             document.getElementById('voice-btn-label').textContent = isRecording ? t.voiceRec : (customVoiceUrl ? t.voiceSaved : t.voiceBtn);
             document.getElementById('music-btn-label').textContent = t.musicBtn;
-            document.getElementById('greeting-display').textContent = t.greetingBanner;
+            document.getElementById('greeting-display').textContent = getCurrentSceneGreeting();
             document.getElementById('hint-pill').textContent = t.hintPill;
 
             Object.keys(t.tabs).forEach(key => {
@@ -1521,6 +1555,10 @@
             const stage = document.getElementById('stage-container');
             const sceneObj = catalog.scene.find(s => s.id === state.scene) || catalog.scene[0];
 
+            // Update Top Header Greeting Banner to Match Current Scene
+            const greetingEl = document.getElementById('greeting-display');
+            if (greetingEl) greetingEl.textContent = getCurrentSceneGreeting();
+
             // Apply Scene Gradient Classes
             if (stage) {
                 const allSceneClasses = catalog.scene.flatMap(s => s.classes.split(' '));
@@ -1822,16 +1860,28 @@
             const list = i18n[state.lang].blessings;
             const msg = list[Math.floor(Math.random() * list.length)];
             const el = document.createElement('div');
-            el.className = 'absolute left-1/2 -translate-x-1/2 top-16 sm:top-20 px-3.5 py-1.5 rounded-full bg-amber-300 text-red-950 font-bold text-xs sm:text-sm shadow-xl border-2 border-white whitespace-nowrap transition-all duration-1000 transform z-40';
+            el.className = 'absolute left-1/2 top-16 sm:top-20 px-3.5 py-1.5 rounded-full bg-amber-300 text-red-950 font-bold text-xs sm:text-sm shadow-xl border-2 border-white whitespace-nowrap z-40 blessing-float-anim';
             el.textContent = msg;
             popups.appendChild(el);
 
-            requestAnimationFrame(() => {
-                el.style.transform = 'translate(-50%, -40px) scale(1.05)';
-                el.style.opacity = '0';
-            });
+            setTimeout(() => el.remove(), 1400);
+        }
 
-            setTimeout(() => el.remove(), 1050);
+        // --- Interactive Baby Sheep Tap ---
+        function petBabySheep(event) {
+            if (event) event.stopPropagation();
+            playChime(880, 0.2, 0.12);
+            setTimeout(() => playChime(1046.5, 0.22, 0.12), 110);
+
+            const popups = document.getElementById('blessing-popups');
+            if (!popups) return;
+
+            const el = document.createElement('div');
+            el.className = 'absolute left-1/4 bottom-24 px-2.5 py-1 rounded-full bg-white text-red-900 font-bold text-xs shadow-xl border-2 border-amber-400 whitespace-nowrap z-40 blessing-float-anim';
+            el.textContent = i18n[state.lang].babySheepGreet;
+            popups.appendChild(el);
+
+            setTimeout(() => el.remove(), 1400);
         }
 
         // --- Interactive Baby Sheep Tap ---
@@ -1966,7 +2016,21 @@
                 // 6. Top Greeting Banner Pill
                 ctx.fillStyle = 'rgba(69, 10, 10, 0.82)';
                 ctx.beginPath();
-                ctx.roundRect(175, 58, 450, 62, 31);
+                if (typeof ctx.roundRect === 'function') {
+                    ctx.roundRect(175, 58, 450, 62, 31);
+                } else {
+                    const rx = 175, ry = 58, rw = 450, rh = 62, rr = 31;
+                    ctx.moveTo(rx + rr, ry);
+                    ctx.lineTo(rx + rw - rr, ry);
+                    ctx.quadraticCurveTo(rx + rw, ry, rx + rw, ry + rr);
+                    ctx.lineTo(rx + rw, ry + rh - rr);
+                    ctx.quadraticCurveTo(rx + rw, ry + rh, rx + rw - rr, ry + rh);
+                    ctx.lineTo(rx + rr, ry + rh);
+                    ctx.quadraticCurveTo(rx, ry + rh, rx, ry + rh - rr);
+                    ctx.lineTo(rx, ry + rr);
+                    ctx.quadraticCurveTo(rx, ry, rx + rr, ry);
+                    ctx.closePath();
+                }
                 ctx.fill();
                 ctx.strokeStyle = '#fbbf24';
                 ctx.lineWidth = 3;
@@ -1976,7 +2040,7 @@
                 ctx.font = 'bold 30px Fredoka, sans-serif';
                 ctx.textAlign = 'center';
                 ctx.textBaseline = 'middle';
-                ctx.fillText(i18n[state.lang].greetingBanner, 400, 90);
+                ctx.fillText(getCurrentSceneGreeting(), 400, 90, 420);
 
                 // 7. Draw Customized Sheep (+ Baby Sheep if active)
                 const sheepSvg = document.getElementById('sheep-svg');
@@ -1994,7 +2058,9 @@
                 const link = document.createElement('a');
                 link.download = '2027-lucky-sheep-card.png';
                 link.href = canvas.toDataURL('image/png');
+                document.body.appendChild(link);
                 link.click();
+                document.body.removeChild(link);
 
                 playChime(783.99);
                 setTimeout(() => playChime(1046.5), 110);
@@ -2016,28 +2082,38 @@
             renderQuickColorSwitch();
             renderOptions();
 
-            // Start CNY Jazz music by default (and unlock cleanly on first tap if browser blocks autoplay)
+            // Start CNY Jazz music by default (and reliably unlock on iOS/Android first interaction)
             if (isMusicPlaying) {
                 const ctx = getAudioContext();
                 if (ctx && ctx.state === 'running') {
                     startJazzMusicLoop();
                 } else {
+                    const unlockEvents = ['click', 'touchend', 'pointerdown', 'keydown'];
+                    const removeUnlockListeners = () => {
+                        unlockEvents.forEach(evt => document.removeEventListener(evt, unlockDefaultMusic));
+                    };
                     const unlockDefaultMusic = (e) => {
                         if (e && e.target && e.target.closest && e.target.closest('#music-toggle-btn')) {
+                            removeUnlockListeners();
                             return;
                         }
-                        if (!isMusicPlaying) return;
+                        if (!isMusicPlaying) {
+                            removeUnlockListeners();
+                            return;
+                        }
                         const unlockedCtx = getAudioContext();
                         if (unlockedCtx) {
                             unlockedCtx.resume().then(() => {
-                                if (isMusicPlaying && !jazzTimer) {
-                                    startJazzMusicLoop();
+                                if (unlockedCtx.state === 'running') {
+                                    removeUnlockListeners();
+                                    if (isMusicPlaying && !jazzTimer) {
+                                        startJazzMusicLoop();
+                                    }
                                 }
                             }).catch(() => {});
                         }
                     };
-                    document.addEventListener('pointerdown', unlockDefaultMusic, { once: true });
-                    document.addEventListener('keydown', unlockDefaultMusic, { once: true });
+                    unlockEvents.forEach(evt => document.addEventListener(evt, unlockDefaultMusic));
                 }
             }
         }

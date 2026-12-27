@@ -184,6 +184,9 @@
             </div>
         </div>
         <div class="flex items-center gap-1.5 sm:gap-2 shrink-0">
+            <button type="button" onclick="openLuckySpin()" class="px-2.5 py-1.5 sm:py-2 rounded-xl bg-amber-500/25 hover:bg-amber-500/40 active:scale-95 transition border border-amber-300/60 text-amber-200 text-xs sm:text-sm font-bold flex items-center gap-1" title="Lucky Blessing Spin">
+                <span>🎡</span> <span id="btn-spin-label">Spin</span>
+            </button>
             <button type="button" onclick="toggleLanguage()" id="lang-toggle-btn" class="px-2.5 py-1.5 sm:py-2 rounded-xl bg-red-900/80 hover:bg-red-800 active:scale-95 transition border border-amber-400/50 text-amber-200 text-xs sm:text-sm font-bold flex items-center gap-1" title="Switch Language">
                 <span>🌐</span> <span id="lang-btn-label">中文</span>
             </button>
@@ -425,6 +428,58 @@
         <span id="toast-text">Greeting Card Saved!</span>
     </div>
 
+    <!-- Lucky Spin (Lucky Blessing) Mini-Game Modal -->
+    <div id="lucky-spin-modal" class="fixed inset-0 z-50 hidden items-center justify-center bg-black/75 backdrop-blur-sm p-4" onclick="closeLuckySpin(event)">
+        <div class="relative w-full max-w-sm rounded-3xl bg-gradient-to-b from-red-800 via-red-900 to-red-950 border-4 border-amber-400 shadow-2xl p-4 sm:p-5 flex flex-col items-center text-center" onclick="event.stopPropagation()">
+            <!-- Close Button -->
+            <button type="button" onclick="closeLuckySpin()" class="absolute top-3 right-3 w-8 h-8 rounded-full bg-red-950/80 hover:bg-red-700 active:scale-90 transition border border-amber-400/50 text-amber-200 font-bold flex items-center justify-center" aria-label="Close">
+                ✕
+            </button>
+
+            <!-- Modal Title -->
+            <div class="mb-3">
+                <h2 id="spin-modal-title" class="text-lg sm:text-xl font-bold text-amber-300 tracking-wide">🎡 Lucky Blessing Spin</h2>
+                <p id="spin-modal-sub" class="text-xs text-amber-100/80 mt-0.5">Spin the wheel for your 2027 fortune!</p>
+            </div>
+
+            <!-- Spinning Wheel Container -->
+            <div class="relative w-64 h-64 sm:w-72 sm:h-72 flex items-center justify-center my-1">
+                <!-- Top Pointer Arrow -->
+                <div class="absolute -top-2.5 left-1/2 -translate-x-1/2 z-20 drop-shadow-lg">
+                    <svg width="28" height="32" viewBox="0 0 28 32">
+                        <polygon points="14,30 2,4 26,4" fill="#fde047" stroke="#991b1b" stroke-width="2.5" stroke-linejoin="round"/>
+                    </svg>
+                </div>
+
+                <!-- Rotating Wheel SVG -->
+                <div id="lucky-wheel-spinner" class="w-full h-full rounded-full shadow-2xl border-4 border-amber-300 overflow-hidden" style="transition: transform 4.2s cubic-bezier(0.12, 0.88, 0.18, 1); transform: rotate(0deg);">
+                    <svg id="lucky-wheel-svg" viewBox="0 0 300 300" class="w-full h-full"></svg>
+                </div>
+
+                <!-- Center Spin Hub Button -->
+                <button type="button" id="wheel-center-btn" onclick="spinLuckyWheel()" class="absolute z-10 w-16 h-16 rounded-full bg-gradient-to-b from-amber-300 to-amber-500 hover:from-amber-200 hover:to-amber-400 active:scale-95 transition border-4 border-red-900 text-red-950 font-extrabold text-sm shadow-xl flex items-center justify-center chinese-font">
+                    <span id="wheel-hub-text">SPIN</span>
+                </button>
+            </div>
+
+            <!-- Blessing Result Card -->
+            <div id="spin-result-box" class="w-full mt-3 px-3.5 py-2.5 rounded-2xl bg-red-950/75 border border-amber-400/50 min-h-[76px] flex flex-col items-center justify-center">
+                <p id="spin-result-title" class="text-sm sm:text-base font-bold text-amber-300">✨ Ready to test your luck?</p>
+                <p id="spin-result-desc" class="text-xs text-amber-100/85 mt-0.5">Tap SPIN to reveal your Year of the Sheep blessing!</p>
+            </div>
+
+            <!-- Modal Action Buttons -->
+            <div class="w-full flex items-center gap-2 mt-3">
+                <button type="button" id="spin-action-btn" onclick="spinLuckyWheel()" class="flex-1 py-2.5 px-3 rounded-xl bg-gradient-to-r from-amber-400 to-yellow-500 hover:from-amber-300 hover:to-yellow-400 active:scale-95 transition text-red-950 font-bold text-sm shadow-lg">
+                    🎡 <span id="spin-action-label">Spin Now!</span>
+                </button>
+                <button type="button" id="spin-apply-btn" onclick="applyWonBlessing()" class="hidden py-2.5 px-3 rounded-xl bg-red-700 hover:bg-red-600 active:scale-95 transition border border-amber-300/60 text-amber-200 font-bold text-xs sm:text-sm">
+                    ✨ <span id="spin-apply-label">Use Banner</span>
+                </button>
+            </div>
+        </div>
+    </div>
+
     <script>
         // --- State Configuration ---
         const state = {
@@ -445,6 +500,7 @@
             en: {
                 appTitle: 'Lucky Sheep Studio',
                 appSubtitle: '2027 Chinese New Year Edition',
+                spinBtn: 'Spin',
                 langBtn: '中文',
                 saveBtn: 'Save Card',
                 randomBtn: 'Random',
@@ -474,6 +530,16 @@
                 toastMusicOn: 'CNY Jazz Music On 🎷',
                 toastMusicOff: 'Background Music Off',
                 babySheepGreet: '🐑 Baa~ Happy New Year!',
+                spinTitle: '🎡 Lucky Blessing Spin',
+                spinSub: 'Spin the wheel for your 2027 fortune!',
+                spinHub: 'SPIN',
+                spinNow: 'Spin Now!',
+                spinAgain: 'Spin Again!',
+                spinning: 'Spinning...',
+                spinReadyTitle: '✨ Ready to test your luck?',
+                spinReadyDesc: 'Tap SPIN to reveal your Year of the Sheep blessing!',
+                spinApply: 'Use Banner',
+                toastBlessingApplied: 'Lucky blessing set on banner! ✨',
                 cardFooter: '2027 Year of the Sheep • Lucky Sheep Studio',
                 blessings: [
                     '🧧 Gong Xi Fa Cai!',
@@ -487,6 +553,7 @@
             zh: {
                 appTitle: '招财羊工坊',
                 appSubtitle: '2027 农历羊年新春版',
+                spinBtn: '抽奖',
                 langBtn: 'EN',
                 saveBtn: '保存贺卡',
                 randomBtn: '随机搭配',
@@ -516,6 +583,16 @@
                 toastMusicOn: '已开启新春爵士乐 🎷',
                 toastMusicOff: '已关闭背景音乐',
                 babySheepGreet: '🐑 咩~ 新年快乐！',
+                spinTitle: '🎡 新春幸运大转盘',
+                spinSub: '转动转盘，抽取你的 2027 羊年专属祝福！',
+                spinHub: '抽奖',
+                spinNow: '开始抽奖！',
+                spinAgain: '再转一次！',
+                spinning: '抽奖中...',
+                spinReadyTitle: '✨ 准备好迎接好运了吗？',
+                spinReadyDesc: '点击转盘抽取你的羊年招财祝福！',
+                spinApply: '设为贺词',
+                toastBlessingApplied: '已将幸运祝福设为顶部贺词！✨',
                 cardFooter: '2027 农历羊年 • 招财羊工坊',
                 blessings: [
                     '🧧 恭喜发财，红包拿来！',
@@ -1052,7 +1129,11 @@
         }
 
         // --- Language Switcher ---
+        let customBannerGreeting = null;
         function getCurrentSceneGreeting() {
+            if (customBannerGreeting) {
+                return state.lang === 'zh' ? customBannerGreeting.zh : customBannerGreeting.en;
+            }
             const sceneObj = catalog.scene.find(s => s.id === state.scene) || catalog.scene[0];
             return state.lang === 'zh' ? sceneObj.greetingZh : sceneObj.greetingEn;
         }
@@ -1062,6 +1143,7 @@
             playChime(659.25);
             applyLanguage();
             renderOptions();
+            renderLuckyWheel();
             showToast('🌐', i18n[state.lang].toastLang);
         }
 
@@ -1069,6 +1151,8 @@
             const t = i18n[state.lang];
             document.getElementById('app-title').textContent = t.appTitle;
             document.getElementById('app-subtitle').textContent = t.appSubtitle;
+            const spinBtnLabel = document.getElementById('btn-spin-label');
+            if (spinBtnLabel) spinBtnLabel.textContent = t.spinBtn;
             document.getElementById('lang-btn-label').textContent = t.langBtn;
             document.getElementById('btn-save-label').textContent = t.saveBtn;
             document.getElementById('btn-random-label').textContent = t.randomBtn;
@@ -1076,6 +1160,21 @@
             document.getElementById('music-btn-label').textContent = t.musicBtn;
             document.getElementById('greeting-display').textContent = getCurrentSceneGreeting();
             document.getElementById('hint-pill').textContent = t.hintPill;
+
+            // Update Lucky Spin Modal labels
+            const spinTitle = document.getElementById('spin-modal-title');
+            if (spinTitle) spinTitle.textContent = t.spinTitle;
+            const spinSub = document.getElementById('spin-modal-sub');
+            if (spinSub) spinSub.textContent = t.spinSub;
+            const wheelHub = document.getElementById('wheel-hub-text');
+            if (wheelHub) wheelHub.textContent = t.spinHub;
+            const spinApplyLabel = document.getElementById('spin-apply-label');
+            if (spinApplyLabel) spinApplyLabel.textContent = t.spinApply;
+            if (!isWheelSpinning) {
+                const spinActionLabel = document.getElementById('spin-action-label');
+                if (spinActionLabel) spinActionLabel.textContent = lastWonPrize ? t.spinAgain : t.spinNow;
+                updateSpinResultDisplay();
+            }
 
             Object.keys(t.tabs).forEach(key => {
                 const el = document.getElementById(`tab-label-${key}`);
@@ -1175,6 +1274,7 @@
                 state.wool = id;
             } else if (category === 'scene') {
                 state.scene = id;
+                customBannerGreeting = null;
             } else if (category === 'decor') {
                 const idx = state.decor.indexOf(id);
                 if (idx >= 0) state.decor.splice(idx, 1);
@@ -1884,28 +1984,6 @@
             setTimeout(() => el.remove(), 1400);
         }
 
-        // --- Interactive Baby Sheep Tap ---
-        function petBabySheep(event) {
-            if (event) event.stopPropagation();
-            playChime(880, 0.2, 0.12);
-            setTimeout(() => playChime(1046.5, 0.22, 0.12), 110);
-
-            const popups = document.getElementById('blessing-popups');
-            if (!popups) return;
-
-            const el = document.createElement('div');
-            el.className = 'absolute left-1/4 -translate-x-1/2 bottom-24 px-2.5 py-1 rounded-full bg-white text-red-900 font-bold text-xs shadow-xl border-2 border-amber-400 whitespace-nowrap transition-all duration-1000 transform z-40';
-            el.textContent = i18n[state.lang].babySheepGreet;
-            popups.appendChild(el);
-
-            requestAnimationFrame(() => {
-                el.style.transform = 'translate(-50%, -36px) scale(1.06)';
-                el.style.opacity = '0';
-            });
-
-            setTimeout(() => el.remove(), 1050);
-        }
-
         // --- Randomizer ---
         function randomizeSheep() {
             const pick = (arr) => arr[Math.floor(Math.random() * arr.length)].id;
@@ -1918,6 +1996,7 @@
             state.emotion = pick(catalog.emotions);
             state.prop = Math.random() < 0.45 ? 'hongbao' : pick(catalog.props);
             state.scene = pick(catalog.scene);
+            customBannerGreeting = null;
             state.decor = catalog.decor
                 .filter(d => Math.random() < (d.id === 'baby_sheep' ? 0.4 : 0.55))
                 .map(d => d.id);
@@ -2070,6 +2149,169 @@
             }
         }
 
+        // --- Lucky Spin (Lucky Blessing) Mini-Game ---
+        const luckyWheelPrizes = [
+            { id: 'wealth', icon: '🧧', labelEn: 'Big Wealth', labelZh: '财源广进', color: '#dc2626', bannerEn: '财源广进 • Big Wealth 2027', bannerZh: '羊年大发 • 财源广进', descEn: 'Overflowing fortune & prosperous opportunities await you!', descZh: '2027 财源滚滚来，正财偏财样样旺！' },
+            { id: 'sheep', icon: '🐑', labelEn: 'Sheep Luck', labelZh: '三羊开泰', color: '#b45309', bannerEn: '三羊开泰 • Blessed Year', bannerZh: '三羊开泰 • 羊年大吉', descEn: 'Smooth sailing, good vibes & endless joy all year long!', descZh: '万事顺心如意，好运像羊毛一样绵绵不绝！' },
+            { id: 'health', icon: '🍊', labelEn: 'Good Health', labelZh: '身体健康', color: '#e11d48', bannerEn: '身体健康 • Peace & Joy', bannerZh: '岁岁安康 • 身体健康', descEn: 'Vibrant energy, strong health & peaceful days ahead!', descZh: '龙马精神、平安健康、每天都元气满满！' },
+            { id: 'huat', icon: '💰', labelEn: 'Mega Huat', labelZh: '兴旺发呀', color: '#d97706', bannerEn: '兴旺发呀 • Mega Jackpot', bannerZh: '兴！旺！发！横财就手', descEn: 'HENG! ONG! HUAT AH! Super jackpot luck is yours!', descZh: '兴！旺！发呀！今年运气爆棚，大奖连连！' },
+            { id: 'love', icon: '💕', labelEn: 'Sweet Love', labelZh: '幸福甜蜜', color: '#be123c', bannerEn: '甜甜蜜蜜 • Love & Warmth', bannerZh: '甜甜蜜蜜 • 人见人爱', descEn: 'Surrounded by warmth, kindness & sweet moments!', descZh: '桃花朵朵开，收获满满爱意与温暖！' },
+            { id: 'career', icon: '🎓', labelEn: 'Top Success', labelZh: '步步高升', color: '#991b1b', bannerEn: '步步高升 • Great Success', bannerZh: '步步高升 • 前程似锦', descEn: 'Big breakthroughs in career, studies & personal goals!', descZh: '事业学业大跃进，梦想轻松实现！' },
+            { id: 'family', icon: '🏮', labelEn: 'Family Joy', labelZh: '合家平安', color: '#ca8a04', bannerEn: '合家平安 • Family Harmony', bannerZh: '合家平安 • 团圆美满', descEn: 'Laughter, harmony & blessings for everyone at home!', descZh: '家人平安健康，家里天天欢声笑语！' },
+            { id: 'wish', icon: '✨', labelEn: 'All Wishes', labelZh: '心想事成', color: '#b91c1c', bannerEn: '心想事成 • Dreams Come True', bannerZh: '心想事成 • 好运连连', descEn: 'Every lucky wish you make blooms into reality!', descZh: '心中所想皆能如愿，惊喜好运不断！' }
+        ];
+
+        let isWheelSpinning = false;
+        let currentWheelAngle = 0;
+        let lastWonPrize = null;
+
+        function renderLuckyWheel() {
+            const svg = document.getElementById('lucky-wheel-svg');
+            if (!svg) return;
+            const cx = 150, cy = 150, r = 148;
+            const sliceDeg = 360 / luckyWheelPrizes.length;
+            let html = '';
+
+            luckyWheelPrizes.forEach((prize, i) => {
+                // Center slice i at i * 45 deg clockwise from 12 o'clock (-90 deg)
+                const startDeg = i * sliceDeg - sliceDeg / 2 - 90;
+                const endDeg = startDeg + sliceDeg;
+                const startRad = (startDeg * Math.PI) / 180;
+                const endRad = (endDeg * Math.PI) / 180;
+
+                const x1 = cx + r * Math.cos(startRad);
+                const y1 = cy + r * Math.sin(startRad);
+                const x2 = cx + r * Math.cos(endRad);
+                const y2 = cy + r * Math.sin(endRad);
+
+                const midDeg = i * sliceDeg;
+                const label = state.lang === 'zh' ? prize.labelZh : prize.labelEn;
+
+                html += `
+                    <path d="M ${cx} ${cy} L ${x1.toFixed(2)} ${y1.toFixed(2)} A ${r} ${r} 0 0 1 ${x2.toFixed(2)} ${y2.toFixed(2)} Z"
+                          fill="${prize.color}" stroke="#fde047" stroke-width="2"/>
+                    <g transform="rotate(${midDeg} ${cx} ${cy})">
+                        <text x="${cx}" y="44" text-anchor="middle" font-size="22">${prize.icon}</text>
+                        <text x="${cx}" y="68" text-anchor="middle" font-size="${state.lang === 'zh' ? '12' : '10.5'}" font-weight="bold" fill="#fef08a">${label}</text>
+                    </g>
+                `;
+            });
+
+            svg.innerHTML = html;
+        }
+
+        function updateSpinResultDisplay() {
+            const titleEl = document.getElementById('spin-result-title');
+            const descEl = document.getElementById('spin-result-desc');
+            const applyBtn = document.getElementById('spin-apply-btn');
+            if (!titleEl || !descEl) return;
+
+            if (!lastWonPrize) {
+                titleEl.textContent = i18n[state.lang].spinReadyTitle;
+                descEl.textContent = i18n[state.lang].spinReadyDesc;
+                if (applyBtn) applyBtn.classList.add('hidden');
+            } else {
+                const label = state.lang === 'zh' ? lastWonPrize.labelZh : lastWonPrize.labelEn;
+                const desc = state.lang === 'zh' ? lastWonPrize.descZh : lastWonPrize.descEn;
+                titleEl.textContent = `${lastWonPrize.icon} ${label}!`;
+                descEl.textContent = desc;
+                if (applyBtn) applyBtn.classList.remove('hidden');
+            }
+        }
+
+        function openLuckySpin() {
+            const modal = document.getElementById('lucky-spin-modal');
+            if (!modal) return;
+            playChime(659.25, 0.18, 0.1);
+            renderLuckyWheel();
+            updateSpinResultDisplay();
+            modal.classList.remove('hidden');
+            modal.classList.add('flex');
+        }
+
+        function closeLuckySpin(event) {
+            if (event && event.target !== document.getElementById('lucky-spin-modal')) return;
+            const modal = document.getElementById('lucky-spin-modal');
+            if (!modal) return;
+            modal.classList.add('hidden');
+            modal.classList.remove('flex');
+        }
+
+        function spinLuckyWheel() {
+            if (isWheelSpinning) return;
+            isWheelSpinning = true;
+
+            const spinner = document.getElementById('lucky-wheel-spinner');
+            const actionBtn = document.getElementById('spin-action-btn');
+            const actionLabel = document.getElementById('spin-action-label');
+            const applyBtn = document.getElementById('spin-apply-btn');
+            const titleEl = document.getElementById('spin-result-title');
+            const descEl = document.getElementById('spin-result-desc');
+
+            if (actionBtn) actionBtn.disabled = true;
+            if (applyBtn) applyBtn.classList.add('hidden');
+            if (actionLabel) actionLabel.textContent = i18n[state.lang].spinning;
+            if (titleEl) titleEl.textContent = `🎡 ${i18n[state.lang].spinning}`;
+            if (descEl) descEl.textContent = '✨ ✨ ✨';
+
+            // Pick a random winning slice and compute exact landing rotation
+            const winIdx = Math.floor(Math.random() * luckyWheelPrizes.length);
+            const sliceDeg = 360 / luckyWheelPrizes.length;
+            const targetMod = (360 - winIdx * sliceDeg) % 360;
+            const currentMod = ((currentWheelAngle % 360) + 360) % 360;
+            const delta = (targetMod - currentMod + 360) % 360;
+            const jitter = Math.random() * 22 - 11;
+            const extraTurns = (5 + Math.floor(Math.random() * 2)) * 360;
+
+            currentWheelAngle += extraTurns + delta + jitter;
+            if (spinner) {
+                spinner.style.transform = `rotate(${currentWheelAngle.toFixed(1)}deg)`;
+            }
+
+            // Soft wheel tick sounds slowing down
+            const tickDelays = [120, 260, 420, 620, 860, 1150, 1500, 1920, 2420, 3000, 3650];
+            tickDelays.forEach((ms, idx) => {
+                setTimeout(() => {
+                    playChime(460 + (idx % 3) * 70, 0.06, 0.05);
+                }, ms);
+            });
+
+            // Reveal winning blessing after spin completes
+            setTimeout(() => {
+                isWheelSpinning = false;
+                lastWonPrize = luckyWheelPrizes[winIdx];
+                updateSpinResultDisplay();
+
+                if (actionBtn) actionBtn.disabled = false;
+                if (actionLabel) actionLabel.textContent = i18n[state.lang].spinAgain;
+
+                // Celebratory sound & stage fireworks
+                if (lastWonPrize.id === 'huat') {
+                    playLionDrum(0, 130);
+                    playBrassGong(0.08);
+                } else {
+                    playChime(523.25, 0.2, 0.12);
+                    setTimeout(() => playChime(659.25, 0.2, 0.12), 100);
+                    setTimeout(() => playChime(783.99, 0.35, 0.14), 200);
+                }
+                spawnFireworks(2);
+            }, 4300);
+        }
+
+        function applyWonBlessing() {
+            if (!lastWonPrize) return;
+            customBannerGreeting = {
+                en: lastWonPrize.bannerEn,
+                zh: lastWonPrize.bannerZh
+            };
+            const greetingEl = document.getElementById('greeting-display');
+            if (greetingEl) greetingEl.textContent = getCurrentSceneGreeting();
+            playChime(880, 0.22, 0.12);
+            closeLuckySpin();
+            spawnFireworks(2);
+            showToast('✨', i18n[state.lang].toastBlessingApplied);
+        }
+
         // --- Initialize App ---
         function initApp() {
             if ('speechSynthesis' in window) {
@@ -2081,44 +2323,45 @@
             renderSceneDecorations();
             renderQuickColorSwitch();
             renderOptions();
+            renderLuckyWheel();
 
-            // Start CNY Jazz music by default (and reliably unlock on iOS/Android first interaction)
+            // Start default CNY Jazz music (unlocks on first tap on mobile browsers)
+            const unlockJazzOnGesture = () => {
+                if (!isMusicPlaying) {
+                    removeJazzUnlockListeners();
+                    return;
+                }
+                const ctx = getAudioContext();
+                if (ctx && ctx.state === 'suspended') {
+                    ctx.resume().then(() => {
+                        if (isMusicPlaying && !jazzTimer) startJazzMusicLoop();
+                        removeJazzUnlockListeners();
+                    }).catch(() => {});
+                } else if (ctx && ctx.state === 'running') {
+                    if (isMusicPlaying && !jazzTimer) startJazzMusicLoop();
+                    removeJazzUnlockListeners();
+                }
+            };
+
+            const removeJazzUnlockListeners = () => {
+                document.removeEventListener('pointerdown', unlockJazzOnGesture);
+                document.removeEventListener('touchend', unlockJazzOnGesture);
+                document.removeEventListener('click', unlockJazzOnGesture);
+            };
+
             if (isMusicPlaying) {
                 const ctx = getAudioContext();
                 if (ctx && ctx.state === 'running') {
                     startJazzMusicLoop();
                 } else {
-                    const unlockEvents = ['click', 'touchend', 'pointerdown', 'keydown'];
-                    const removeUnlockListeners = () => {
-                        unlockEvents.forEach(evt => document.removeEventListener(evt, unlockDefaultMusic));
-                    };
-                    const unlockDefaultMusic = (e) => {
-                        if (e && e.target && e.target.closest && e.target.closest('#music-toggle-btn')) {
-                            removeUnlockListeners();
-                            return;
-                        }
-                        if (!isMusicPlaying) {
-                            removeUnlockListeners();
-                            return;
-                        }
-                        const unlockedCtx = getAudioContext();
-                        if (unlockedCtx) {
-                            unlockedCtx.resume().then(() => {
-                                if (unlockedCtx.state === 'running') {
-                                    removeUnlockListeners();
-                                    if (isMusicPlaying && !jazzTimer) {
-                                        startJazzMusicLoop();
-                                    }
-                                }
-                            }).catch(() => {});
-                        }
-                    };
-                    unlockEvents.forEach(evt => document.addEventListener(evt, unlockDefaultMusic));
+                    document.addEventListener('pointerdown', unlockJazzOnGesture);
+                    document.addEventListener('touchend', unlockJazzOnGesture);
+                    document.addEventListener('click', unlockJazzOnGesture);
                 }
             }
         }
 
-        document.addEventListener('DOMContentLoaded', initApp);
+        initApp();
     </script>
 </body>
 </html>

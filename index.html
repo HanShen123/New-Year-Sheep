@@ -345,11 +345,14 @@
             
             <!-- Thumb-Friendly Quick Actions Bar (Moved out of Header for Phones) -->
             <div class="flex items-center justify-between gap-2 pb-2">
-                <button type="button" onclick="randomizeSheep()" class="flex-1 py-1.5 px-3 rounded-xl bg-amber-500/20 hover:bg-amber-500/30 active:scale-95 transition border border-amber-400/40 text-amber-200 text-xs sm:text-sm font-semibold flex items-center justify-center gap-1.5">
+                <button type="button" onclick="randomizeSheep()" class="flex-1 py-1.5 px-2.5 rounded-xl bg-amber-500/20 hover:bg-amber-500/30 active:scale-95 transition border border-amber-400/40 text-amber-200 text-xs sm:text-sm font-semibold flex items-center justify-center gap-1">
                     <span>🎲</span> <span id="btn-random-label">Random</span>
                 </button>
-                <button type="button" onclick="toggleVoiceRecording()" id="voice-record-btn" class="flex-1 py-1.5 px-3 rounded-xl bg-red-900/80 hover:bg-red-800 active:scale-95 transition border border-amber-400/40 text-amber-200 text-xs sm:text-sm font-semibold flex items-center justify-center gap-1.5" title="Record Real Heng Ong Huat Voice">
+                <button type="button" onclick="toggleVoiceRecording()" id="voice-record-btn" class="flex-1 py-1.5 px-2.5 rounded-xl bg-red-900/80 hover:bg-red-800 active:scale-95 transition border border-amber-400/40 text-amber-200 text-xs sm:text-sm font-semibold flex items-center justify-center gap-1" title="Record Real Heng Ong Huat Voice">
                     <span id="voice-btn-icon">🎙️</span> <span id="voice-btn-label">Voice</span>
+                </button>
+                <button type="button" onclick="toggleJazzMusic()" id="music-toggle-btn" class="flex-1 py-1.5 px-2.5 rounded-xl bg-red-900/80 hover:bg-red-800 active:scale-95 transition border border-amber-400/40 text-amber-200 text-xs sm:text-sm font-semibold flex items-center justify-center gap-1" title="Toggle CNY Jazz Music">
+                    <span id="music-btn-icon">🔇</span> <span id="music-btn-label">Jazz</span>
                 </button>
             </div>
 
@@ -423,6 +426,8 @@
                 voiceBtn: 'Voice',
                 voiceRec: 'Rec...',
                 voiceReady: 'My Voice',
+                musicOff: 'Jazz',
+                musicOn: 'Jazz On',
                 randomBtn: 'Random',
                 saveBtn: 'Save Card',
                 sheepTitle: 'Tap me for blessings!',
@@ -443,6 +448,8 @@
                 toastRecStart: 'Shout "Heng! Ong! Huat!" now (3s)...',
                 toastRecSaved: 'Real Human Voice Saved! Tap Red Packet!',
                 toastRecError: 'Mic unavailable — using built-in human voice',
+                toastMusicOn: 'CNY Jazz Music On 🎷',
+                toastMusicOff: 'Background Music Off',
                 cardFooter: '2027 Year of the Sheep • Lucky Sheep Studio',
                 blessings: [
                     '恭喜发财! (Prosperity!)',
@@ -461,6 +468,8 @@
                 voiceBtn: '录音',
                 voiceRec: '录音中',
                 voiceReady: '已录音',
+                musicOff: '音乐',
+                musicOn: '爵士开',
                 randomBtn: '随机',
                 saveBtn: '保存贺卡',
                 sheepTitle: '点击小羊收获祝福！',
@@ -481,6 +490,8 @@
                 toastRecStart: '请大声喊“兴！旺！发！”(3秒)...',
                 toastRecSaved: '真人语音已保存！快点红包试试！',
                 toastRecError: '无法使用麦克风，已切换内置真人语音',
+                toastMusicOn: '已开启新春爵士乐 🎷',
+                toastMusicOff: '已关闭背景音乐',
                 cardFooter: '2027 农历羊年 • 招财羊工坊',
                 blessings: [
                     '恭喜发财！财源滚滚！',
@@ -581,6 +592,7 @@
             document.getElementById('app-subtitle').textContent = t.appSubtitle;
             document.getElementById('lang-btn-label').textContent = t.langBtn;
             updateVoiceButtonUI();
+            updateMusicButtonUI();
             document.getElementById('btn-random-label').textContent = t.randomBtn;
             document.getElementById('btn-save-label').textContent = t.saveBtn;
             document.getElementById('hint-pill').textContent = t.hintPill;
@@ -615,6 +627,293 @@
                 sharedAudioCtx.resume();
             }
             return sharedAudioCtx;
+        }
+
+        // --- Chinese New Year Jazz Background Music Engine (Web Audio API) ---
+        let isJazzPlaying = false;
+        let jazzTimerId = null;
+        let jazzMasterGain = null;
+        let jazzNextStepTime = 0;
+        let jazzCurrentStep = 0;
+
+        const JAZZ_BPM = 108;
+        const JAZZ_BEAT_SEC = 60 / JAZZ_BPM;
+
+        function midiToFreq(midi) {
+            return 440 * Math.pow(2, (midi - 69) / 12);
+        }
+
+        // 8-bar (32-beat / 64-swung-eighth-step) Festive CNY Jazz Progression
+        const jazzChordsByBar = [
+            [60, 64, 67, 71, 74], // Bar 1: Cmaj9
+            [57, 64, 67, 71, 74], // Bar 2: Am11
+            [62, 65, 69, 72, 76], // Bar 3: Dm9
+            [55, 65, 69, 71, 76], // Bar 4: G13
+            [64, 67, 71, 74],     // Bar 5: Em7
+            [57, 67, 70, 73],     // Bar 6: A7b9
+            [62, 65, 69, 72, 76], // Bar 7: Dm9
+            [55, 65, 69, 71, 74]  // Bar 8: G13 turnaround
+        ];
+
+        // Walking Upright Bass line (1 MIDI note per beat, 32 beats total)
+        const jazzWalkingBass = [
+            48, 52, 55, 57, // Cmaj9
+            45, 48, 52, 50, // Am11
+            50, 53, 57, 55, // Dm9
+            43, 47, 50, 53, // G13
+            52, 55, 59, 57, // Em7
+            45, 49, 52, 55, // A7
+            50, 53, 57, 52, // Dm9
+            43, 47, 50, 55  // G13
+        ];
+
+        // Festive Chinese Pentatonic Jazz Melody (64 swung 8th-note steps, null = rest)
+        const jazzMelodySteps = [
+            // Bar 1 (Cmaj9): joyful CNY pentatonic motif
+            79, null, 76, 79, 81, null, 79, null,
+            // Bar 2 (Am11)
+            76, null, 74, 72, 74, null, null, 76,
+            // Bar 3 (Dm9)
+            79, null, 81, null, 84, null, 81, 79,
+            // Bar 4 (G13)
+            76, null, 74, null, 72, null, 74, null,
+            // Bar 5 (Em7)
+            76, null, 79, 81, 84, null, 81, null,
+            // Bar 6 (A7)
+            79, null, 76, null, 74, null, 76, null,
+            // Bar 7 (Dm9)
+            74, 76, 79, null, 76, 74, 72, null,
+            // Bar 8 (G13 turnaround)
+            74, null, 76, 79, 74, null, null, null
+        ];
+
+        function playJazzRhodesChord(ctx, dest, notes, time, duration) {
+            notes.forEach((midi, idx) => {
+                const osc = ctx.createOscillator();
+                const filter = ctx.createBiquadFilter();
+                const gain = ctx.createGain();
+
+                osc.type = 'triangle';
+                osc.frequency.setValueAtTime(midiToFreq(midi), time);
+                // Subtle warm Rhodes chorus detune
+                osc.detune.setValueAtTime((idx % 2 === 0 ? 1 : -1) * 4, time);
+
+                filter.type = 'lowpass';
+                filter.frequency.setValueAtTime(1400, time);
+                filter.frequency.exponentialRampToValueAtTime(520, time + duration);
+
+                gain.gain.setValueAtTime(0.001, time);
+                gain.gain.linearRampToValueAtTime(0.055, time + 0.03);
+                gain.gain.exponentialRampToValueAtTime(0.001, time + duration);
+
+                osc.connect(filter);
+                filter.connect(gain);
+                gain.connect(dest);
+
+                osc.start(time);
+                osc.stop(time + duration + 0.05);
+            });
+        }
+
+        function playJazzWalkingBass(ctx, dest, midi, time, duration) {
+            const osc = ctx.createOscillator();
+            const filter = ctx.createBiquadFilter();
+            const gain = ctx.createGain();
+
+            osc.type = 'triangle';
+            osc.frequency.setValueAtTime(midiToFreq(midi), time);
+
+            filter.type = 'lowpass';
+            filter.frequency.setValueAtTime(420, time);
+            filter.frequency.exponentialRampToValueAtTime(160, time + duration);
+
+            gain.gain.setValueAtTime(0.001, time);
+            gain.gain.linearRampToValueAtTime(0.24, time + 0.02);
+            gain.gain.exponentialRampToValueAtTime(0.001, time + duration);
+
+            osc.connect(filter);
+            filter.connect(gain);
+            gain.connect(dest);
+
+            osc.start(time);
+            osc.stop(time + duration + 0.04);
+        }
+
+        function playJazzPentatonicLead(ctx, dest, midi, time, duration) {
+            const osc = ctx.createOscillator();
+            const overtone = ctx.createOscillator();
+            const gain = ctx.createGain();
+            const overGain = ctx.createGain();
+
+            const freq = midiToFreq(midi);
+            osc.type = 'sine';
+            osc.frequency.setValueAtTime(freq, time);
+
+            // Soft vibraphone/bell harmonic shimmer
+            overtone.type = 'triangle';
+            overtone.frequency.setValueAtTime(freq * 2, time);
+
+            gain.gain.setValueAtTime(0.001, time);
+            gain.gain.linearRampToValueAtTime(0.11, time + 0.015);
+            gain.gain.exponentialRampToValueAtTime(0.001, time + duration);
+
+            overGain.gain.setValueAtTime(0.001, time);
+            overGain.gain.linearRampToValueAtTime(0.028, time + 0.01);
+            overGain.gain.exponentialRampToValueAtTime(0.001, time + duration * 0.45);
+
+            osc.connect(gain);
+            overtone.connect(overGain);
+            overGain.connect(gain);
+            gain.connect(dest);
+
+            osc.start(time);
+            overtone.start(time);
+            osc.stop(time + duration + 0.04);
+            overtone.stop(time + duration + 0.04);
+        }
+
+        function playJazzBrushRide(ctx, dest, time, accent = false) {
+            const bufferSize = Math.floor(ctx.sampleRate * (accent ? 0.14 : 0.08));
+            const buffer = ctx.createBuffer(1, bufferSize, ctx.sampleRate);
+            const data = buffer.getChannelData(0);
+            for (let i = 0; i < bufferSize; i++) {
+                data[i] = (Math.random() * 2 - 1) * Math.exp(-i / (bufferSize * 0.28));
+            }
+            const noise = ctx.createBufferSource();
+            noise.buffer = buffer;
+
+            const hp = ctx.createBiquadFilter();
+            hp.type = 'highpass';
+            hp.frequency.setValueAtTime(5200, time);
+
+            const gain = ctx.createGain();
+            gain.gain.setValueAtTime(accent ? 0.055 : 0.03, time);
+            gain.gain.exponentialRampToValueAtTime(0.001, time + (accent ? 0.13 : 0.075));
+
+            noise.connect(hp);
+            hp.connect(gain);
+            gain.connect(dest);
+
+            noise.start(time);
+        }
+
+        function scheduleJazzStep(step, time) {
+            const ctx = getAudioCtx();
+            if (!ctx || !jazzMasterGain) return;
+
+            const beatIndex = Math.floor(step / 2);
+            const isDownbeat = step % 2 === 0;
+            const barIndex = Math.floor(beatIndex / 4);
+            const beatInBar = beatIndex % 4;
+
+            // 1. Walking Bass on every quarter note
+            if (isDownbeat) {
+                playJazzWalkingBass(ctx, jazzMasterGain, jazzWalkingBass[beatIndex], time, JAZZ_BEAT_SEC * 0.92);
+            }
+
+            // 2. Warm Jazz Comping Chords (on beat 1 and syncopated upbeat of beat 2)
+            if (isDownbeat && beatInBar === 0) {
+                playJazzRhodesChord(ctx, jazzMasterGain, jazzChordsByBar[barIndex], time, JAZZ_BEAT_SEC * 1.8);
+            } else if (!isDownbeat && beatInBar === 1) {
+                playJazzRhodesChord(ctx, jazzMasterGain, jazzChordsByBar[barIndex], time, JAZZ_BEAT_SEC * 1.15);
+            }
+
+            // 3. Classic Jazz Swing Ride Cymbal (ding, ding-a-ding, ding-a-ding)
+            if (isDownbeat) {
+                playJazzBrushRide(ctx, jazzMasterGain, time, beatInBar === 1 || beatInBar === 3);
+            } else if (beatInBar === 1 || beatInBar === 3) {
+                playJazzBrushRide(ctx, jazzMasterGain, time, false);
+            }
+
+            // 4. Festive CNY Pentatonic Vibraphone Melody
+            const melodyMidi = jazzMelodySteps[step];
+            if (melodyMidi) {
+                playJazzPentatonicLead(ctx, jazzMasterGain, melodyMidi, time, JAZZ_BEAT_SEC * 0.85);
+            }
+        }
+
+        function jazzSchedulerLoop() {
+            const ctx = getAudioCtx();
+            if (!ctx || !isJazzPlaying) return;
+
+            // Schedule notes slightly ahead for tight, glitch-free swing timing
+            while (jazzNextStepTime < ctx.currentTime + 0.16) {
+                scheduleJazzStep(jazzCurrentStep, jazzNextStepTime);
+                // Classic jazz swing ratio: 64% on downbeat, 36% on swung upbeat
+                const isDownbeat = jazzCurrentStep % 2 === 0;
+                const stepDuration = isDownbeat ? JAZZ_BEAT_SEC * 0.64 : JAZZ_BEAT_SEC * 0.36;
+                jazzNextStepTime += stepDuration;
+                jazzCurrentStep = (jazzCurrentStep + 1) % 64;
+            }
+        }
+
+        function updateMusicButtonUI() {
+            const btn = document.getElementById('music-toggle-btn');
+            const icon = document.getElementById('music-btn-icon');
+            const label = document.getElementById('music-btn-label');
+            if (!btn || !icon || !label) return;
+            const t = i18n[state.lang];
+
+            if (isJazzPlaying) {
+                icon.textContent = '🎷';
+                label.textContent = t.musicOn;
+                btn.classList.add('bg-amber-400', 'text-red-950', 'border-white', 'shadow-md');
+                btn.classList.remove('bg-red-900/80', 'text-amber-200', 'border-amber-400/40');
+            } else {
+                icon.textContent = '🔇';
+                label.textContent = t.musicOff;
+                btn.classList.remove('bg-amber-400', 'text-red-950', 'border-white', 'shadow-md');
+                btn.classList.add('bg-red-900/80', 'text-amber-200', 'border-amber-400/40');
+            }
+        }
+
+        function startJazzMusic() {
+            const ctx = getAudioCtx();
+            if (!ctx) return;
+
+            if (!jazzMasterGain) {
+                jazzMasterGain = ctx.createGain();
+                jazzMasterGain.connect(ctx.destination);
+            }
+
+            const now = ctx.currentTime;
+            jazzMasterGain.gain.cancelScheduledValues(now);
+            jazzMasterGain.gain.setValueAtTime(0.001, now);
+            jazzMasterGain.gain.linearRampToValueAtTime(0.45, now + 0.35);
+
+            isJazzPlaying = true;
+            jazzCurrentStep = 0;
+            jazzNextStepTime = now + 0.05;
+
+            clearInterval(jazzTimerId);
+            jazzTimerId = setInterval(jazzSchedulerLoop, 50);
+            updateMusicButtonUI();
+            showToast('🎷', i18n[state.lang].toastMusicOn);
+        }
+
+        function stopJazzMusic() {
+            isJazzPlaying = false;
+            clearInterval(jazzTimerId);
+            jazzTimerId = null;
+
+            const ctx = getAudioCtx();
+            if (ctx && jazzMasterGain) {
+                const now = ctx.currentTime;
+                jazzMasterGain.gain.cancelScheduledValues(now);
+                jazzMasterGain.gain.setValueAtTime(jazzMasterGain.gain.value, now);
+                jazzMasterGain.gain.linearRampToValueAtTime(0.0001, now + 0.25);
+            }
+
+            updateMusicButtonUI();
+            showToast('🔇', i18n[state.lang].toastMusicOff);
+        }
+
+        function toggleJazzMusic() {
+            if (isJazzPlaying) {
+                stopJazzMusic();
+            } else {
+                startJazzMusic();
+            }
         }
 
         function playChime(freq = 523.25) {

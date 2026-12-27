@@ -182,11 +182,11 @@
             <div id="bg-pattern" class="absolute inset-0 opacity-20 pointer-events-none" style="background-image: radial-gradient(#fcd34d 2px, transparent 2px); background-size: 24px 24px;"></div>
 
             <!-- Year of the Sheep Background Accessories SVG -->
-            <svg id="scene-decorations" viewBox="0 0 400 480" preserveAspectRatio="xMidYMid slice" class="absolute inset-0 w-full h-full pointer-events-none z-0"></svg>
+            <svg id="scene-decorations" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 400 480" preserveAspectRatio="xMidYMid slice" class="absolute inset-0 w-full h-full pointer-events-none z-0"></svg>
 
             <!-- Hanging Lanterns SVG -->
             <div class="w-full flex justify-between items-start px-1 z-10 pointer-events-none shrink-0">
-                <svg class="w-10 h-16 sm:w-12 sm:h-18 lantern-sway" viewBox="0 0 60 100">
+                <svg id="lantern-left" xmlns="http://www.w3.org/2000/svg" class="w-10 h-16 sm:w-12 sm:h-18 lantern-sway transition-opacity duration-300" viewBox="0 0 60 100">
                     <line x1="30" y1="0" x2="30" y2="18" stroke="#fcd34d" stroke-width="2"/>
                     <rect x="20" y="16" width="20" height="6" rx="2" fill="#f59e0b"/>
                     <ellipse cx="30" cy="45" rx="22" ry="26" fill="#dc2626" stroke="#fbbf24" stroke-width="2"/>
@@ -200,7 +200,7 @@
                     <p id="greeting-display" class="text-xs sm:text-sm font-bold text-amber-300 tracking-wide">恭喜发财 • Happy New Year</p>
                 </div>
 
-                <svg class="w-10 h-16 sm:w-12 sm:h-18 lantern-sway" style="animation-delay: -1.5s;" viewBox="0 0 60 100">
+                <svg id="lantern-right" xmlns="http://www.w3.org/2000/svg" class="w-10 h-16 sm:w-12 sm:h-18 lantern-sway transition-opacity duration-300" style="animation-delay: -1.5s;" viewBox="0 0 60 100">
                     <line x1="30" y1="0" x2="30" y2="18" stroke="#fcd34d" stroke-width="2"/>
                     <rect x="20" y="16" width="20" height="6" rx="2" fill="#f59e0b"/>
                     <ellipse cx="30" cy="45" rx="22" ry="26" fill="#dc2626" stroke="#fbbf24" stroke-width="2"/>
@@ -218,7 +218,7 @@
 
             <!-- Interactive Sheep Character SVG -->
             <div id="sheep-touch-area" onclick="petSheep()" class="relative flex-1 min-h-0 w-full max-w-[230px] sm:max-w-[260px] flex items-center justify-center cursor-pointer z-10 sheep-float" title="Tap me for blessings!">
-                <svg id="sheep-svg" viewBox="0 0 300 320" class="w-full h-full max-h-full object-contain drop-shadow-2xl">
+                <svg id="sheep-svg" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 300 320" class="w-full h-full max-h-full object-contain drop-shadow-2xl">
                     <!-- Floor Shadow -->
                     <ellipse cx="150" cy="295" rx="75" ry="14" fill="rgba(0,0,0,0.28)"/>
 
@@ -379,6 +379,10 @@
                     <span class="text-base leading-none">🏮</span>
                     <span id="tab-label-scene">Scene</span>
                 </button>
+                <button type="button" onclick="switchTab('decor')" id="tab-decor" class="tab-btn flex-1 min-w-[56px] py-1.5 sm:py-2 px-2 rounded-xl text-[11px] sm:text-sm font-bold transition flex flex-col items-center gap-0.5 sm:gap-1 bg-red-900/60 text-amber-200 hover:bg-red-800/80">
+                    <span class="text-base leading-none">✨</span>
+                    <span id="tab-label-decor">Decor</span>
+                </button>
             </div>
 
             <!-- Option Grid -->
@@ -405,7 +409,8 @@
             emotion: 'happy',
             prop: 'hongbao',
             wool: 'white',
-            scene: 'crimson'
+            scene: 'crimson',
+            decor: ['lanterns', 'couplets', 'medallion', 'clouds', 'coins']
         };
 
         // --- UI Translations (English & Chinese) ---
@@ -428,7 +433,8 @@
                     emotions: 'Mood',
                     props: 'Props',
                     wool: 'Color',
-                    scene: 'Scene'
+                    scene: 'Scene',
+                    decor: 'Decor'
                 },
                 angPowTitle: '🧧 Ang Pow Huat Ah! 🧧',
                 toastRandom: 'Lucky New Look Generated!',
@@ -465,7 +471,8 @@
                     emotions: '表情',
                     props: '道具',
                     wool: '毛色',
-                    scene: '背景'
+                    scene: '背景',
+                    decor: '装饰'
                 },
                 angPowTitle: '🧧 恭喜发财 红包拿来！🧧',
                 toastRandom: '已生成全新吉祥造型！',
@@ -544,6 +551,16 @@
                 { id: 'meadow', name: 'Lucky Meadow', nameZh: '吉祥草原', classes: 'from-sky-700 via-rose-500 to-emerald-700', greeting: '喜气洋洋 • Joyful Meadow', greetingZh: '喜气洋洋 • 春暖花开' },
                 { id: 'firework_sky', name: 'Firework Gala', nameZh: '烟花盛典', classes: 'from-indigo-950 via-purple-900 to-red-900', greeting: '洋洋得意 • Starry Wishes', greetingZh: '洋洋得意 • 烟花璀璨' },
                 { id: 'wealth_vault', name: 'Wealth Gold', nameZh: '招财金库', classes: 'from-red-900 via-amber-700 to-yellow-600', greeting: '兴旺发 • Heng Ong Huat!', greetingZh: '兴旺发 • 财源广进' }
+            ],
+            decor: [
+                { id: 'lanterns', name: 'Lanterns', nameZh: '红灯笼', icon: '🏮' },
+                { id: 'couplets', name: 'Couplets', nameZh: '羊年对联', icon: '🧧' },
+                { id: 'medallion', name: 'Sheep Crest', nameZh: '羊年窗花', icon: '🐑' },
+                { id: 'clouds', name: 'Lucky Clouds', nameZh: '祥云', icon: '☁️' },
+                { id: 'coins', name: 'Gold Coins', nameZh: '招财金币', icon: '🪙' },
+                { id: 'blossoms', name: 'Blossoms', nameZh: '迎春梅花', icon: '🌸' },
+                { id: 'stars', name: 'Night Sky', nameZh: '星月夜', icon: '✨' },
+                { id: 'ingots', name: 'Gold Ingots', nameZh: '金元宝', icon: '💰' }
             ]
         };
 
@@ -776,15 +793,19 @@
                 if (state.activeTab === 'props') isSelected = state.prop === item.id;
                 if (state.activeTab === 'wool') isSelected = state.wool === item.id;
                 if (state.activeTab === 'scene') isSelected = state.scene === item.id;
+                if (state.activeTab === 'decor') isSelected = state.decor.includes(item.id);
 
                 const btn = document.createElement('button');
                 btn.type = 'button';
-                btn.className = `p-2.5 rounded-2xl border-2 transition active:scale-95 flex flex-col items-center justify-center gap-1 ${
+                btn.className = `relative p-2.5 rounded-2xl border-2 transition active:scale-95 flex flex-col items-center justify-center gap-1 ${
                     isSelected 
                     ? 'bg-amber-400/25 border-amber-300 text-white shadow-inner' 
                     : 'bg-red-900/40 border-amber-500/20 text-amber-100/80 hover:bg-red-800/50'
                 }`;
                 const itemLabel = getItemLabel(item);
+                const checkBadge = state.activeTab === 'decor' && isSelected
+                    ? '<span class="absolute top-1 right-1.5 text-[10px] font-bold text-amber-300">✓</span>'
+                    : '';
                 if (state.activeTab === 'wool') {
                     btn.innerHTML = `
                         <span class="w-7 h-7 rounded-full border-2 border-red-950/30 shadow-sm ${item.swatch}"></span>
@@ -797,6 +818,7 @@
                     `;
                 } else {
                     btn.innerHTML = `
+                        ${checkBadge}
                         <span class="text-2xl leading-none">${item.icon}</span>
                         <span class="text-[11px] font-semibold truncate w-full text-center">${itemLabel}</span>
                     `;
@@ -821,6 +843,13 @@
             if (state.activeTab === 'props') state.prop = item.id;
             if (state.activeTab === 'wool') state.wool = item.id;
             if (state.activeTab === 'scene') state.scene = item.id;
+            if (state.activeTab === 'decor') {
+                if (state.decor.includes(item.id)) {
+                    state.decor = state.decor.filter(id => id !== item.id);
+                } else {
+                    state.decor.push(item.id);
+                }
+            }
 
             renderOptions();
             renderSheep();
@@ -1145,65 +1174,85 @@
             const decor = document.getElementById('scene-decorations');
             if (!decor) return;
 
-            // Shared Year of the Sheep 2027 accessories:
-            // 1) Golden Zodiac Sheep paper-cut medallion watermark behind the sheep
-            // 2) Left & Right festive couplets (羊年大吉 / 洋洋得意)
-            // 3) Auspicious Chinese clouds (祥云) & lucky gold coins
-            let html = `
-                <!-- Central 2027 Year of the Sheep Golden Paper-Cut Medallion -->
-                <g opacity="0.22" transform="translate(200, 225)">
-                    <circle cx="0" cy="0" r="118" fill="none" stroke="#fde047" stroke-width="3" stroke-dasharray="10 6"/>
-                    <circle cx="0" cy="0" r="104" fill="#fef08a" fill-opacity="0.12" stroke="#fcd34d" stroke-width="2"/>
-                    <text x="0" y="-76" text-anchor="middle" font-size="16" font-weight="bold" fill="#fde047" letter-spacing="4">2027</text>
-                    <text x="0" y="92" text-anchor="middle" font-size="18" font-weight="bold" fill="#fde047" class="chinese-font">丁未羊年</text>
-                    <!-- Stylized Lucky Sheep Crest -->
-                    <path d="M -32 8 C -44 -8 -36 -26 -20 -26 C -16 -38 16 -38 20 -26 C 36 -26 44 -8 32 8 C 36 22 22 34 0 34 C -22 34 -36 22 -32 8 Z" fill="#fde047" opacity="0.35"/>
-                </g>
+            const hasDecor = (id) => state.decor.includes(id);
 
-                <!-- Left Vertical Sheep-Year Couplet (羊年大吉) -->
-                <g transform="translate(14, 138)" opacity="0.92">
-                    <rect x="0" y="0" width="26" height="126" rx="6" fill="#991b1b" stroke="#fbbf24" stroke-width="2"/>
-                    <line x1="13" y1="-16" x2="13" y2="0" stroke="#fcd34d" stroke-width="2"/>
-                    <line x1="13" y1="126" x2="13" y2="146" stroke="#fcd34d" stroke-width="2.5"/>
-                    <circle cx="13" cy="148" r="3" fill="#fbbf24"/>
-                    <text x="13" y="30" text-anchor="middle" font-size="16" font-weight="bold" fill="#fde047" class="chinese-font">羊</text>
-                    <text x="13" y="58" text-anchor="middle" font-size="16" font-weight="bold" fill="#fde047" class="chinese-font">年</text>
-                    <text x="13" y="86" text-anchor="middle" font-size="16" font-weight="bold" fill="#fde047" class="chinese-font">大</text>
-                    <text x="13" y="114" text-anchor="middle" font-size="16" font-weight="bold" fill="#fde047" class="chinese-font">吉</text>
-                </g>
+            // Show or hide the swaying hanging lanterns on the stage
+            const lanternL = document.getElementById('lantern-left');
+            const lanternR = document.getElementById('lantern-right');
+            const showLanterns = hasDecor('lanterns');
+            if (lanternL) lanternL.style.opacity = showLanterns ? '1' : '0';
+            if (lanternR) lanternR.style.opacity = showLanterns ? '1' : '0';
 
-                <!-- Right Vertical Sheep-Year Couplet (洋洋得意) -->
-                <g transform="translate(360, 138)" opacity="0.92">
-                    <rect x="0" y="0" width="26" height="126" rx="6" fill="#991b1b" stroke="#fbbf24" stroke-width="2"/>
-                    <line x1="13" y1="-16" x2="13" y2="0" stroke="#fcd34d" stroke-width="2"/>
-                    <line x1="13" y1="126" x2="13" y2="146" stroke="#fcd34d" stroke-width="2.5"/>
-                    <circle cx="13" cy="148" r="3" fill="#fbbf24"/>
-                    <text x="13" y="30" text-anchor="middle" font-size="16" font-weight="bold" fill="#fde047" class="chinese-font">洋</text>
-                    <text x="13" y="58" text-anchor="middle" font-size="16" font-weight="bold" fill="#fde047" class="chinese-font">洋</text>
-                    <text x="13" y="86" text-anchor="middle" font-size="16" font-weight="bold" fill="#fde047" class="chinese-font">得</text>
-                    <text x="13" y="114" text-anchor="middle" font-size="16" font-weight="bold" fill="#fde047" class="chinese-font">意</text>
-                </g>
+            const zhFont = "'Noto Serif SC', 'PingFang SC', 'Microsoft YaHei', serif";
+            let html = '';
 
-                <!-- Auspicious Golden Clouds (祥云) -->
-                <g fill="#fde047" opacity="0.22">
-                    <path d="M 48 112 Q 62 96 78 106 Q 92 92 108 108 Q 120 112 114 122 L 46 122 Q 40 116 48 112 Z"/>
-                    <path d="M 288 106 Q 304 92 318 102 Q 332 90 348 104 Q 358 110 352 118 L 284 118 Q 280 112 288 106 Z"/>
-                </g>
+            if (hasDecor('medallion')) {
+                html += `
+                    <!-- Central 2027 Year of the Sheep Golden Paper-Cut Medallion -->
+                    <g opacity="0.22" transform="translate(200, 225)">
+                        <circle cx="0" cy="0" r="118" fill="none" stroke="#fde047" stroke-width="3" stroke-dasharray="10 6"/>
+                        <circle cx="0" cy="0" r="104" fill="#fef08a" fill-opacity="0.12" stroke="#fcd34d" stroke-width="2"/>
+                        <text x="0" y="-76" text-anchor="middle" font-size="16" font-weight="bold" font-family="sans-serif" fill="#fde047" letter-spacing="4">2027</text>
+                        <text x="0" y="92" text-anchor="middle" font-size="18" font-weight="bold" font-family="${zhFont}" fill="#fde047">丁未羊年</text>
+                        <path d="M -32 8 C -44 -8 -36 -26 -20 -26 C -16 -38 16 -38 20 -26 C 36 -26 44 -8 32 8 C 36 22 22 34 0 34 C -22 34 -36 22 -32 8 Z" fill="#fde047" opacity="0.35"/>
+                    </g>
+                `;
+            }
 
-                <!-- Lucky Gold Coins & Mini Ingots at Bottom Corners -->
-                <g opacity="0.72">
-                    <circle cx="54" cy="368" r="12" fill="#f59e0b" stroke="#fef08a" stroke-width="2"/>
-                    <rect x="50" y="364" width="8" height="8" fill="#7f1d1d"/>
-                    <circle cx="348" cy="368" r="12" fill="#f59e0b" stroke="#fef08a" stroke-width="2"/>
-                    <rect x="344" y="364" width="8" height="8" fill="#7f1d1d"/>
-                </g>
-            `;
+            if (hasDecor('couplets')) {
+                html += `
+                    <!-- Left Vertical Sheep-Year Couplet (羊年大吉) -->
+                    <g transform="translate(14, 138)" opacity="0.92">
+                        <rect x="0" y="0" width="26" height="126" rx="6" fill="#991b1b" stroke="#fbbf24" stroke-width="2"/>
+                        <line x1="13" y1="-16" x2="13" y2="0" stroke="#fcd34d" stroke-width="2"/>
+                        <line x1="13" y1="126" x2="13" y2="146" stroke="#fcd34d" stroke-width="2.5"/>
+                        <circle cx="13" cy="148" r="3" fill="#fbbf24"/>
+                        <text x="13" y="30" text-anchor="middle" font-size="16" font-weight="bold" font-family="${zhFont}" fill="#fde047">羊</text>
+                        <text x="13" y="58" text-anchor="middle" font-size="16" font-weight="bold" font-family="${zhFont}" fill="#fde047">年</text>
+                        <text x="13" y="86" text-anchor="middle" font-size="16" font-weight="bold" font-family="${zhFont}" fill="#fde047">大</text>
+                        <text x="13" y="114" text-anchor="middle" font-size="16" font-weight="bold" font-family="${zhFont}" fill="#fde047">吉</text>
+                    </g>
 
-            // Scene-specific background accessories
-            if (sceneId === 'blossom' || sceneId === 'crimson') {
+                    <!-- Right Vertical Sheep-Year Couplet (洋洋得意) -->
+                    <g transform="translate(360, 138)" opacity="0.92">
+                        <rect x="0" y="0" width="26" height="126" rx="6" fill="#991b1b" stroke="#fbbf24" stroke-width="2"/>
+                        <line x1="13" y1="-16" x2="13" y2="0" stroke="#fcd34d" stroke-width="2"/>
+                        <line x1="13" y1="126" x2="13" y2="146" stroke="#fcd34d" stroke-width="2.5"/>
+                        <circle cx="13" cy="148" r="3" fill="#fbbf24"/>
+                        <text x="13" y="30" text-anchor="middle" font-size="16" font-weight="bold" font-family="${zhFont}" fill="#fde047">洋</text>
+                        <text x="13" y="58" text-anchor="middle" font-size="16" font-weight="bold" font-family="${zhFont}" fill="#fde047">洋</text>
+                        <text x="13" y="86" text-anchor="middle" font-size="16" font-weight="bold" font-family="${zhFont}" fill="#fde047">得</text>
+                        <text x="13" y="114" text-anchor="middle" font-size="16" font-weight="bold" font-family="${zhFont}" fill="#fde047">意</text>
+                    </g>
+                `;
+            }
+
+            if (hasDecor('clouds')) {
+                html += `
+                    <!-- Auspicious Golden Clouds (祥云) -->
+                    <g fill="#fde047" opacity="0.24">
+                        <path d="M 48 112 Q 62 96 78 106 Q 92 92 108 108 Q 120 112 114 122 L 46 122 Q 40 116 48 112 Z"/>
+                        <path d="M 288 106 Q 304 92 318 102 Q 332 90 348 104 Q 358 110 352 118 L 284 118 Q 280 112 288 106 Z"/>
+                    </g>
+                `;
+            }
+
+            if (hasDecor('coins')) {
+                html += `
+                    <!-- Lucky Gold Coins at Bottom Corners -->
+                    <g opacity="0.78">
+                        <circle cx="54" cy="368" r="12" fill="#f59e0b" stroke="#fef08a" stroke-width="2"/>
+                        <rect x="50" y="364" width="8" height="8" fill="#7f1d1d"/>
+                        <circle cx="348" cy="368" r="12" fill="#f59e0b" stroke="#fef08a" stroke-width="2"/>
+                        <rect x="344" y="364" width="8" height="8" fill="#7f1d1d"/>
+                    </g>
+                `;
+            }
+
+            if (hasDecor('blossoms')) {
                 html += `
                     <!-- Festive Plum Blossom Branches -->
-                    <g opacity="0.65">
+                    <g opacity="0.78">
                         <path d="M 0 92 Q 45 86 86 118" fill="none" stroke="#451a03" stroke-width="4" stroke-linecap="round"/>
                         <circle cx="48" cy="90" r="6" fill="#fda4af"/>
                         <circle cx="48" cy="90" r="2.2" fill="#fde047"/>
@@ -1216,11 +1265,13 @@
                         <circle cx="328" cy="106" r="2.5" fill="#fde047"/>
                     </g>
                 `;
-            } else if (sceneId === 'midnight' || sceneId === 'firework_sky') {
+            }
+
+            if (hasDecor('stars')) {
                 html += `
                     <!-- Twinkling New Year Night Sky & Golden Moon -->
-                    <g opacity="0.75">
-                        <circle cx="322" cy="86" r="18" fill="#fef08a" opacity="0.35"/>
+                    <g opacity="0.82">
+                        <circle cx="322" cy="86" r="18" fill="#fef08a" opacity="0.4"/>
                         <circle cx="74" cy="82" r="2.5" fill="#fef08a"/>
                         <circle cx="122" cy="68" r="2" fill="#ffffff"/>
                         <circle cx="276" cy="72" r="2.5" fill="#fde047"/>
@@ -1229,13 +1280,29 @@
                         <circle cx="342" cy="296" r="2.5" fill="#fef08a"/>
                     </g>
                 `;
-            } else if (sceneId === 'meadow') {
+            }
+
+            if (hasDecor('ingots')) {
+                html += `
+                    <!-- Gold Ingot Stacks at Bottom -->
+                    <g transform="translate(52, 326)" opacity="0.78">
+                        <path d="M 0 12 Q 24 26 48 12 L 40 26 Q 24 34 8 26 Z" fill="#f59e0b" stroke="#fef08a" stroke-width="1.5"/>
+                        <ellipse cx="24" cy="12" rx="14" ry="7" fill="#fde047"/>
+                    </g>
+                    <g transform="translate(298, 326)" opacity="0.78">
+                        <path d="M 0 12 Q 24 26 48 12 L 40 26 Q 24 34 8 26 Z" fill="#f59e0b" stroke="#fef08a" stroke-width="1.5"/>
+                        <ellipse cx="24" cy="12" rx="14" ry="7" fill="#fde047"/>
+                    </g>
+                `;
+            }
+
+            // Subtle scene-specific landscape accents
+            if (sceneId === 'meadow') {
                 html += `
                     <!-- Rolling Spring Meadow Hills & Little Distant Sheep -->
                     <g opacity="0.45">
                         <path d="M 0 365 Q 110 315 220 355 Q 320 320 400 360 L 400 480 L 0 480 Z" fill="#15803d"/>
                         <path d="M 0 392 Q 140 348 265 385 Q 345 362 400 390 L 400 480 L 0 480 Z" fill="#166534"/>
-                        <!-- Distant tiny white sheep silhouette -->
                         <g transform="translate(76, 336) scale(0.55)" fill="#ffffff" opacity="0.85">
                             <circle cx="0" cy="0" r="10"/>
                             <circle cx="10" cy="-2" r="9"/>
@@ -1246,16 +1313,11 @@
                 `;
             } else if (sceneId === 'golden_palace' || sceneId === 'wealth_vault') {
                 html += `
-                    <!-- Golden Imperial Pavilion Roof & Treasure Glow -->
-                    <g opacity="0.28" fill="#fef08a">
+                    <!-- Golden Imperial Pavilion Roof -->
+                    <g opacity="0.25" fill="#fef08a">
                         <path d="M 45 352 Q 200 310 355 352 L 330 364 L 70 364 Z"/>
                         <rect x="92" y="364" width="14" height="60"/>
                         <rect x="294" y="364" width="14" height="60"/>
-                    </g>
-                    <!-- Extra Gold Ingot Stack -->
-                    <g transform="translate(292, 326)" opacity="0.65">
-                        <path d="M 0 12 Q 24 26 48 12 L 40 26 Q 24 34 8 26 Z" fill="#f59e0b" stroke="#fef08a" stroke-width="1.5"/>
-                        <ellipse cx="24" cy="12" rx="14" ry="7" fill="#fde047"/>
                     </g>
                 `;
             } else if (sceneId === 'jade') {
@@ -1701,6 +1763,10 @@
             state.emotion = pick(catalog.emotions);
             state.prop = pick(catalog.props);
             state.scene = pick(catalog.scene);
+            state.decor = catalog.decor
+                .filter(() => Math.random() > 0.35)
+                .map(d => d.id);
+            if (state.decor.length === 0) state.decor = ['lanterns', 'couplets'];
 
             renderOptions();
             renderSheep();
@@ -1708,34 +1774,69 @@
         }
 
         // --- Toast Message Box ---
-        function showToast(icon, message) {
-            const toast = document.getElementById('toast-box');
-            document.getElementById('toast-icon').textContent = icon;
-            document.getElementById('toast-text').textContent = message;
-            toast.classList.remove('opacity-0');
-            toast.classList.add('opacity-100');
-            setTimeout(() => {
-                toast.classList.remove('opacity-100');
-                toast.classList.add('opacity-0');
-            }, 2500);
+        let toastTimer = null;
+        function showToast(icon, text) {
+            const box = document.getElementById('toast-box');
+            const iconEl = document.getElementById('toast-icon');
+            const textEl = document.getElementById('toast-text');
+            if (!box || !iconEl || !textEl) return;
+
+            iconEl.textContent = icon;
+            textEl.textContent = text;
+            box.classList.remove('opacity-0');
+            box.classList.add('opacity-100');
+
+            clearTimeout(toastTimer);
+            toastTimer = setTimeout(() => {
+                box.classList.remove('opacity-100');
+                box.classList.add('opacity-0');
+            }, 2400);
         }
 
-        // --- Export Greeting Card as PNG Image ---
-        function downloadGreetingCard() {
-            playChime(880);
-            const svgElement = document.getElementById('sheep-svg');
-            const serializer = new XMLSerializer();
-            const svgString = serializer.serializeToString(svgElement);
-            const svgBlob = new Blob([svgString], { type: 'image/svg+xml;charset=utf-8' });
-            const url = URL.createObjectURL(svgBlob);
+        // --- Export Greeting Card as PNG Image (Including Background Accessories!) ---
+        function loadSvgElementAsImage(svgElement) {
+            return new Promise((resolve, reject) => {
+                const serializer = new XMLSerializer();
+                let svgString = serializer.serializeToString(svgElement);
+                if (!svgString.includes('xmlns="http://www.w3.org/2000/svg"')) {
+                    svgString = svgString.replace('<svg', '<svg xmlns="http://www.w3.org/2000/svg"');
+                }
+                const svgBlob = new Blob([svgString], { type: 'image/svg+xml;charset=utf-8' });
+                const url = URL.createObjectURL(svgBlob);
+                const img = new Image();
+                img.onload = () => {
+                    URL.revokeObjectURL(url);
+                    resolve(img);
+                };
+                img.onerror = (err) => {
+                    URL.revokeObjectURL(url);
+                    reject(err);
+                };
+                img.src = url;
+            });
+        }
 
-            const img = new Image();
-            img.onload = function() {
+        async function downloadGreetingCard() {
+            playChime(880);
+            try {
+                const sheepSvg = document.getElementById('sheep-svg');
+                const decorSvg = document.getElementById('scene-decorations');
+                const lanternSvg = document.getElementById('lantern-left');
+
+                const [sheepImg, decorImg, lanternImg] = await Promise.all([
+                    loadSvgElementAsImage(sheepSvg),
+                    loadSvgElementAsImage(decorSvg),
+                    state.decor.includes('lanterns') && lanternSvg
+                        ? loadSvgElementAsImage(lanternSvg)
+                        : Promise.resolve(null)
+                ]);
+
                 const canvas = document.createElement('canvas');
                 canvas.width = 800;
                 canvas.height = 1000;
                 const ctx = canvas.getContext('2d');
 
+                // 1. Scene Background Gradient
                 const sceneColors = {
                     crimson: ['#b91c1c', '#dc2626', '#b45309'],
                     blossom: ['#be123c', '#db2777', '#d97706'],
@@ -1754,21 +1855,44 @@
                 ctx.fillStyle = grad;
                 ctx.fillRect(0, 0, 800, 1000);
 
+                // 2. Subtle Golden Polka-Dot Pattern
+                ctx.fillStyle = 'rgba(252, 211, 77, 0.16)';
+                for (let x = 24; x < 800; x += 36) {
+                    for (let y = 24; y < 1000; y += 36) {
+                        ctx.beginPath();
+                        ctx.arc(x, y, 2.5, 0, Math.PI * 2);
+                        ctx.fill();
+                    }
+                }
+
+                // 3. Draw Background Accessories (Couplets, Sheep Crest, Clouds, Blossoms, Coins, etc.)
+                ctx.drawImage(decorImg, 0, 20, 800, 960);
+
+                // 4. Draw Hanging Lanterns (if enabled in Decor)
+                if (lanternImg) {
+                    ctx.drawImage(lanternImg, 44, 30, 96, 160);
+                    ctx.drawImage(lanternImg, 660, 30, 96, 160);
+                }
+
+                // 5. Outer Gold Border
                 ctx.strokeStyle = '#fbbf24';
                 ctx.lineWidth = 16;
                 ctx.strokeRect(24, 24, 752, 952);
 
+                // 6. Greeting Banner
                 ctx.fillStyle = '#fde047';
-                ctx.font = 'bold 42px sans-serif';
+                ctx.font = 'bold 40px sans-serif';
                 ctx.textAlign = 'center';
                 const sceneData = catalog.scene.find(s => s.id === state.scene) || catalog.scene[0];
-                ctx.fillText(getSceneGreeting(sceneData), 400, 120);
+                ctx.fillText(getSceneGreeting(sceneData), 400, 118);
 
-                ctx.drawImage(img, 100, 180, 600, 640);
+                // 7. Sheep Character
+                ctx.drawImage(sheepImg, 100, 185, 600, 640);
 
+                // 8. Footer Text
                 ctx.fillStyle = '#fef3c7';
                 ctx.font = 'bold 28px sans-serif';
-                ctx.fillText(i18n[state.lang].cardFooter, 400, 910);
+                ctx.fillText(i18n[state.lang].cardFooter, 400, 918);
 
                 const pngUrl = canvas.toDataURL('image/png');
                 const a = document.createElement('a');
@@ -1777,11 +1901,11 @@
                 document.body.appendChild(a);
                 a.click();
                 document.body.removeChild(a);
-                URL.revokeObjectURL(url);
 
                 showToast('📸', i18n[state.lang].toastSaved);
-            };
-            img.src = url;
+            } catch (e) {
+                showToast('⚠️', 'Could not save card. Please try again.');
+            }
         }
 
         // Initialize App immediately and on DOMContentLoaded

@@ -216,6 +216,9 @@
             <!-- Fireworks Burst Layer -->
             <div id="fireworks-layer" class="absolute inset-0 pointer-events-none overflow-hidden z-20"></div>
 
+            <!-- Floating Blessing & Ang Pow Popups Container (Stays Upright & On Top) -->
+            <div id="blessing-popups" class="absolute inset-0 pointer-events-none z-40"></div>
+
             <!-- Interactive Sheep Character SVG -->
             <div id="sheep-touch-area" onclick="petSheep()" class="relative flex-1 min-h-0 w-full max-w-[230px] sm:max-w-[260px] flex items-center justify-center cursor-pointer z-10 sheep-float" title="Tap me for blessings!">
                 <svg id="sheep-svg" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 300 320" class="w-full h-full max-h-full object-contain drop-shadow-2xl">
@@ -322,9 +325,6 @@
                     <!-- Companion Accessory Layer (Little Baby Sheep) -->
                     <g id="layer-companion"></g>
                 </svg>
-
-                <!-- Floating Blessing & Ang Pow Popups Container -->
-                <div id="blessing-popups" class="absolute inset-0 pointer-events-none"></div>
             </div>
 
             <!-- Bottom Stage Controls: Color Switcher & Hint -->
@@ -1822,7 +1822,7 @@
             const list = i18n[state.lang].blessings;
             const msg = list[Math.floor(Math.random() * list.length)];
             const el = document.createElement('div');
-            el.className = 'absolute left-1/2 -translate-x-1/2 top-10 px-3.5 py-1.5 rounded-full bg-amber-300 text-red-950 font-bold text-xs sm:text-sm shadow-xl border-2 border-white whitespace-nowrap transition-all duration-1000 transform z-30';
+            el.className = 'absolute left-1/2 -translate-x-1/2 top-16 sm:top-20 px-3.5 py-1.5 rounded-full bg-amber-300 text-red-950 font-bold text-xs sm:text-sm shadow-xl border-2 border-white whitespace-nowrap transition-all duration-1000 transform z-40';
             el.textContent = msg;
             popups.appendChild(el);
 
@@ -1844,7 +1844,7 @@
             if (!popups) return;
 
             const el = document.createElement('div');
-            el.className = 'absolute left-1/4 -translate-x-1/2 bottom-16 px-2.5 py-1 rounded-full bg-white text-red-900 font-bold text-xs shadow-xl border-2 border-amber-400 whitespace-nowrap transition-all duration-1000 transform z-30';
+            el.className = 'absolute left-1/4 -translate-x-1/2 bottom-24 px-2.5 py-1 rounded-full bg-white text-red-900 font-bold text-xs shadow-xl border-2 border-amber-400 whitespace-nowrap transition-all duration-1000 transform z-40';
             el.textContent = i18n[state.lang].babySheepGreet;
             popups.appendChild(el);
 
@@ -1868,6 +1868,12 @@
             state.emotion = pick(catalog.emotions);
             state.prop = Math.random() < 0.45 ? 'hongbao' : pick(catalog.props);
             state.scene = pick(catalog.scene);
+            state.decor = catalog.decor
+                .filter(d => Math.random() < (d.id === 'baby_sheep' ? 0.4 : 0.55))
+                .map(d => d.id);
+            if (state.decor.length === 0) {
+                state.decor = ['lanterns', 'medallion'];
+            }
 
             playChime(523.25);
             setTimeout(() => playChime(659.25), 80);

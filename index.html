@@ -1,237 +1,576 @@
 <!DOCTYPE html>
 <html lang="zh-CN">
+
 <head>
     <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover">
+    <meta name="viewport"
+        content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover">
+    <meta name="theme-color" content="#450a0a">
+    <meta name="apple-mobile-web-app-capable" content="yes">
+    <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+    <meta name="mobile-web-app-capable" content="yes">
     <title>招财羊工坊 • 2027 农历羊年</title>
     <script src="https://cdn.tailwindcss.com"></script>
-    <link href="https://fonts.googleapis.com/css2?family=Fredoka:wght@400;600;700&family=Noto+Serif+SC:wght@700&display=swap" rel="stylesheet">
+    <link
+        href="https://fonts.googleapis.com/css2?family=Fredoka:wght@400;600;700&family=Noto+Serif+SC:wght@700&display=swap"
+        rel="stylesheet">
     <style>
+        html,
+        body {
+            height: 100%;
+            overflow: hidden;
+            overscroll-behavior: none;
+        }
+
         body {
             font-family: 'Fredoka', sans-serif;
             touch-action: manipulation;
             user-select: none;
+            -webkit-user-select: none;
             -webkit-tap-highlight-color: transparent;
             background-color: #7f1d1d;
         }
+
+        .scroll-touch {
+            -webkit-overflow-scrolling: touch;
+            overscroll-behavior: contain;
+        }
+
+        .px-safe {
+            padding-left: max(0.625rem, env(safe-area-inset-left));
+            padding-right: max(0.625rem, env(safe-area-inset-right));
+        }
+
+        .dock-options-grid {
+            max-height: 132px;
+            transition: max-height 0.25s ease;
+        }
+
+        @media (min-width: 640px) {
+            .dock-options-grid {
+                max-height: 164px;
+            }
+        }
+
+        body.dock-mode-expanded .dock-options-grid {
+            max-height: min(42dvh, 260px);
+        }
+
+        body.dock-mode-collapsed #quick-actions-bar,
+        body.dock-mode-collapsed #options-section {
+            display: none;
+        }
+
+        /* Compact portrait phones (e.g. iPhone SE 375x667, Android 360x640) */
+        @media (max-height: 700px) and (orientation: portrait) {
+            #app-header {
+                padding-bottom: 0.375rem;
+            }
+
+            #stage-main {
+                padding-top: 0.375rem;
+                padding-bottom: 0.375rem;
+            }
+
+            #lantern-left,
+            #lantern-right {
+                width: 2rem;
+                height: 3.1rem;
+            }
+
+            #dock-inner {
+                padding-top: 0.25rem;
+            }
+
+            #quick-actions-bar {
+                padding-bottom: 0.375rem;
+            }
+
+            #tabs-section {
+                padding-bottom: 0.375rem;
+            }
+
+            #options-section {
+                padding-top: 0.375rem;
+            }
+
+            body:not(.dock-mode-expanded) .dock-options-grid {
+                max-height: 108px;
+            }
+        }
+
+        /* Phone landscape split-view (e.g. 667x375, 844x390) */
+        @media (orientation: landscape) and (max-height: 520px) {
+            #app-header {
+                padding-top: max(0.3rem, env(safe-area-inset-top));
+                padding-bottom: 0.3rem;
+            }
+
+            #app-workspace {
+                flex-direction: row;
+                align-items: stretch;
+            }
+
+            #stage-main {
+                flex: 0 0 47%;
+                height: 100%;
+                padding: 0.375rem 0.375rem max(0.375rem, env(safe-area-inset-bottom)) max(0.5rem, env(safe-area-inset-left));
+            }
+
+            #stage-container {
+                max-width: none;
+                max-height: 100%;
+                height: 100%;
+                border-radius: 1.25rem;
+                padding: 0.375rem 0.5rem;
+            }
+
+            #lantern-left,
+            #lantern-right {
+                width: 1.9rem;
+                height: 3rem;
+            }
+
+            #hint-pill {
+                display: none;
+            }
+
+            #bottom-dock {
+                flex: 1 1 53%;
+                width: auto;
+                height: 100%;
+                border-top: none;
+                border-left: 1px solid rgba(245, 158, 11, 0.3);
+                border-radius: 1.25rem 0 0 0;
+                padding-bottom: max(0.375rem, env(safe-area-inset-bottom));
+                padding-right: env(safe-area-inset-right);
+                display: flex;
+                flex-direction: column;
+                min-width: 0;
+            }
+
+            #dock-handle-wrap {
+                display: none !important;
+            }
+
+            body.dock-mode-collapsed #quick-actions-bar,
+            body.dock-mode-collapsed #options-section {
+                display: flex;
+            }
+
+            #dock-inner {
+                max-width: none;
+                width: 100%;
+                height: 100%;
+                display: flex;
+                flex-direction: column;
+                padding: 0.4rem 0.625rem 0.25rem;
+            }
+
+            #quick-actions-bar {
+                padding-bottom: 0.375rem;
+            }
+
+            #tabs-section {
+                padding-bottom: 0.375rem;
+            }
+
+            #options-section {
+                flex: 1 1 0%;
+                min-height: 0;
+                padding-top: 0.375rem;
+                padding-bottom: 0;
+            }
+
+            .dock-options-grid,
+            body.dock-mode-expanded .dock-options-grid {
+                max-height: none;
+                height: 100%;
+            }
+
+            /* Landscape modal layouts */
+            #lucky-spin-card {
+                max-width: 34rem;
+                flex-direction: row;
+                align-items: center;
+                gap: 1rem;
+                padding: 0.875rem 1rem;
+                text-align: left;
+            }
+
+            #spin-wheel-col {
+                flex-shrink: 0;
+            }
+
+            #spin-wheel-box {
+                width: min(68dvh, 210px);
+                height: min(68dvh, 210px);
+                margin-top: 0.25rem;
+                margin-bottom: 0;
+            }
+
+            #spin-info-col {
+                flex: 1;
+                min-width: 0;
+                padding-top: 0.5rem;
+                text-align: center;
+            }
+
+            #card-preview-card {
+                max-width: 34rem;
+                flex-direction: row;
+                align-items: center;
+                gap: 1rem;
+                padding: 0.875rem 1rem;
+            }
+
+            #card-preview-img {
+                max-height: 76dvh;
+                width: auto;
+            }
+        }
+
         .chinese-font {
             font-family: 'Noto Serif SC', serif;
         }
+
         @keyframes gentleBounce {
-            0%, 100% { transform: translateY(0px); }
-            50% { transform: translateY(-6px); }
+
+            0%,
+            100% {
+                transform: translateY(0px);
+            }
+
+            50% {
+                transform: translateY(-6px);
+            }
         }
+
         .sheep-float {
             animation: gentleBounce 3.5s ease-in-out infinite;
         }
+
         @keyframes sway {
-            0%, 100% { transform: rotate(-4deg); }
-            50% { transform: rotate(4deg); }
+
+            0%,
+            100% {
+                transform: rotate(-4deg);
+            }
+
+            50% {
+                transform: rotate(4deg);
+            }
         }
+
         .lantern-sway {
             transform-origin: top center;
             animation: sway 4s ease-in-out infinite;
         }
+
         .no-scrollbar::-webkit-scrollbar {
             display: none;
         }
+
         .no-scrollbar {
             -ms-overflow-style: none;
             scrollbar-width: none;
         }
+
         .pt-safe {
             padding-top: max(0.5rem, env(safe-area-inset-top));
         }
+
         .pb-safe {
             padding-bottom: max(0.75rem, env(safe-area-inset-bottom));
         }
+
         @keyframes moneyPopBurst {
             0% {
                 opacity: 0;
                 transform: translate(-50%, 10px) scale(0.4);
             }
+
             20% {
                 opacity: 1;
                 transform: translate(-50%, -15px) scale(1.18);
             }
+
             75% {
                 opacity: 1;
                 transform: translate(-50%, -35px) scale(1.08);
             }
+
             100% {
                 opacity: 0;
                 transform: translate(-50%, -65px) scale(0.95);
             }
         }
+
         .money-pop-anim {
             animation: moneyPopBurst 1.7s cubic-bezier(0.22, 1, 0.36, 1) forwards;
         }
+
         @keyframes yuanbaoDrop {
             0% {
                 opacity: 0;
                 transform: translateY(-40px) rotate(var(--rot-start, -25deg)) scale(0.7);
             }
+
             15% {
                 opacity: 1;
             }
+
             85% {
                 opacity: 1;
             }
+
             100% {
                 opacity: 0;
                 transform: translateY(420px) rotate(var(--rot-end, 35deg)) scale(1.05);
             }
         }
+
         .yuanbao-drop {
             animation: yuanbaoDrop var(--dur, 1.5s) cubic-bezier(0.25, 0.46, 0.45, 0.94) var(--delay, 0s) forwards;
         }
+
         @keyframes stageShake {
-            0%, 100% { transform: translate(0, 0); }
-            20% { transform: translate(-4px, 2px); }
-            40% { transform: translate(4px, -2px); }
-            60% { transform: translate(-3px, -1px); }
-            80% { transform: translate(3px, 1px); }
+
+            0%,
+            100% {
+                transform: translate(0, 0);
+            }
+
+            20% {
+                transform: translate(-4px, 2px);
+            }
+
+            40% {
+                transform: translate(4px, -2px);
+            }
+
+            60% {
+                transform: translate(-3px, -1px);
+            }
+
+            80% {
+                transform: translate(3px, 1px);
+            }
         }
+
         .stage-shake {
             animation: stageShake 0.35s ease-out;
         }
+
         @keyframes sheepJump {
-            0% { transform: translateY(0) scale(1, 1); }
-            15% { transform: translateY(10px) scale(1.12, 0.88); }
-            45% { transform: translateY(-56px) scale(0.92, 1.1); }
-            72% { transform: translateY(6px) scale(1.08, 0.93); }
-            86% { transform: translateY(-10px) scale(0.98, 1.03); }
-            100% { transform: translateY(0) scale(1, 1); }
+            0% {
+                transform: translateY(0) scale(1, 1);
+            }
+
+            15% {
+                transform: translateY(10px) scale(1.12, 0.88);
+            }
+
+            45% {
+                transform: translateY(-56px) scale(0.92, 1.1);
+            }
+
+            72% {
+                transform: translateY(6px) scale(1.08, 0.93);
+            }
+
+            86% {
+                transform: translateY(-10px) scale(0.98, 1.03);
+            }
+
+            100% {
+                transform: translateY(0) scale(1, 1);
+            }
         }
+
         .action-jump {
             transform-origin: bottom center;
             animation: sheepJump 0.75s cubic-bezier(0.28, 0.84, 0.42, 1) forwards;
         }
+
         @keyframes sheepRoll {
-            0% { transform: translate(0, 0) rotate(0deg) scale(1); }
-            22% { transform: translate(-18px, -20px) rotate(-95deg) scale(0.96); }
-            52% { transform: translate(0, -34px) rotate(-205deg) scale(1.04); }
-            82% { transform: translate(18px, -10px) rotate(-325deg) scale(0.98); }
-            100% { transform: translate(0, 0) rotate(-360deg) scale(1); }
+            0% {
+                transform: translate(0, 0) rotate(0deg) scale(1);
+            }
+
+            22% {
+                transform: translate(-18px, -20px) rotate(-95deg) scale(0.96);
+            }
+
+            52% {
+                transform: translate(0, -34px) rotate(-205deg) scale(1.04);
+            }
+
+            82% {
+                transform: translate(18px, -10px) rotate(-325deg) scale(0.98);
+            }
+
+            100% {
+                transform: translate(0, 0) rotate(-360deg) scale(1);
+            }
         }
+
         .action-roll {
             transform-origin: center center;
             animation: sheepRoll 0.85s cubic-bezier(0.34, 1.3, 0.64, 1) forwards;
         }
+
         @keyframes fireworkSpark {
             0% {
                 opacity: 1;
                 transform: translate(0, 0) scale(1.25);
             }
+
             70% {
                 opacity: 1;
             }
+
             100% {
                 opacity: 0;
                 transform: translate(var(--tx), var(--ty)) scale(0.2);
             }
         }
+
         .firework-spark {
             animation: fireworkSpark var(--fdur, 0.9s) cubic-bezier(0.16, 1, 0.3, 1) forwards;
         }
+
         @keyframes fireworkRing {
             0% {
                 opacity: 0.9;
                 transform: translate(-50%, -50%) scale(0.2);
             }
+
             100% {
                 opacity: 0;
                 transform: translate(-50%, -50%) scale(2.2);
             }
         }
+
         .firework-ring {
             animation: fireworkRing 0.65s ease-out forwards;
         }
+
         @keyframes blessingFloat {
             0% {
                 opacity: 0;
                 transform: translate(-50%, 10px) scale(0.85);
             }
+
             18% {
                 opacity: 1;
                 transform: translate(-50%, -6px) scale(1.04);
             }
+
             78% {
                 opacity: 1;
                 transform: translate(-50%, -28px) scale(1);
             }
+
             100% {
                 opacity: 0;
                 transform: translate(-50%, -46px) scale(0.96);
             }
         }
+
         .blessing-float-anim {
             animation: blessingFloat 1.35s cubic-bezier(0.22, 1, 0.36, 1) forwards;
         }
     </style>
 </head>
-<body class="h-[100dvh] w-full flex flex-col justify-between bg-gradient-to-b from-red-950 via-red-800 to-red-900 text-amber-50 overflow-hidden">
+
+<body
+    class="h-[100dvh] w-full flex flex-col bg-gradient-to-b from-red-950 via-red-800 to-red-900 text-amber-50 overflow-hidden dock-mode-standard">
 
     <!-- Top Header (Clean & Phone-Friendly) -->
-    <header class="w-full px-2.5 sm:px-4 pb-2 pt-safe flex items-center justify-between gap-1.5 sm:gap-2 bg-red-950/70 backdrop-blur-md border-b border-amber-500/20 z-20 shrink-0">
+    <header id="app-header"
+        class="w-full px-safe sm:px-4 pb-2 pt-safe flex items-center justify-between gap-1.5 sm:gap-2 bg-red-950/75 backdrop-blur-md border-b border-amber-500/20 z-20 shrink-0">
         <div class="flex items-center gap-1.5 sm:gap-2 min-w-0 flex-1">
-            <div class="w-7 h-7 sm:w-9 sm:h-9 shrink-0 rounded-full bg-amber-500 text-red-950 flex items-center justify-center font-bold text-sm sm:text-lg shadow-md border-2 border-amber-200 chinese-font">
+            <div
+                class="w-8 h-8 sm:w-9 sm:h-9 shrink-0 rounded-full bg-amber-500 text-red-950 flex items-center justify-center font-bold text-sm sm:text-lg shadow-md border-2 border-amber-200 chinese-font">
                 羊
             </div>
             <div class="min-w-0">
-                <h1 id="app-title" class="text-[13px] sm:text-lg font-bold text-amber-300 leading-tight truncate">招财羊工坊</h1>
-                <p id="app-subtitle" class="text-[11px] sm:text-xs text-amber-200/80 hidden sm:block truncate">2027 农历羊年新春版</p>
+                <h1 id="app-title" class="text-sm sm:text-lg font-bold text-amber-300 leading-tight truncate">招财羊工坊
+                </h1>
+                <p id="app-subtitle" class="text-[11px] sm:text-xs text-amber-200/80 hidden sm:block truncate">2027
+                    农历羊年新春版</p>
             </div>
         </div>
         <div class="flex items-center gap-1 sm:gap-2 shrink-0">
-            <button type="button" onclick="openLuckySpin()" class="px-2 py-1.5 sm:px-2.5 sm:py-2 rounded-xl bg-amber-500/25 hover:bg-amber-500/40 active:scale-95 transition border border-amber-300/60 text-amber-200 text-[11px] sm:text-sm font-bold flex items-center gap-1 whitespace-nowrap" title="Lucky Blessing Spin">
+            <button type="button" onclick="openLuckySpin()"
+                class="min-h-[38px] sm:min-h-[40px] px-2.5 py-1.5 sm:px-3 sm:py-2 rounded-xl bg-amber-500/25 hover:bg-amber-500/40 active:scale-95 transition border border-amber-300/60 text-amber-200 text-xs sm:text-sm font-bold flex items-center gap-1 whitespace-nowrap"
+                title="Lucky Blessing Spin">
                 <span>🎡</span> <span id="btn-spin-label">抽奖</span>
             </button>
-            <button type="button" onclick="toggleLanguage()" id="lang-toggle-btn" class="px-2 py-1.5 sm:px-2.5 sm:py-2 rounded-xl bg-red-900/80 hover:bg-red-800 active:scale-95 transition border border-amber-400/50 text-amber-200 text-[11px] sm:text-sm font-bold flex items-center gap-1 whitespace-nowrap" title="Switch Language">
+            <button type="button" onclick="toggleLanguage()" id="lang-toggle-btn"
+                class="min-h-[38px] sm:min-h-[40px] px-2.5 py-1.5 sm:px-3 sm:py-2 rounded-xl bg-red-900/80 hover:bg-red-800 active:scale-95 transition border border-amber-400/50 text-amber-200 text-xs sm:text-sm font-bold flex items-center gap-1 whitespace-nowrap"
+                title="Switch Language">
                 <span>🌐</span> <span id="lang-btn-label">EN</span>
             </button>
-            <button type="button" onclick="downloadGreetingCard()" class="px-2 py-1.5 sm:px-3.5 sm:py-2 rounded-xl bg-gradient-to-r from-amber-400 to-yellow-500 hover:from-amber-300 hover:to-yellow-400 active:scale-95 transition text-red-950 text-[11px] sm:text-sm font-bold shadow-lg shadow-amber-500/20 flex items-center gap-1 whitespace-nowrap">
+            <button type="button" onclick="downloadGreetingCard()"
+                class="min-h-[38px] sm:min-h-[40px] px-2.5 py-1.5 sm:px-3.5 sm:py-2 rounded-xl bg-gradient-to-r from-amber-400 to-yellow-500 hover:from-amber-300 hover:to-yellow-400 active:scale-95 transition text-red-950 text-xs sm:text-sm font-bold shadow-lg shadow-amber-500/20 flex items-center gap-1 whitespace-nowrap">
                 <span>📸</span> <span id="btn-save-label">保存</span>
             </button>
         </div>
     </header>
 
+    <!-- Main Workspace (Portrait Stack / Phone Landscape 2-Column Split) -->
+    <div id="app-workspace" class="flex-1 min-h-0 w-full flex flex-col overflow-hidden">
+
     <!-- Main Interactive Stage -->
-    <main class="flex-1 min-h-0 flex flex-col items-center justify-center relative px-3 py-2 sm:px-4 overflow-hidden">
-        
+    <main id="stage-main" class="flex-1 min-h-0 flex flex-col items-center justify-center relative px-3 py-2 sm:px-4 overflow-hidden">
+
         <!-- Dynamic Stage Card Container -->
-        <div id="stage-container" class="relative w-full max-w-md h-full max-h-[540px] rounded-3xl shadow-2xl border-2 sm:border-4 border-amber-400/50 overflow-hidden flex flex-col items-center justify-between px-2.5 py-2 sm:px-3 sm:py-3 gap-1 transition-all duration-500 bg-gradient-to-b from-red-700 via-red-600 to-amber-700">
-            
+        <div id="stage-container" data-scene-grad="from-red-700 via-red-600 to-amber-700"
+            class="relative w-full max-w-md h-full max-h-[540px] rounded-3xl shadow-2xl border-2 sm:border-4 border-amber-400/50 overflow-hidden flex flex-col items-center justify-between px-2.5 py-2 sm:px-3 sm:py-3 gap-1 transition-all duration-500 bg-gradient-to-b from-red-700 via-red-600 to-amber-700">
+
             <!-- Decorative Background Pattern Overlay -->
-            <div id="bg-pattern" class="absolute inset-0 opacity-20 pointer-events-none" style="background-image: radial-gradient(#fcd34d 2px, transparent 2px); background-size: 24px 24px;"></div>
+            <div id="bg-pattern" class="absolute inset-0 opacity-20 pointer-events-none"
+                style="background-image: radial-gradient(#fcd34d 2px, transparent 2px); background-size: 24px 24px;">
+            </div>
 
             <!-- Year of the Sheep Background Accessories SVG -->
-            <svg id="scene-decorations" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 400 480" preserveAspectRatio="xMidYMid slice" class="absolute inset-0 w-full h-full pointer-events-none z-0"></svg>
+            <svg id="scene-decorations" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 400 480"
+                preserveAspectRatio="xMidYMid slice"
+                class="absolute inset-0 w-full h-full pointer-events-none z-0"></svg>
 
-            <!-- Hanging Lanterns SVG -->
-            <div class="w-full flex justify-between items-start px-1 z-10 pointer-events-none shrink-0">
-                <svg id="lantern-left" xmlns="http://www.w3.org/2000/svg" class="w-10 h-16 sm:w-12 sm:h-18 lantern-sway transition-opacity duration-300" viewBox="0 0 60 100">
-                    <line x1="30" y1="0" x2="30" y2="18" stroke="#fcd34d" stroke-width="2"/>
-                    <rect x="20" y="16" width="20" height="6" rx="2" fill="#f59e0b"/>
-                    <ellipse cx="30" cy="45" rx="22" ry="26" fill="#dc2626" stroke="#fbbf24" stroke-width="2"/>
-                    <path d="M 18 22 Q 30 45 18 68 M 42 22 Q 30 45 42 68" fill="none" stroke="#fbbf24" stroke-width="1.5"/>
-                    <rect x="20" y="68" width="20" height="6" rx="2" fill="#f59e0b"/>
-                    <line x1="30" y1="74" x2="30" y2="95" stroke="#fcd34d" stroke-width="2.5"/>
-                </svg>
+            <!-- Hanging Lanterns SVG (Absolute corner anchors to maximize sheep height on phones) -->
+            <svg id="lantern-left" xmlns="http://www.w3.org/2000/svg"
+                class="absolute top-0 left-1.5 sm:left-2.5 w-9 h-14 sm:w-12 sm:h-18 lantern-sway transition-opacity duration-300 z-10 pointer-events-none" viewBox="0 0 60 100">
+                <line x1="30" y1="0" x2="30" y2="18" stroke="#fcd34d" stroke-width="2" />
+                <rect x="20" y="16" width="20" height="6" rx="2" fill="#f59e0b" />
+                <ellipse cx="30" cy="45" rx="22" ry="26" fill="#dc2626" stroke="#fbbf24" stroke-width="2" />
+                <path d="M 18 22 Q 30 45 18 68 M 42 22 Q 30 45 42 68" fill="none" stroke="#fbbf24"
+                    stroke-width="1.5" />
+                <rect x="20" y="68" width="20" height="6" rx="2" fill="#f59e0b" />
+                <line x1="30" y1="74" x2="30" y2="95" stroke="#fcd34d" stroke-width="2.5" />
+            </svg>
 
-                <!-- Greeting Banner -->
-                <div class="mt-1 px-3 py-1 rounded-full bg-red-950/75 border border-amber-400/60 backdrop-blur-sm shadow-lg text-center">
-                    <p id="greeting-display" class="text-xs sm:text-sm font-bold text-amber-300 tracking-wide">恭喜发财 • Happy New Year</p>
+            <svg id="lantern-right" xmlns="http://www.w3.org/2000/svg"
+                class="absolute top-0 right-1.5 sm:right-2.5 w-9 h-14 sm:w-12 sm:h-18 lantern-sway transition-opacity duration-300 z-10 pointer-events-none"
+                style="animation-delay: -1.5s;" viewBox="0 0 60 100">
+                <line x1="30" y1="0" x2="30" y2="18" stroke="#fcd34d" stroke-width="2" />
+                <rect x="20" y="16" width="20" height="6" rx="2" fill="#f59e0b" />
+                <ellipse cx="30" cy="45" rx="22" ry="26" fill="#dc2626" stroke="#fbbf24" stroke-width="2" />
+                <path d="M 18 22 Q 30 45 18 68 M 42 22 Q 30 45 42 68" fill="none" stroke="#fbbf24"
+                    stroke-width="1.5" />
+                <rect x="20" y="68" width="20" height="6" rx="2" fill="#f59e0b" />
+                <line x1="30" y1="74" x2="30" y2="95" stroke="#fcd34d" stroke-width="2.5" />
+            </svg>
+
+            <!-- Compact Top Greeting Banner -->
+            <div class="w-full flex justify-center items-start pt-0.5 z-10 pointer-events-none shrink-0">
+                <div
+                    class="max-w-[calc(100%-5.25rem)] sm:max-w-[calc(100%-6.5rem)] px-3 py-1 rounded-full bg-red-950/75 border border-amber-400/60 backdrop-blur-sm shadow-lg text-center">
+                    <p id="greeting-display" class="text-[11px] sm:text-sm font-bold text-amber-300 tracking-wide truncate">恭喜发财 •
+                        Happy New Year</p>
                 </div>
-
-                <svg id="lantern-right" xmlns="http://www.w3.org/2000/svg" class="w-10 h-16 sm:w-12 sm:h-18 lantern-sway transition-opacity duration-300" style="animation-delay: -1.5s;" viewBox="0 0 60 100">
-                    <line x1="30" y1="0" x2="30" y2="18" stroke="#fcd34d" stroke-width="2"/>
-                    <rect x="20" y="16" width="20" height="6" rx="2" fill="#f59e0b"/>
-                    <ellipse cx="30" cy="45" rx="22" ry="26" fill="#dc2626" stroke="#fbbf24" stroke-width="2"/>
-                    <path d="M 18 22 Q 30 45 18 68 M 42 22 Q 30 45 42 68" fill="none" stroke="#fbbf24" stroke-width="1.5"/>
-                    <rect x="20" y="68" width="20" height="6" rx="2" fill="#f59e0b"/>
-                    <line x1="30" y1="74" x2="30" y2="95" stroke="#fcd34d" stroke-width="2.5"/>
-                </svg>
             </div>
 
             <!-- Dropping Yuanbao Rain Layer -->
@@ -244,50 +583,53 @@
             <div id="blessing-popups" class="absolute inset-0 pointer-events-none z-40"></div>
 
             <!-- Interactive Sheep Character SVG -->
-            <div id="sheep-touch-area" onclick="petSheep()" class="relative flex-1 min-h-0 w-full max-w-[230px] sm:max-w-[260px] flex items-center justify-center cursor-pointer z-10 sheep-float" title="Tap me for blessings!">
-                <svg id="sheep-svg" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 300 320" class="w-full h-full max-h-full object-contain drop-shadow-2xl">
+            <div id="sheep-touch-area" onclick="petSheep()"
+                class="relative flex-1 min-h-0 w-full max-w-[250px] sm:max-w-[270px] flex items-center justify-center cursor-pointer z-10 sheep-float"
+                title="Tap me for blessings!">
+                <svg id="sheep-svg" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 300 320"
+                    class="w-full h-full max-h-full object-contain drop-shadow-2xl">
                     <!-- Floor Shadow -->
-                    <ellipse cx="150" cy="295" rx="75" ry="14" fill="rgba(0,0,0,0.28)"/>
+                    <ellipse cx="150" cy="295" rx="75" ry="14" fill="rgba(0,0,0,0.28)" />
 
                     <!-- Legs -->
                     <g id="sheep-legs">
-                        <rect id="sheep-leg-l" x="112" y="230" width="18" height="55" rx="9" fill="#e7d3c5"/>
-                        <rect id="sheep-leg-r" x="170" y="230" width="18" height="55" rx="9" fill="#e7d3c5"/>
-                        <path d="M 112 272 L 130 272 L 130 280 Q 130 286 121 286 Q 112 286 112 280 Z" fill="#18181b"/>
-                        <path d="M 170 272 L 188 272 L 188 280 Q 188 286 179 286 Q 170 286 170 280 Z" fill="#18181b"/>
+                        <rect id="sheep-leg-l" x="112" y="230" width="18" height="55" rx="9" fill="#e7d3c5" />
+                        <rect id="sheep-leg-r" x="170" y="230" width="18" height="55" rx="9" fill="#e7d3c5" />
+                        <path d="M 112 272 L 130 272 L 130 280 Q 130 286 121 286 Q 112 286 112 280 Z" fill="#18181b" />
+                        <path d="M 170 272 L 188 272 L 188 280 Q 188 286 179 286 Q 170 286 170 280 Z" fill="#18181b" />
                     </g>
 
                     <!-- Fluffy Wool Body -->
                     <g id="sheep-wool" fill="#ffffff" stroke="#e2e8f0">
                         <!-- Outer fluffy silhouette border -->
                         <g stroke-width="5" stroke-linejoin="round">
-                            <circle cx="150" cy="186" r="64"/>
-                            <circle cx="98" cy="176" r="29"/>
-                            <circle cx="202" cy="176" r="29"/>
-                            <circle cx="108" cy="218" r="28"/>
-                            <circle cx="192" cy="218" r="28"/>
-                            <circle cx="150" cy="228" r="32"/>
-                            <circle cx="116" cy="144" r="24"/>
-                            <circle cx="184" cy="144" r="24"/>
+                            <circle cx="150" cy="186" r="64" />
+                            <circle cx="98" cy="176" r="29" />
+                            <circle cx="202" cy="176" r="29" />
+                            <circle cx="108" cy="218" r="28" />
+                            <circle cx="192" cy="218" r="28" />
+                            <circle cx="150" cy="228" r="32" />
+                            <circle cx="116" cy="144" r="24" />
+                            <circle cx="184" cy="144" r="24" />
                         </g>
                         <!-- Seamless inner wool fill (hides overlapping circle lines) -->
                         <g stroke="none">
-                            <circle cx="150" cy="186" r="64"/>
-                            <circle cx="98" cy="176" r="29"/>
-                            <circle cx="202" cy="176" r="29"/>
-                            <circle cx="108" cy="218" r="28"/>
-                            <circle cx="192" cy="218" r="28"/>
-                            <circle cx="150" cy="228" r="32"/>
-                            <circle cx="116" cy="144" r="24"/>
-                            <circle cx="184" cy="144" r="24"/>
+                            <circle cx="150" cy="186" r="64" />
+                            <circle cx="98" cy="176" r="29" />
+                            <circle cx="202" cy="176" r="29" />
+                            <circle cx="108" cy="218" r="28" />
+                            <circle cx="192" cy="218" r="28" />
+                            <circle cx="150" cy="228" r="32" />
+                            <circle cx="116" cy="144" r="24" />
+                            <circle cx="184" cy="144" r="24" />
                         </g>
                         <!-- Soft wool texture curls -->
                         <g fill="none" stroke-width="2.2" stroke-linecap="round" opacity="0.65">
-                            <path d="M 122 176 Q 130 168 138 176"/>
-                            <path d="M 162 178 Q 170 170 178 178"/>
-                            <path d="M 140 202 Q 150 194 160 202"/>
-                            <path d="M 118 214 Q 125 208 132 214"/>
-                            <path d="M 168 214 Q 175 208 182 214"/>
+                            <path d="M 122 176 Q 130 168 138 176" />
+                            <path d="M 162 178 Q 170 170 178 178" />
+                            <path d="M 140 202 Q 150 194 160 202" />
+                            <path d="M 118 214 Q 125 208 132 214" />
+                            <path d="M 168 214 Q 175 208 182 214" />
                         </g>
                     </g>
 
@@ -296,44 +638,48 @@
 
                     <!-- Ears -->
                     <g id="sheep-ears">
-                        <ellipse id="sheep-ear-l" cx="95" cy="112" rx="22" ry="11" transform="rotate(-25 95 112)" fill="#f3dfd0"/>
-                        <ellipse cx="95" cy="112" rx="14" ry="6" transform="rotate(-25 95 112)" fill="#fda4af"/>
-                        <ellipse id="sheep-ear-r" cx="205" cy="112" rx="22" ry="11" transform="rotate(25 205 112)" fill="#f3dfd0"/>
-                        <ellipse cx="205" cy="112" rx="14" ry="6" transform="rotate(25 205 112)" fill="#fda4af"/>
+                        <ellipse id="sheep-ear-l" cx="95" cy="112" rx="22" ry="11" transform="rotate(-25 95 112)"
+                            fill="#f3dfd0" />
+                        <ellipse cx="95" cy="112" rx="14" ry="6" transform="rotate(-25 95 112)" fill="#fda4af" />
+                        <ellipse id="sheep-ear-r" cx="205" cy="112" rx="22" ry="11" transform="rotate(25 205 112)"
+                            fill="#f3dfd0" />
+                        <ellipse cx="205" cy="112" rx="14" ry="6" transform="rotate(25 205 112)" fill="#fda4af" />
                     </g>
 
                     <!-- Horns -->
                     <g id="sheep-horns" fill="none" stroke="#f59e0b" stroke-width="11" stroke-linecap="round">
-                        <path d="M 122 85 C 102 60, 75 75, 88 98"/>
-                        <path d="M 178 85 C 198 60, 225 75, 212 98"/>
+                        <path d="M 122 85 C 102 60, 75 75, 88 98" />
+                        <path d="M 178 85 C 198 60, 225 75, 212 98" />
                     </g>
 
                     <!-- Head -->
                     <g id="sheep-head">
-                        <rect id="sheep-face" x="110" y="82" width="80" height="76" rx="38" fill="#fff1e6" stroke="#e7d3c5" stroke-width="1.5"/>
+                        <rect id="sheep-face" x="110" y="82" width="80" height="76" rx="38" fill="#fff1e6"
+                            stroke="#e7d3c5" stroke-width="1.5" />
                         <g id="head-wool" fill="#ffffff" stroke="#e2e8f0">
                             <g stroke-width="4">
-                                <circle cx="132" cy="82" r="18"/>
-                                <circle cx="150" cy="77" r="20"/>
-                                <circle cx="168" cy="82" r="18"/>
+                                <circle cx="132" cy="82" r="18" />
+                                <circle cx="150" cy="77" r="20" />
+                                <circle cx="168" cy="82" r="18" />
                             </g>
                             <g stroke="none">
-                                <circle cx="132" cy="82" r="18"/>
-                                <circle cx="150" cy="77" r="20"/>
-                                <circle cx="168" cy="82" r="18"/>
+                                <circle cx="132" cy="82" r="18" />
+                                <circle cx="150" cy="77" r="20" />
+                                <circle cx="168" cy="82" r="18" />
                             </g>
                         </g>
                         <g id="sheep-eyes">
-                            <circle cx="132" cy="118" r="6.5" fill="#18181b"/>
-                            <circle cx="134" cy="116" r="2.2" fill="#ffffff"/>
-                            <circle cx="168" cy="118" r="6.5" fill="#18181b"/>
-                            <circle cx="170" cy="116" r="2.2" fill="#ffffff"/>
+                            <circle cx="132" cy="118" r="6.5" fill="#18181b" />
+                            <circle cx="134" cy="116" r="2.2" fill="#ffffff" />
+                            <circle cx="168" cy="118" r="6.5" fill="#18181b" />
+                            <circle cx="170" cy="116" r="2.2" fill="#ffffff" />
                         </g>
-                        <ellipse cx="122" cy="130" rx="8" ry="5" fill="#fb7185" opacity="0.65"/>
-                        <ellipse cx="178" cy="130" rx="8" ry="5" fill="#fb7185" opacity="0.65"/>
-                        <path d="M 145 128 L 155 128 L 150 134 Z" fill="#fda4af"/>
+                        <ellipse cx="122" cy="130" rx="8" ry="5" fill="#fb7185" opacity="0.65" />
+                        <ellipse cx="178" cy="130" rx="8" ry="5" fill="#fb7185" opacity="0.65" />
+                        <path d="M 145 128 L 155 128 L 150 134 Z" fill="#fda4af" />
                         <g id="sheep-mouth-group">
-                            <path id="sheep-mouth" d="M 141 139 Q 150 147 159 139" fill="none" stroke="#78350f" stroke-width="2.5" stroke-linecap="round"/>
+                            <path id="sheep-mouth" d="M 141 139 Q 150 147 159 139" fill="none" stroke="#78350f"
+                                stroke-width="2.5" stroke-linecap="round" />
                         </g>
                     </g>
 
@@ -354,12 +700,14 @@
             <!-- Bottom Stage Controls: Color Switcher & Hint -->
             <div class="z-20 shrink-0 w-full flex flex-col items-center gap-1">
                 <!-- Quick Sheep Color Switch Bar -->
-                <div id="quick-color-switch" class="flex items-center gap-1.5 bg-red-950/75 backdrop-blur-md px-2.5 py-1.5 rounded-full border border-amber-400/40 shadow-lg max-w-full overflow-x-auto no-scrollbar">
+                <div id="quick-color-switch"
+                    class="flex items-center gap-2 bg-red-950/75 backdrop-blur-md px-3 py-1.5 rounded-full border border-amber-400/40 shadow-lg max-w-full overflow-x-auto no-scrollbar scroll-touch snap-x snap-mandatory">
                     <!-- Populated dynamically by JS -->
                 </div>
 
                 <!-- Bottom Hint Pill -->
-                <div id="hint-pill" class="text-[10px] sm:text-xs text-amber-100 font-medium bg-red-950/65 px-2.5 py-0.5 sm:py-1 rounded-full border border-amber-300/30 text-center shadow truncate max-w-full">
+                <div id="hint-pill"
+                    class="text-[11px] sm:text-xs text-amber-100 font-medium bg-red-950/65 px-3 py-0.5 sm:py-1 rounded-full border border-amber-300/30 text-center shadow truncate max-w-full">
                     🧧 Tap Red Packet for RM • Tap Sheep to Jump!
                 </div>
             </div>
@@ -367,131 +715,233 @@
     </main>
 
     <!-- Bottom Customization Dock -->
-    <section class="w-full bg-red-950/95 backdrop-blur-xl border-t border-amber-500/30 rounded-t-3xl shadow-2xl z-20 shrink-0 pb-safe">
-        <div class="max-w-xl mx-auto px-3 sm:px-4 pt-2.5">
-            
+    <section id="bottom-dock"
+        class="w-full bg-red-950/95 backdrop-blur-xl border-t border-amber-500/30 rounded-t-3xl shadow-2xl z-20 shrink-0 pb-safe">
+        <!-- Mobile Portrait Dock Size Handle -->
+        <div id="dock-handle-wrap" class="sm:hidden flex items-center justify-center pt-1.5 pb-0.5">
+            <button type="button" id="dock-handle-btn" onclick="cycleDockMode()"
+                class="flex items-center gap-1.5 px-4 py-1 rounded-full bg-red-900/75 hover:bg-red-800/80 active:scale-95 transition border border-amber-400/30 text-[11px] font-semibold text-amber-200/95"
+                aria-label="Toggle wardrobe size">
+                <span class="w-7 h-1 rounded-full bg-amber-300/75"></span>
+                <span id="dock-mode-label">展开</span>
+            </button>
+        </div>
+
+        <div id="dock-inner" class="max-w-xl mx-auto px-3 sm:px-4 pt-1.5 sm:pt-2.5">
+
             <!-- Thumb-Friendly Quick Actions Bar -->
-            <div class="flex items-center justify-between gap-2 pb-2">
-                <button type="button" onclick="randomizeSheep()" class="flex-1 py-1.5 px-2.5 rounded-xl bg-amber-500/20 hover:bg-amber-500/30 active:scale-95 transition border border-amber-400/40 text-amber-200 text-xs sm:text-sm font-semibold flex items-center justify-center gap-1">
+            <div id="quick-actions-bar" class="flex items-center justify-between gap-2 pb-2">
+                <button type="button" onclick="randomizeSheep()"
+                    class="flex-1 min-h-[40px] py-1.5 px-2.5 rounded-xl bg-amber-500/20 hover:bg-amber-500/30 active:scale-95 transition border border-amber-400/40 text-amber-200 text-xs sm:text-sm font-semibold flex items-center justify-center gap-1">
                     <span>🎲</span> <span id="btn-random-label">Random</span>
                 </button>
-                <button type="button" onclick="toggleVoiceRecording()" id="voice-record-btn" class="flex-1 py-1.5 px-2.5 rounded-xl bg-red-900/80 hover:bg-red-800 active:scale-95 transition border border-amber-400/40 text-amber-200 text-xs sm:text-sm font-semibold flex items-center justify-center gap-1" title="Record Real Heng Ong Huat Voice">
+                <button type="button" onclick="toggleVoiceRecording()" id="voice-record-btn"
+                    class="flex-1 min-h-[40px] py-1.5 px-2.5 rounded-xl bg-red-900/80 hover:bg-red-800 active:scale-95 transition border border-amber-400/40 text-amber-200 text-xs sm:text-sm font-semibold flex items-center justify-center gap-1"
+                    title="Record Real Heng Ong Huat Voice">
                     <span id="voice-btn-icon">🎙️</span> <span id="voice-btn-label">Voice</span>
                 </button>
-                <button type="button" onclick="toggleJazzMusic()" id="music-toggle-btn" class="flex-1 py-1.5 px-2.5 rounded-xl bg-amber-400 hover:bg-amber-300 active:scale-95 transition border border-white text-red-950 text-xs sm:text-sm font-semibold flex items-center justify-center gap-1" title="Toggle CNY Jazz Music">
+                <button type="button" onclick="toggleJazzMusic()" id="music-toggle-btn"
+                    class="flex-1 min-h-[40px] py-1.5 px-2.5 rounded-xl bg-amber-400 hover:bg-amber-300 active:scale-95 transition border border-white text-red-950 text-xs sm:text-sm font-semibold flex items-center justify-center gap-1"
+                    title="Toggle CNY Jazz Music">
                     <span id="music-btn-icon">🎷</span> <span id="music-btn-label">Jazz</span>
                 </button>
             </div>
 
             <!-- Category Tabs -->
-            <div class="pb-2 border-b border-amber-500/20">
-                <div id="tabs-scroll-container" class="flex items-center justify-between gap-1 sm:gap-1.5 overflow-x-auto no-scrollbar">
-                    <button type="button" onclick="switchTab('outfits')" id="tab-outfits" class="tab-btn flex-1 min-w-[56px] py-1.5 sm:py-2 px-2 rounded-xl text-[11px] sm:text-sm font-bold transition flex flex-col items-center gap-0.5 sm:gap-1 bg-amber-500 text-red-950 shadow-md">
-                        <span class="text-base leading-none">👘</span>
-                        <span id="tab-label-outfits">Clothes</span>
-                    </button>
-                    <button type="button" onclick="switchTab('hats')" id="tab-hats" class="tab-btn flex-1 min-w-[56px] py-1.5 sm:py-2 px-2 rounded-xl text-[11px] sm:text-sm font-bold transition flex flex-col items-center gap-0.5 sm:gap-1 bg-red-900/60 text-amber-200 hover:bg-red-800/80">
-                        <span class="text-base leading-none">👑</span>
-                        <span id="tab-label-hats">Hats</span>
-                    </button>
-                    <button type="button" onclick="switchTab('emotions')" id="tab-emotions" class="tab-btn flex-1 min-w-[56px] py-1.5 sm:py-2 px-2 rounded-xl text-[11px] sm:text-sm font-bold transition flex flex-col items-center gap-0.5 sm:gap-1 bg-red-900/60 text-amber-200 hover:bg-red-800/80">
-                        <span class="text-base leading-none">😊</span>
-                        <span id="tab-label-emotions">Mood</span>
-                    </button>
-                    <button type="button" onclick="switchTab('props')" id="tab-props" class="tab-btn flex-1 min-w-[56px] py-1.5 sm:py-2 px-2 rounded-xl text-[11px] sm:text-sm font-bold transition flex flex-col items-center gap-0.5 sm:gap-1 bg-red-900/60 text-amber-200 hover:bg-red-800/80">
-                        <span class="text-base leading-none">🧧</span>
-                        <span id="tab-label-props">Props</span>
-                    </button>
-                    <button type="button" onclick="switchTab('wool')" id="tab-wool" class="tab-btn flex-1 min-w-[56px] py-1.5 sm:py-2 px-2 rounded-xl text-[11px] sm:text-sm font-bold transition flex flex-col items-center gap-0.5 sm:gap-1 bg-red-900/60 text-amber-200 hover:bg-red-800/80">
-                        <span class="text-base leading-none">🎨</span>
-                        <span id="tab-label-wool">Color</span>
-                    </button>
-                    <button type="button" onclick="switchTab('scene')" id="tab-scene" class="tab-btn flex-1 min-w-[56px] py-1.5 sm:py-2 px-2 rounded-xl text-[11px] sm:text-sm font-bold transition flex flex-col items-center gap-0.5 sm:gap-1 bg-red-900/60 text-amber-200 hover:bg-red-800/80">
-                        <span class="text-base leading-none">🏮</span>
-                        <span id="tab-label-scene">Scene</span>
-                    </button>
-                    <button type="button" onclick="switchTab('decor')" id="tab-decor" class="tab-btn flex-1 min-w-[56px] py-1.5 sm:py-2 px-2 rounded-xl text-[11px] sm:text-sm font-bold transition flex flex-col items-center gap-0.5 sm:gap-1 bg-red-900/60 text-amber-200 hover:bg-red-800/80">
-                        <span class="text-base leading-none">✨</span>
-                        <span id="tab-label-decor">Decor</span>
-                    </button>
+            <div id="tabs-section" class="pb-2 border-b border-amber-500/20">
+                <div class="relative">
+                    <div id="tabs-scroll-container"
+                        class="flex items-center justify-between gap-1.5 overflow-x-auto no-scrollbar scroll-touch snap-x snap-mandatory">
+                        <button type="button" onclick="switchTab('outfits')" id="tab-outfits"
+                            class="tab-btn flex-1 min-w-[60px] min-h-[46px] py-1.5 sm:py-2 px-2 rounded-xl text-[11px] sm:text-sm font-bold transition flex flex-col items-center justify-center gap-0.5 sm:gap-1 snap-center bg-amber-500 text-red-950 shadow-md">
+                            <span class="text-base leading-none">👘</span>
+                            <span id="tab-label-outfits">Clothes</span>
+                        </button>
+                        <button type="button" onclick="switchTab('hats')" id="tab-hats"
+                            class="tab-btn flex-1 min-w-[60px] min-h-[46px] py-1.5 sm:py-2 px-2 rounded-xl text-[11px] sm:text-sm font-bold transition flex flex-col items-center justify-center gap-0.5 sm:gap-1 snap-center bg-red-900/60 text-amber-200 hover:bg-red-800/80">
+                            <span class="text-base leading-none">👑</span>
+                            <span id="tab-label-hats">Hats</span>
+                        </button>
+                        <button type="button" onclick="switchTab('emotions')" id="tab-emotions"
+                            class="tab-btn flex-1 min-w-[60px] min-h-[46px] py-1.5 sm:py-2 px-2 rounded-xl text-[11px] sm:text-sm font-bold transition flex flex-col items-center justify-center gap-0.5 sm:gap-1 snap-center bg-red-900/60 text-amber-200 hover:bg-red-800/80">
+                            <span class="text-base leading-none">😊</span>
+                            <span id="tab-label-emotions">Mood</span>
+                        </button>
+                        <button type="button" onclick="switchTab('props')" id="tab-props"
+                            class="tab-btn flex-1 min-w-[60px] min-h-[46px] py-1.5 sm:py-2 px-2 rounded-xl text-[11px] sm:text-sm font-bold transition flex flex-col items-center justify-center gap-0.5 sm:gap-1 snap-center bg-red-900/60 text-amber-200 hover:bg-red-800/80">
+                            <span class="text-base leading-none">🧧</span>
+                            <span id="tab-label-props">Props</span>
+                        </button>
+                        <button type="button" onclick="switchTab('wool')" id="tab-wool"
+                            class="tab-btn flex-1 min-w-[60px] min-h-[46px] py-1.5 sm:py-2 px-2 rounded-xl text-[11px] sm:text-sm font-bold transition flex flex-col items-center justify-center gap-0.5 sm:gap-1 snap-center bg-red-900/60 text-amber-200 hover:bg-red-800/80">
+                            <span class="text-base leading-none">🎨</span>
+                            <span id="tab-label-wool">Color</span>
+                        </button>
+                        <button type="button" onclick="switchTab('scene')" id="tab-scene"
+                            class="tab-btn flex-1 min-w-[60px] min-h-[46px] py-1.5 sm:py-2 px-2 rounded-xl text-[11px] sm:text-sm font-bold transition flex flex-col items-center justify-center gap-0.5 sm:gap-1 snap-center bg-red-900/60 text-amber-200 hover:bg-red-800/80">
+                            <span class="text-base leading-none">🏮</span>
+                            <span id="tab-label-scene">Scene</span>
+                        </button>
+                        <button type="button" onclick="switchTab('decor')" id="tab-decor"
+                            class="tab-btn flex-1 min-w-[60px] min-h-[46px] py-1.5 sm:py-2 px-2 rounded-xl text-[11px] sm:text-sm font-bold transition flex flex-col items-center justify-center gap-0.5 sm:gap-1 snap-center bg-red-900/60 text-amber-200 hover:bg-red-800/80">
+                            <span class="text-base leading-none">✨</span>
+                            <span id="tab-label-decor">Decor</span>
+                        </button>
+                    </div>
+                    <!-- Edge Scroll Fade Hints -->
+                    <div id="tabs-fade-left"
+                        class="hidden pointer-events-none absolute inset-y-0 left-0 w-5 bg-gradient-to-r from-red-950 to-transparent rounded-l-xl"></div>
+                    <div id="tabs-fade-right"
+                        class="hidden pointer-events-none absolute inset-y-0 right-0 w-5 bg-gradient-to-l from-red-950 to-transparent rounded-r-xl"></div>
                 </div>
-                <!-- Horizontal Tab Slider Indicator -->
-                <div id="tabs-slider-wrap" class="hidden mt-1.5 px-1">
-                    <div id="tabs-slider-track" class="relative w-full h-1.5 rounded-full bg-red-900/90 border border-amber-500/25 overflow-hidden cursor-pointer touch-none">
-                        <div id="tabs-slider-thumb" class="absolute top-0 left-0 h-full rounded-full bg-gradient-to-r from-amber-300 to-yellow-500 shadow-sm"></div>
+                <!-- Horizontal Tab Slider Indicator (Enlarged invisible touch hit area) -->
+                <div id="tabs-slider-wrap" class="hidden mt-1 px-1">
+                    <div id="tabs-slider-track"
+                        class="relative w-full py-2 -my-1.5 cursor-pointer touch-none flex items-center">
+                        <div class="relative w-full h-1.5 rounded-full bg-red-900/90 border border-amber-500/25 overflow-hidden">
+                            <div id="tabs-slider-thumb"
+                                class="absolute top-0 left-0 h-full rounded-full bg-gradient-to-r from-amber-300 to-yellow-500 shadow-sm">
+                            </div>
+                        </div>
                     </div>
                 </div>
             </div>
 
             <!-- Option Grid with Vertical Scroll Slider -->
-            <div class="relative flex items-stretch gap-1.5 pt-2.5 pb-1">
-                <div id="options-container" class="flex-1 grid grid-cols-4 gap-2 max-h-[126px] sm:max-h-40 overflow-y-auto no-scrollbar">
+            <div id="options-section" class="relative flex items-stretch gap-1.5 pt-2 pb-1">
+                <div id="options-container"
+                    class="dock-options-grid flex-1 grid grid-cols-3 min-[360px]:grid-cols-4 gap-2 overflow-y-auto no-scrollbar scroll-touch">
                     <!-- Populated dynamically by JS -->
                 </div>
-                <!-- Vertical Options Slider Indicator -->
-                <div id="options-slider-wrap" class="hidden w-2 shrink-0 py-0.5 flex flex-col items-center self-stretch">
-                    <div id="options-slider-track" class="relative w-1.5 flex-1 rounded-full bg-red-900/90 border border-amber-500/25 overflow-hidden cursor-pointer touch-none">
-                        <div id="options-slider-thumb" class="absolute left-0 top-0 w-full rounded-full bg-gradient-to-b from-amber-300 to-yellow-500 shadow-sm"></div>
+                <!-- Vertical Options Slider Indicator (Enlarged invisible touch hit area) -->
+                <div id="options-slider-wrap"
+                    class="hidden w-4 shrink-0 py-0.5 flex flex-col items-center self-stretch">
+                    <div id="options-slider-track"
+                        class="relative h-full w-full px-1 cursor-pointer touch-none flex justify-center">
+                        <div class="relative w-1.5 h-full rounded-full bg-red-900/90 border border-amber-500/25 overflow-hidden">
+                            <div id="options-slider-thumb"
+                                class="absolute left-0 top-0 w-full rounded-full bg-gradient-to-b from-amber-300 to-yellow-500 shadow-sm">
+                            </div>
+                        </div>
                     </div>
                 </div>
             </div>
         </div>
     </section>
 
+    </div>
+
     <!-- Custom Toast Notification -->
-    <div id="toast-box" class="fixed top-16 left-1/2 -translate-x-1/2 px-4 py-2.5 rounded-2xl bg-amber-400 text-red-950 font-bold text-sm shadow-2xl border-2 border-white opacity-0 pointer-events-none transition-all duration-300 z-50 flex items-center gap-2 whitespace-nowrap">
-        <span id="toast-icon">🎉</span>
-        <span id="toast-text">Greeting Card Saved!</span>
+    <div id="toast-box"
+        class="fixed top-[max(3.75rem,calc(env(safe-area-inset-top)+3.25rem))] left-1/2 -translate-x-1/2 max-w-[calc(100vw-2rem)] px-4 py-2.5 rounded-2xl bg-amber-400 text-red-950 font-bold text-xs sm:text-sm shadow-2xl border-2 border-white opacity-0 pointer-events-none transition-all duration-300 z-50 flex items-center justify-center gap-2 text-center">
+        <span id="toast-icon" class="shrink-0">🎉</span>
+        <span id="toast-text" class="leading-snug">Greeting Card Saved!</span>
     </div>
 
     <!-- Lucky Spin (Lucky Blessing) Mini-Game Modal -->
-    <div id="lucky-spin-modal" class="fixed inset-0 z-50 hidden items-center justify-center bg-black/75 backdrop-blur-sm p-4" onclick="closeLuckySpin(event)">
-        <div class="relative w-full max-w-sm rounded-3xl bg-gradient-to-b from-red-800 via-red-900 to-red-950 border-4 border-amber-400 shadow-2xl p-4 sm:p-5 flex flex-col items-center text-center" onclick="event.stopPropagation()">
+    <div id="lucky-spin-modal"
+        class="fixed inset-0 z-50 hidden items-center justify-center bg-black/75 backdrop-blur-sm p-3 sm:p-4"
+        onclick="closeLuckySpin(event)">
+        <div id="lucky-spin-card"
+            class="relative w-full max-w-sm max-h-[92dvh] overflow-y-auto scroll-touch rounded-3xl bg-gradient-to-b from-red-800 via-red-900 to-red-950 border-4 border-amber-400 shadow-2xl p-4 sm:p-5 flex flex-col items-center text-center"
+            onclick="event.stopPropagation()">
             <!-- Close Button -->
-            <button type="button" onclick="closeLuckySpin()" class="absolute top-3 right-3 w-8 h-8 rounded-full bg-red-950/80 hover:bg-red-700 active:scale-90 transition border border-amber-400/50 text-amber-200 font-bold flex items-center justify-center" aria-label="Close">
+            <button type="button" onclick="closeLuckySpin()"
+                class="absolute top-2.5 right-2.5 w-10 h-10 rounded-full bg-red-950/85 hover:bg-red-700 active:scale-90 transition border border-amber-400/50 text-amber-200 font-bold text-base flex items-center justify-center z-30"
+                aria-label="Close">
                 ✕
             </button>
 
-            <!-- Modal Title -->
-            <div class="mb-3">
-                <h2 id="spin-modal-title" class="text-lg sm:text-xl font-bold text-amber-300 tracking-wide">🎡 Lucky Blessing Spin</h2>
-                <p id="spin-modal-sub" class="text-xs text-amber-100/80 mt-0.5">Spin the wheel for your 2027 fortune!</p>
+            <!-- Wheel Column -->
+            <div id="spin-wheel-col" class="flex flex-col items-center">
+                <!-- Spinning Wheel Container -->
+                <div id="spin-wheel-box"
+                    class="relative w-[min(62vw,244px)] h-[min(62vw,244px)] sm:w-72 sm:h-72 flex items-center justify-center mt-6 sm:mt-1 mb-1">
+                    <!-- Top Pointer Arrow -->
+                    <div class="absolute -top-2.5 left-1/2 -translate-x-1/2 z-20 drop-shadow-lg">
+                        <svg width="28" height="32" viewBox="0 0 28 32">
+                            <polygon points="14,30 2,4 26,4" fill="#fde047" stroke="#991b1b" stroke-width="2.5"
+                                stroke-linejoin="round" />
+                        </svg>
+                    </div>
+
+                    <!-- Rotating Wheel SVG -->
+                    <div id="lucky-wheel-spinner"
+                        class="w-full h-full rounded-full shadow-2xl border-4 border-amber-300 overflow-hidden"
+                        style="transition: transform 4.2s cubic-bezier(0.12, 0.88, 0.18, 1); transform: rotate(0deg);">
+                        <svg id="lucky-wheel-svg" viewBox="0 0 300 300" class="w-full h-full"></svg>
+                    </div>
+
+                    <!-- Center Spin Hub Button -->
+                    <button type="button" id="wheel-center-btn" onclick="spinLuckyWheel()"
+                        class="absolute z-10 w-16 h-16 rounded-full bg-gradient-to-b from-amber-300 to-amber-500 hover:from-amber-200 hover:to-amber-400 active:scale-95 transition border-4 border-red-900 text-red-950 font-extrabold text-sm shadow-xl flex items-center justify-center chinese-font">
+                        <span id="wheel-hub-text">SPIN</span>
+                    </button>
+                </div>
             </div>
 
-            <!-- Spinning Wheel Container -->
-            <div class="relative w-64 h-64 sm:w-72 sm:h-72 flex items-center justify-center my-1">
-                <!-- Top Pointer Arrow -->
-                <div class="absolute -top-2.5 left-1/2 -translate-x-1/2 z-20 drop-shadow-lg">
-                    <svg width="28" height="32" viewBox="0 0 28 32">
-                        <polygon points="14,30 2,4 26,4" fill="#fde047" stroke="#991b1b" stroke-width="2.5" stroke-linejoin="round"/>
-                    </svg>
+            <!-- Info & Controls Column -->
+            <div id="spin-info-col" class="w-full flex flex-col items-center">
+                <!-- Modal Title -->
+                <div class="mt-1 mb-2">
+                    <h2 id="spin-modal-title" class="text-base sm:text-xl font-bold text-amber-300 tracking-wide">🎡 Lucky
+                        Blessing Spin</h2>
+                    <p id="spin-modal-sub" class="text-xs text-amber-100/80 mt-0.5">Spin the wheel for your 2027 fortune!
+                    </p>
                 </div>
 
-                <!-- Rotating Wheel SVG -->
-                <div id="lucky-wheel-spinner" class="w-full h-full rounded-full shadow-2xl border-4 border-amber-300 overflow-hidden" style="transition: transform 4.2s cubic-bezier(0.12, 0.88, 0.18, 1); transform: rotate(0deg);">
-                    <svg id="lucky-wheel-svg" viewBox="0 0 300 300" class="w-full h-full"></svg>
+                <!-- Blessing Result Card -->
+                <div id="spin-result-box"
+                    class="w-full px-3.5 py-2.5 rounded-2xl bg-red-950/75 border border-amber-400/50 min-h-[70px] flex flex-col items-center justify-center">
+                    <p id="spin-result-title" class="text-sm sm:text-base font-bold text-amber-300">✨ Ready to test your
+                        luck?</p>
+                    <p id="spin-result-desc" class="text-xs text-amber-100/85 mt-0.5">Tap SPIN to reveal your Year of the
+                        Sheep blessing!</p>
                 </div>
 
-                <!-- Center Spin Hub Button -->
-                <button type="button" id="wheel-center-btn" onclick="spinLuckyWheel()" class="absolute z-10 w-16 h-16 rounded-full bg-gradient-to-b from-amber-300 to-amber-500 hover:from-amber-200 hover:to-amber-400 active:scale-95 transition border-4 border-red-900 text-red-950 font-extrabold text-sm shadow-xl flex items-center justify-center chinese-font">
-                    <span id="wheel-hub-text">SPIN</span>
-                </button>
+                <!-- Modal Action Buttons -->
+                <div class="w-full flex items-center gap-2 mt-3">
+                    <button type="button" id="spin-action-btn" onclick="spinLuckyWheel()"
+                        class="flex-1 min-h-[44px] py-2.5 px-3 rounded-xl bg-gradient-to-r from-amber-400 to-yellow-500 hover:from-amber-300 hover:to-yellow-400 active:scale-95 transition text-red-950 font-bold text-sm shadow-lg">
+                        🎡 <span id="spin-action-label">Spin Now!</span>
+                    </button>
+                    <button type="button" id="spin-apply-btn" onclick="applyWonBlessing()"
+                        class="hidden min-h-[44px] py-2.5 px-3 rounded-xl bg-red-700 hover:bg-red-600 active:scale-95 transition border border-amber-300/60 text-amber-200 font-bold text-xs sm:text-sm">
+                        ✨ <span id="spin-apply-label">Use Banner</span>
+                    </button>
+                </div>
             </div>
+        </div>
+    </div>
 
-            <!-- Blessing Result Card -->
-            <div id="spin-result-box" class="w-full mt-3 px-3.5 py-2.5 rounded-2xl bg-red-950/75 border border-amber-400/50 min-h-[76px] flex flex-col items-center justify-center">
-                <p id="spin-result-title" class="text-sm sm:text-base font-bold text-amber-300">✨ Ready to test your luck?</p>
-                <p id="spin-result-desc" class="text-xs text-amber-100/85 mt-0.5">Tap SPIN to reveal your Year of the Sheep blessing!</p>
-            </div>
-
-            <!-- Modal Action Buttons -->
-            <div class="w-full flex items-center gap-2 mt-3">
-                <button type="button" id="spin-action-btn" onclick="spinLuckyWheel()" class="flex-1 py-2.5 px-3 rounded-xl bg-gradient-to-r from-amber-400 to-yellow-500 hover:from-amber-300 hover:to-yellow-400 active:scale-95 transition text-red-950 font-bold text-sm shadow-lg">
-                    🎡 <span id="spin-action-label">Spin Now!</span>
-                </button>
-                <button type="button" id="spin-apply-btn" onclick="applyWonBlessing()" class="hidden py-2.5 px-3 rounded-xl bg-red-700 hover:bg-red-600 active:scale-95 transition border border-amber-300/60 text-amber-200 font-bold text-xs sm:text-sm">
-                    ✨ <span id="spin-apply-label">Use Banner</span>
-                </button>
+    <!-- Mobile Greeting Card Preview & Save/Share Modal -->
+    <div id="card-preview-modal"
+        class="fixed inset-0 z-50 hidden items-center justify-center bg-black/80 backdrop-blur-sm p-3 sm:p-4"
+        onclick="closeCardPreview(event)">
+        <div id="card-preview-card"
+            class="relative w-full max-w-sm max-h-[92dvh] overflow-y-auto scroll-touch rounded-3xl bg-gradient-to-b from-red-800 via-red-900 to-red-950 border-4 border-amber-400 shadow-2xl p-4 flex flex-col items-center text-center gap-3"
+            onclick="event.stopPropagation()">
+            <button type="button" onclick="closeCardPreview()"
+                class="absolute top-2.5 right-2.5 w-10 h-10 rounded-full bg-red-950/85 hover:bg-red-700 active:scale-90 transition border border-amber-400/50 text-amber-200 font-bold text-base flex items-center justify-center z-30"
+                aria-label="Close">
+                ✕
+            </button>
+            <img id="card-preview-img" alt="2027 Lucky Sheep Greeting Card"
+                class="w-full max-w-[260px] rounded-2xl shadow-2xl border-2 border-amber-300/80 select-auto"
+                style="-webkit-touch-callout: default;" />
+            <div class="w-full flex flex-col items-center gap-2">
+                <h2 id="card-preview-title" class="text-base sm:text-lg font-bold text-amber-300">🧧 新春贺卡</h2>
+                <p id="card-preview-hint" class="text-xs text-amber-100/90 leading-snug">长按上方图片可保存到手机相册</p>
+                <div class="w-full flex items-center gap-2 mt-1">
+                    <button type="button" id="card-share-btn" onclick="shareGreetingCard()"
+                        class="hidden flex-1 min-h-[44px] py-2.5 px-3 rounded-xl bg-gradient-to-r from-amber-400 to-yellow-500 hover:from-amber-300 hover:to-yellow-400 active:scale-95 transition text-red-950 font-bold text-sm shadow-lg flex items-center justify-center gap-1.5">
+                        <span>📤</span> <span id="card-share-label">分享贺卡</span>
+                    </button>
+                    <button type="button" id="card-download-btn" onclick="triggerCardDownload()"
+                        class="flex-1 min-h-[44px] py-2.5 px-3 rounded-xl bg-red-700 hover:bg-red-600 active:scale-95 transition border border-amber-300/60 text-amber-100 font-bold text-sm flex items-center justify-center gap-1.5">
+                        <span>⬇️</span> <span id="card-download-label">下载图片</span>
+                    </button>
+                </div>
             </div>
         </div>
     </div>
@@ -560,6 +1010,14 @@
                 spinApply: 'Use Banner',
                 toastBlessingApplied: 'Lucky blessing set on banner! ✨',
                 cardFooter: '2027 Year of the Sheep • Lucky Sheep Studio',
+                dockExpand: 'More',
+                dockFocus: 'Focus',
+                dockShow: 'Edit',
+                cardPreviewTitle: '🧧 Your Greeting Card',
+                cardLongPressHint: 'Long-press the card above to save to Photos',
+                cardShareBtn: 'Share Card',
+                cardDownloadBtn: 'Download PNG',
+                toastShared: 'Greeting Card Shared!',
                 blessings: [
                     '🧧 Gong Xi Fa Cai!',
                     '🐑 Happy Year of the Sheep!',
@@ -616,6 +1074,14 @@
                 spinApply: '设为贺词',
                 toastBlessingApplied: '已将幸运祝福设为顶部贺词！✨',
                 cardFooter: '2027 农历羊年 • 招财羊工坊',
+                dockExpand: '展开',
+                dockFocus: '全屏看羊',
+                dockShow: '装扮',
+                cardPreviewTitle: '🧧 新春贺卡',
+                cardLongPressHint: '长按上方图片可保存到手机相册',
+                cardShareBtn: '分享贺卡',
+                cardDownloadBtn: '下载图片',
+                toastShared: '贺卡已分享！',
                 blessings: [
                     '🧧 恭喜发财，红包拿来！',
                     '🐑 羊年大吉，洋洋得意！',
@@ -766,6 +1232,49 @@
             return state.lang === 'zh' ? sceneObj.greetingZh : sceneObj.greetingEn;
         }
 
+        // --- Mobile Haptic Feedback Helper ---
+        function triggerHaptic(pattern = 12) {
+            try {
+                if (navigator && typeof navigator.vibrate === 'function') {
+                    navigator.vibrate(pattern);
+                }
+            } catch (e) { }
+        }
+
+        // --- Mobile Portrait Dock Mode (Standard / Expanded / Collapsed) ---
+        let dockMode = 'standard';
+
+        function updateDockModeUI() {
+            const labelEl = document.getElementById('dock-mode-label');
+            const t = i18n[state.lang];
+            if (!labelEl || !t) return;
+            if (dockMode === 'standard') labelEl.textContent = t.dockExpand;
+            else if (dockMode === 'expanded') labelEl.textContent = t.dockFocus;
+            else labelEl.textContent = t.dockShow;
+        }
+
+        function setDockMode(mode) {
+            dockMode = mode;
+            document.body.classList.remove('dock-mode-standard', 'dock-mode-expanded', 'dock-mode-collapsed');
+            document.body.classList.add(`dock-mode-${mode}`);
+            updateDockModeUI();
+            requestAnimationFrame(() => {
+                updateTabsSlider();
+                updateOptionsSlider();
+            });
+            setTimeout(() => {
+                updateTabsSlider();
+                updateOptionsSlider();
+            }, 260);
+        }
+
+        function cycleDockMode() {
+            const next = dockMode === 'standard' ? 'expanded' : (dockMode === 'expanded' ? 'collapsed' : 'standard');
+            triggerHaptic(10);
+            playChime(next === 'expanded' ? 659.25 : (next === 'collapsed' ? 523.25 : 587.33), 0.12, 0.06);
+            setDockMode(next);
+        }
+
         // --- Toast Notification Helper ---
         let toastTimer = null;
         function showToast(icon, text) {
@@ -795,7 +1304,7 @@
                     if (AudioContextClass) audioCtx = new AudioContextClass();
                 }
                 if (audioCtx && audioCtx.state === 'suspended') {
-                    audioCtx.resume().catch(() => {});
+                    audioCtx.resume().catch(() => { });
                 }
                 return audioCtx;
             } catch (e) {
@@ -819,7 +1328,7 @@
                 gain.connect(ctx.destination);
                 osc.start(now);
                 osc.stop(now + duration + 0.02);
-            } catch (e) {}
+            } catch (e) { }
         }
 
         function playSpringSound(isRoll = false) {
@@ -840,7 +1349,7 @@
                 gain.connect(ctx.destination);
                 osc.start(now);
                 osc.stop(now + 0.34);
-            } catch (e) {}
+            } catch (e) { }
         }
 
         function playFireworkPop(delay = 0) {
@@ -869,7 +1378,7 @@
                 filter.connect(gain);
                 gain.connect(ctx.destination);
                 noise.start(start);
-            } catch (e) {}
+            } catch (e) { }
         }
 
         function playLionDrum(delay = 0, startFreq = 120) {
@@ -889,7 +1398,7 @@
                 gain.connect(ctx.destination);
                 osc.start(t);
                 osc.stop(t + 0.36);
-            } catch (e) {}
+            } catch (e) { }
         }
 
         function playBrassGong(delay = 0) {
@@ -911,7 +1420,7 @@
                     osc.start(t);
                     osc.stop(t + 1.2);
                 });
-            } catch (e) {}
+            } catch (e) { }
         }
 
         // --- Real Human Voice Recording & "Heng! Ong! Huat!" Chant ---
@@ -1020,9 +1529,9 @@
                 try {
                     const audio = new Audio(recordedVoiceUrl);
                     audio.volume = 1.0;
-                    audio.play().catch(() => {});
+                    audio.play().catch(() => { });
                     return;
-                } catch (e) {}
+                } catch (e) { }
             }
 
             // Fallback to natural human TTS voice
@@ -1047,7 +1556,7 @@
                     } else {
                         speakChant();
                     }
-                } catch (e) {}
+                } catch (e) { }
             }
         }
 
@@ -1147,7 +1656,7 @@
                     melOsc.start(now);
                     melOsc.stop(now + 0.52);
                 }
-            } catch (e) {}
+            } catch (e) { }
 
             jazzStep = (jazzStep + 1) % 16;
             const swingDelay = (jazzStep % 2 === 1) ? 310 : 230;
@@ -1174,12 +1683,16 @@
             if (!btn || !icon || !label) return;
 
             label.textContent = i18n[state.lang].musicBtn;
+            const activeClasses = ['bg-amber-400', 'hover:bg-amber-300', 'border-white', 'text-red-950'];
+            const inactiveClasses = ['bg-red-900/80', 'hover:bg-red-800', 'border-amber-400/40', 'text-amber-200'];
             if (isMusicPlaying) {
                 icon.textContent = '🎷';
-                btn.className = 'flex-1 py-1.5 px-2.5 rounded-xl bg-amber-400 hover:bg-amber-300 active:scale-95 transition border border-white text-red-950 text-xs sm:text-sm font-semibold flex items-center justify-center gap-1';
+                btn.classList.remove(...inactiveClasses);
+                btn.classList.add(...activeClasses);
             } else {
                 icon.textContent = '🔇';
-                btn.className = 'flex-1 py-1.5 px-2.5 rounded-xl bg-red-900/80 hover:bg-red-800 active:scale-95 transition border border-amber-400/40 text-amber-200 text-xs sm:text-sm font-semibold flex items-center justify-center gap-1';
+                btn.classList.remove(...activeClasses);
+                btn.classList.add(...inactiveClasses);
             }
         }
 
@@ -1191,7 +1704,7 @@
                 if (ctx && ctx.state === 'suspended') {
                     ctx.resume().then(() => {
                         if (isMusicPlaying) startJazzMusicLoop();
-                    }).catch(() => {});
+                    }).catch(() => { });
                 } else {
                     startJazzMusicLoop();
                 }
@@ -1225,11 +1738,16 @@
             setText('wheel-hub-text', t.spinHub);
             setText('spin-action-label', lastWonPrize ? t.spinAgain : t.spinNow);
             setText('spin-apply-label', t.spinApply);
+            setText('card-preview-title', t.cardPreviewTitle);
+            setText('card-preview-hint', t.cardLongPressHint);
+            setText('card-share-label', t.cardShareBtn);
+            setText('card-download-label', t.cardDownloadBtn);
 
             Object.keys(t.tabs).forEach((key) => {
                 setText(`tab-label-${key}`, t.tabs[key]);
             });
 
+            updateDockModeUI();
             updateVoiceButtonUI();
             updateMusicButtonUI();
             updateSpinResultDisplay();
@@ -1254,14 +1772,21 @@
             const container = document.getElementById('tabs-scroll-container');
             const wrap = document.getElementById('tabs-slider-wrap');
             const thumb = document.getElementById('tabs-slider-thumb');
+            const fadeLeft = document.getElementById('tabs-fade-left');
+            const fadeRight = document.getElementById('tabs-fade-right');
             if (!container || !wrap || !thumb) return;
 
             const maxScroll = container.scrollWidth - container.clientWidth;
             if (maxScroll <= 4 || container.scrollWidth <= 0) {
                 wrap.classList.add('hidden');
+                if (fadeLeft) fadeLeft.classList.add('hidden');
+                if (fadeRight) fadeRight.classList.add('hidden');
                 return;
             }
             wrap.classList.remove('hidden');
+
+            if (fadeLeft) fadeLeft.classList.toggle('hidden', container.scrollLeft <= 4);
+            if (fadeRight) fadeRight.classList.toggle('hidden', container.scrollLeft >= maxScroll - 4);
 
             const thumbPct = Math.max(22, (container.clientWidth / container.scrollWidth) * 100);
             const leftPct = (container.scrollLeft / maxScroll) * (100 - thumbPct);
@@ -1362,7 +1887,7 @@
             window.addEventListener('resize', refreshBoth);
             window.addEventListener('load', refreshBoth);
             if (document.fonts && document.fonts.ready) {
-                document.fonts.ready.then(refreshBoth).catch(() => {});
+                document.fonts.ready.then(refreshBoth).catch(() => { });
             }
             requestAnimationFrame(refreshBoth);
         }
@@ -1370,7 +1895,12 @@
         // --- Customization Controls ---
         function switchTab(tab) {
             state.activeTab = tab;
+            triggerHaptic(8);
             playChime(587.33, 0.14, 0.08);
+
+            if (dockMode === 'collapsed') {
+                setDockMode('standard');
+            }
 
             document.querySelectorAll('.tab-btn').forEach((btn) => {
                 btn.classList.remove('bg-amber-500', 'text-red-950', 'shadow-md');
@@ -1381,6 +1911,9 @@
             if (activeBtn) {
                 activeBtn.classList.remove('bg-red-900/60', 'text-amber-200', 'hover:bg-red-800/80');
                 activeBtn.classList.add('bg-amber-500', 'text-red-950', 'shadow-md');
+                if (typeof activeBtn.scrollIntoView === 'function') {
+                    activeBtn.scrollIntoView({ behavior: 'smooth', inline: 'center', block: 'nearest' });
+                }
             }
 
             const opts = document.getElementById('options-container');
@@ -1405,7 +1938,7 @@
                         onclick="selectItem('wool', '${w.id}')"
                         title="${label}"
                         aria-label="${label}"
-                        class="w-6 h-6 sm:w-7 sm:h-7 rounded-full shrink-0 transition active:scale-90 border-2 ${isSelected ? 'border-amber-300 ring-2 ring-amber-400/80 scale-110 shadow-md' : 'border-white/50 opacity-90 hover:opacity-100'}"
+                        class="w-7 h-7 sm:w-8 sm:h-8 rounded-full shrink-0 snap-center transition active:scale-90 border-2 ${isSelected ? 'border-amber-300 ring-2 ring-amber-400/80 scale-105 shadow-md' : 'border-white/50 opacity-90 hover:opacity-100'}"
                         style="${bgStyle}">
                     </button>
                 `;
@@ -1480,14 +2013,13 @@
                 return `
                     <button type="button"
                         onclick="selectItem('${tab}', '${item.id}', '${item.type || ''}')"
-                        class="relative py-2 px-1 rounded-xl border transition active:scale-95 flex flex-col items-center justify-center gap-1 text-center ${
-                            isSelected
-                                ? 'bg-amber-400 text-red-950 border-white font-bold shadow-md'
-                                : 'bg-red-900/65 hover:bg-red-800/80 text-amber-100 border-amber-500/25 font-medium'
-                        }">
+                        class="relative min-h-[58px] py-2 px-1.5 rounded-xl border transition active:scale-95 flex flex-col items-center justify-center gap-1 text-center ${isSelected
+                        ? 'bg-amber-400 text-red-950 border-white font-bold shadow-md'
+                        : 'bg-red-900/65 hover:bg-red-800/80 text-amber-100 border-amber-500/25 font-medium'
+                    }">
                         ${checkBadge}
                         ${iconHtml}
-                        <span class="text-[10px] sm:text-xs leading-tight truncate w-full px-0.5">${label}</span>
+                        <span class="text-[11px] sm:text-xs leading-tight truncate w-full px-0.5">${label}</span>
                     </button>
                 `;
             }).join('');
@@ -1501,7 +2033,11 @@
             const sceneObj = catalog.scene.find(s => s.id === state.scene) || catalog.scene[0];
 
             if (stage) {
-                stage.className = `relative w-full max-w-md h-full max-h-[540px] rounded-3xl shadow-2xl border-2 sm:border-4 border-amber-400/50 overflow-hidden flex flex-col items-center justify-between px-2.5 py-2 sm:px-3 sm:py-3 gap-1 transition-all duration-500 bg-gradient-to-b ${sceneObj.classes}`;
+                const prevGrad = (stage.dataset.sceneGrad || '').split(/\s+/).filter(Boolean);
+                const nextGrad = sceneObj.classes.split(/\s+/).filter(Boolean);
+                if (prevGrad.length) stage.classList.remove(...prevGrad);
+                stage.classList.add(...nextGrad);
+                stage.dataset.sceneGrad = sceneObj.classes;
             }
 
             const greetingEl = document.getElementById('greeting-display');
@@ -1901,6 +2437,7 @@
             if (state.prop === 'hongbao') {
                 propHtml = `
                     <g onclick="triggerRedPacket(event)" class="cursor-pointer" transform="translate(184, 174) rotate(-10)">
+                        <rect x="-12" y="-10" width="68" height="80" rx="12" fill="transparent"/>
                         <rect x="0" y="0" width="44" height="60" rx="7" fill="#dc2626" stroke="#facc15" stroke-width="3"/>
                         <path d="M 0 14 Q 22 30 44 14" fill="none" stroke="#facc15" stroke-width="2.5"/>
                         <circle cx="22" cy="24" r="11" fill="#facc15" stroke="#b45309" stroke-width="1.5"/>
@@ -1964,6 +2501,7 @@
             if (state.decor.includes('baby_sheep')) {
                 compHtml += `
                     <g onclick="petCompanion(event, 'baby_sheep')" class="cursor-pointer" transform="translate(36, 224) scale(0.76)">
+                        <rect x="-8" y="-4" width="96" height="102" rx="16" fill="transparent"/>
                         <ellipse cx="40" cy="86" rx="28" ry="6" fill="rgba(0,0,0,0.2)"/>
                         <rect x="24" y="60" width="8" height="22" rx="4" fill="#e7d3c5"/>
                         <rect x="48" y="60" width="8" height="22" rx="4" fill="#e7d3c5"/>
@@ -1999,6 +2537,7 @@
             if (state.decor.includes('kitty')) {
                 compHtml += `
                     <g onclick="petCompanion(event, 'kitty')" class="cursor-pointer" transform="translate(204, 224) scale(0.76)">
+                        <rect x="-8" y="-4" width="98" height="102" rx="16" fill="transparent"/>
                         <ellipse cx="42" cy="88" rx="26" ry="6" fill="rgba(0,0,0,0.2)"/>
                         <!-- Festive Red & Gold Dress -->
                         <path d="M 24 54 L 60 54 L 66 82 Q 42 88 18 82 Z" fill="#dc2626" stroke="#facc15" stroke-width="2.5"/>
@@ -2026,6 +2565,7 @@
             if (state.decor.includes('cute_cat')) {
                 compHtml += `
                     <g onclick="petCompanion(event, 'cute_cat')" class="cursor-pointer" transform="translate(8, 174) scale(0.7)">
+                        <rect x="-8" y="-4" width="92" height="100" rx="16" fill="transparent"/>
                         <ellipse cx="38" cy="86" rx="24" ry="5" fill="rgba(0,0,0,0.2)"/>
                         <!-- Curled Tail -->
                         <path d="M 16 74 Q 2 62 12 46" fill="none" stroke="#f59e0b" stroke-width="7" stroke-linecap="round"/>
@@ -2049,6 +2589,7 @@
             if (state.decor.includes('cute_pig')) {
                 compHtml += `
                     <g onclick="petCompanion(event, 'cute_pig')" class="cursor-pointer" transform="translate(230, 174) scale(0.7)">
+                        <rect x="-8" y="-4" width="96" height="100" rx="16" fill="transparent"/>
                         <ellipse cx="40" cy="86" rx="25" ry="5" fill="rgba(0,0,0,0.2)"/>
                         <!-- Curly Tail -->
                         <path d="M 62 66 C 72 64 72 54 64 58" fill="none" stroke="#f472b6" stroke-width="3.5" stroke-linecap="round"/>
@@ -2105,6 +2646,7 @@
         function triggerRedPacket(event) {
             if (event) event.stopPropagation();
 
+            triggerHaptic([18, 40, 24]);
             playHengOngHuatSound();
             spawnYuanbaoRain();
             spawnFireworks(2);
@@ -2125,10 +2667,10 @@
             const title = i18n[state.lang].angPowTitle;
 
             const el = document.createElement('div');
-            el.className = 'absolute left-1/2 top-1/3 px-5 py-3 rounded-3xl bg-gradient-to-b from-red-600 to-red-800 border-4 border-amber-300 shadow-2xl text-center whitespace-nowrap z-50 money-pop-anim';
+            el.className = 'absolute left-1/2 top-1/3 max-w-[92%] px-4 py-2.5 sm:px-5 sm:py-3 rounded-3xl bg-gradient-to-b from-red-600 to-red-800 border-4 border-amber-300 shadow-2xl text-center z-50 money-pop-anim';
             el.innerHTML = `
                 <div class="text-xs sm:text-sm font-extrabold text-amber-200 tracking-wider">${title}</div>
-                <div class="text-3xl sm:text-4xl font-extrabold text-yellow-300 drop-shadow-md mt-0.5">🧧 ${amount}</div>
+                <div class="text-2xl sm:text-4xl font-extrabold text-yellow-300 drop-shadow-md mt-0.5 whitespace-nowrap">🧧 ${amount}</div>
             `;
             popups.appendChild(el);
             setTimeout(() => el.remove(), 1750);
@@ -2200,6 +2742,7 @@
                 }, isRoll ? 860 : 760);
             }
 
+            triggerHaptic(14);
             playSpringSound(isRoll);
             spawnFireworks(2);
 
@@ -2209,7 +2752,7 @@
             const list = i18n[state.lang].blessings;
             const msg = list[Math.floor(Math.random() * list.length)];
             const el = document.createElement('div');
-            el.className = 'absolute left-1/2 top-1/4 px-4 py-1.5 rounded-full bg-red-950/90 text-amber-200 font-bold text-xs sm:text-sm shadow-xl border-2 border-amber-400 whitespace-nowrap z-40 blessing-float-anim';
+            el.className = 'absolute left-1/2 top-1/4 max-w-[90%] px-3.5 py-1.5 rounded-full bg-red-950/90 text-amber-200 font-bold text-xs sm:text-sm shadow-xl border-2 border-amber-400 text-center z-40 blessing-float-anim';
             el.textContent = msg;
             popups.appendChild(el);
             setTimeout(() => el.remove(), 1400);
@@ -2228,6 +2771,7 @@
             };
             const cfg = companionConfig[type] || companionConfig.baby_sheep;
 
+            triggerHaptic(10);
             playChime(cfg.notes[0], 0.18, 0.12);
             setTimeout(() => playChime(cfg.notes[1], 0.22, 0.12), 110);
 
@@ -2235,7 +2779,7 @@
             if (!popups) return;
 
             const el = document.createElement('div');
-            el.className = 'absolute left-1/2 bottom-24 px-3 py-1 rounded-full bg-white text-red-900 font-bold text-xs shadow-xl border-2 border-amber-400 whitespace-nowrap z-40 blessing-float-anim';
+            el.className = 'absolute left-1/2 bottom-24 max-w-[90%] px-3 py-1 rounded-full bg-white text-red-900 font-bold text-xs shadow-xl border-2 border-amber-400 text-center z-40 blessing-float-anim';
             el.textContent = cfg.msg;
             popups.appendChild(el);
 
@@ -2274,7 +2818,17 @@
             showToast('🎲', i18n[state.lang].toastRandom);
         }
 
-        // --- Export & Download Greeting Card PNG (Includes Background Accessories & Lanterns) ---
+        // --- Export, Preview & Share Greeting Card PNG (iOS / Android & Desktop Ready) ---
+        let lastGeneratedCardBlob = null;
+        let lastGeneratedCardUrl = null;
+
+        function isMobileDevice() {
+            return (
+                (window.matchMedia && window.matchMedia('(pointer: coarse)').matches) ||
+                /Mobi|Android|iPhone|iPad|iPod/i.test(navigator.userAgent || '')
+            );
+        }
+
         function svgToImage(svgElement, width, height) {
             return new Promise((resolve, reject) => {
                 try {
@@ -2282,6 +2836,9 @@
                     clone.setAttribute('xmlns', 'http://www.w3.org/2000/svg');
                     clone.setAttribute('width', width);
                     clone.setAttribute('height', height);
+                    const styleNode = document.createElementNS('http://www.w3.org/2000/svg', 'style');
+                    styleNode.textContent = ".chinese-font { font-family: 'Noto Serif SC', 'PingFang SC', 'Hiragino Sans GB', 'Microsoft YaHei', serif; }";
+                    clone.insertBefore(styleNode, clone.firstChild);
                     const xml = new XMLSerializer().serializeToString(clone);
                     const blob = new Blob([xml], { type: 'image/svg+xml;charset=utf-8' });
                     const url = URL.createObjectURL(blob);
@@ -2299,6 +2856,76 @@
                     reject(e);
                 }
             });
+        }
+
+        function openCardPreview(blob, dataUrlFallback) {
+            const modal = document.getElementById('card-preview-modal');
+            const imgEl = document.getElementById('card-preview-img');
+            const shareBtn = document.getElementById('card-share-btn');
+            if (!modal || !imgEl) return;
+
+            if (lastGeneratedCardUrl && lastGeneratedCardUrl.startsWith('blob:')) {
+                URL.revokeObjectURL(lastGeneratedCardUrl);
+            }
+            lastGeneratedCardBlob = blob;
+            lastGeneratedCardUrl = blob ? URL.createObjectURL(blob) : dataUrlFallback;
+            imgEl.src = lastGeneratedCardUrl;
+
+            let canNativeShare = false;
+            try {
+                if (blob && navigator.share && typeof File !== 'undefined') {
+                    const testFile = new File([blob], '2027-lucky-sheep-card.png', { type: 'image/png' });
+                    canNativeShare = typeof navigator.canShare === 'function'
+                        ? navigator.canShare({ files: [testFile] })
+                        : false;
+                }
+            } catch (e) {
+                canNativeShare = false;
+            }
+
+            if (shareBtn) {
+                shareBtn.classList.toggle('hidden', !canNativeShare);
+            }
+
+            modal.classList.remove('hidden');
+            modal.classList.add('flex');
+        }
+
+        function closeCardPreview(event) {
+            if (event && event.target !== document.getElementById('card-preview-modal')) return;
+            const modal = document.getElementById('card-preview-modal');
+            if (!modal) return;
+            modal.classList.add('hidden');
+            modal.classList.remove('flex');
+        }
+
+        async function shareGreetingCard() {
+            if (!lastGeneratedCardBlob || !navigator.share) return;
+            try {
+                const file = new File([lastGeneratedCardBlob], '2027-lucky-sheep-card.png', { type: 'image/png' });
+                await navigator.share({
+                    files: [file],
+                    title: i18n[state.lang].appTitle,
+                    text: getCurrentSceneGreeting()
+                });
+                triggerHaptic(16);
+                showToast('📤', i18n[state.lang].toastShared);
+            } catch (err) {
+                if (err && err.name === 'AbortError') return;
+                triggerCardDownload();
+            }
+        }
+
+        function triggerCardDownload() {
+            if (!lastGeneratedCardUrl) return;
+            const link = document.createElement('a');
+            link.download = '2027-lucky-sheep-card.png';
+            link.href = lastGeneratedCardUrl;
+            document.body.appendChild(link);
+            link.click();
+            document.body.removeChild(link);
+            triggerHaptic(14);
+            showToast('📸', i18n[state.lang].toastSaved);
         }
 
         async function downloadGreetingCard() {
@@ -2375,12 +3002,12 @@
                 ctx.stroke();
 
                 ctx.fillStyle = '#fcd34d';
-                ctx.font = 'bold 30px Fredoka, sans-serif';
+                ctx.font = "bold 30px Fredoka, 'PingFang SC', 'Microsoft YaHei', sans-serif";
                 ctx.textAlign = 'center';
                 ctx.textBaseline = 'middle';
                 ctx.fillText(getCurrentSceneGreeting(), 400, 90, 420);
 
-                // 7. Draw Customized Sheep (+ Baby Sheep if active)
+                // 7. Draw Customized Sheep (+ Companions if active)
                 const sheepSvg = document.getElementById('sheep-svg');
                 if (sheepSvg) {
                     const sheepImg = await svgToImage(sheepSvg, 600, 640);
@@ -2389,20 +3016,36 @@
 
                 // 8. Footer Text
                 ctx.fillStyle = '#fef3c7';
-                ctx.font = 'bold 24px Fredoka, sans-serif';
+                ctx.font = "bold 24px Fredoka, 'PingFang SC', 'Microsoft YaHei', sans-serif";
                 ctx.fillText(i18n[state.lang].cardFooter, 400, 926);
 
-                // 9. Download PNG
-                const link = document.createElement('a');
-                link.download = '2027-lucky-sheep-card.png';
-                link.href = canvas.toDataURL('image/png');
-                document.body.appendChild(link);
-                link.click();
-                document.body.removeChild(link);
+                // 9. Export PNG (Mobile Preview + Native Share / Desktop Direct Download)
+                const blob = await new Promise((resolve) => {
+                    if (typeof canvas.toBlob === 'function') {
+                        canvas.toBlob((b) => resolve(b), 'image/png');
+                    } else {
+                        resolve(null);
+                    }
+                });
+                const dataUrl = blob ? null : canvas.toDataURL('image/png');
 
                 playChime(783.99);
                 setTimeout(() => playChime(1046.5), 110);
-                showToast('📸', i18n[state.lang].toastSaved);
+
+                if (isMobileDevice()) {
+                    triggerHaptic(14);
+                    openCardPreview(blob, dataUrl);
+                } else {
+                    const url = blob ? URL.createObjectURL(blob) : dataUrl;
+                    const link = document.createElement('a');
+                    link.download = '2027-lucky-sheep-card.png';
+                    link.href = url;
+                    document.body.appendChild(link);
+                    link.click();
+                    document.body.removeChild(link);
+                    if (blob) setTimeout(() => URL.revokeObjectURL(url), 1500);
+                    showToast('📸', i18n[state.lang].toastSaved);
+                }
             } catch (err) {
                 showToast('⚠️', i18n[state.lang].toastSaveErr);
             }
@@ -2532,6 +3175,7 @@
             tickDelays.forEach((ms, idx) => {
                 setTimeout(() => {
                     playChime(460 + (idx % 3) * 70, 0.06, 0.05);
+                    if (idx % 2 === 0) triggerHaptic(6);
                 }, ms);
             });
 
@@ -2540,6 +3184,7 @@
                 isWheelSpinning = false;
                 lastWonPrize = luckyWheelPrizes[winIdx];
                 updateSpinResultDisplay();
+                triggerHaptic([18, 35, 22]);
 
                 if (actionBtn) actionBtn.disabled = false;
                 if (actionLabel) actionLabel.textContent = i18n[state.lang].spinAgain;
@@ -2596,7 +3241,7 @@
                     ctx.resume().then(() => {
                         if (isMusicPlaying && !jazzTimer) startJazzMusicLoop();
                         removeJazzUnlockListeners();
-                    }).catch(() => {});
+                    }).catch(() => { });
                 } else if (ctx && ctx.state === 'running') {
                     if (isMusicPlaying && !jazzTimer) startJazzMusicLoop();
                     removeJazzUnlockListeners();
@@ -2619,9 +3264,37 @@
                     document.addEventListener('click', unlockJazzOnGesture);
                 }
             }
+
+            // Pause background jazz music when mobile tab/app is hidden; resume when active
+            document.addEventListener('visibilitychange', () => {
+                if (document.hidden) {
+                    stopJazzMusicLoop();
+                    if (audioCtx && audioCtx.state === 'running') {
+                        audioCtx.suspend().catch(() => { });
+                    }
+                } else if (isMusicPlaying) {
+                    const ctx = getAudioContext();
+                    if (ctx && ctx.state === 'suspended') {
+                        ctx.resume().then(() => {
+                            if (isMusicPlaying && !document.hidden && !jazzTimer) startJazzMusicLoop();
+                        }).catch(() => { });
+                    } else if (ctx && ctx.state === 'running' && !jazzTimer) {
+                        startJazzMusicLoop();
+                    }
+                }
+            });
+
+            // Close open modals with Escape key
+            document.addEventListener('keydown', (e) => {
+                if (e.key === 'Escape') {
+                    closeLuckySpin();
+                    closeCardPreview();
+                }
+            });
         }
 
         initApp();
     </script>
 </body>
+
 </html>

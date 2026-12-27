@@ -1067,91 +1067,97 @@
         const jazzMelody = [523.25, 0, 659.25, 587.33, 523.25, 0, 440.00, 392.00, 587.33, 659.25, 783.99, 0, 659.25, 587.33, 523.25, 0];
 
         function playJazzStep() {
+            jazzTimer = null;
             if (!isMusicPlaying) return;
             const ctx = getAudioContext();
             if (!ctx || ctx.state !== 'running') return;
 
-            const now = ctx.currentTime;
-            const step = jazzStep % 16;
+            try {
+                const now = ctx.currentTime;
+                const step = jazzStep % 16;
 
-            // 1. Warm Rhodes Chord on beats 0, 4, 8, 12
-            if (step % 4 === 0) {
-                const chord = jazzChords[Math.floor(step / 4) % jazzChords.length];
-                chord.forEach((freq) => {
-                    const osc = ctx.createOscillator();
-                    const gain = ctx.createGain();
-                    osc.type = 'triangle';
-                    osc.frequency.setValueAtTime(freq, now);
-                    gain.gain.setValueAtTime(0.001, now);
-                    gain.gain.exponentialRampToValueAtTime(0.022, now + 0.04);
-                    gain.gain.exponentialRampToValueAtTime(0.0005, now + 1.25);
-                    osc.connect(gain);
-                    gain.connect(ctx.destination);
-                    osc.start(now);
-                    osc.stop(now + 1.3);
-                });
-            }
+                // 1. Warm Rhodes Jazz Chords (every 4 steps)
+                if (step % 4 === 0) {
+                    const chord = jazzChords[Math.floor(step / 4) % jazzChords.length];
+                    chord.forEach((freq) => {
+                        const osc = ctx.createOscillator();
+                        const gain = ctx.createGain();
+                        osc.type = 'triangle';
+                        osc.frequency.setValueAtTime(freq, now);
+                        gain.gain.setValueAtTime(0.001, now);
+                        gain.gain.linearRampToValueAtTime(0.022, now + 0.04);
+                        gain.gain.exponentialRampToValueAtTime(0.0001, now + 1.05);
+                        osc.connect(gain);
+                        gain.connect(ctx.destination);
+                        osc.start(now);
+                        osc.stop(now + 1.1);
+                    });
+                }
 
-            // 2. Walking Upright Bass
-            const bassFreq = jazzBass[step];
-            if (bassFreq) {
-                const osc = ctx.createOscillator();
-                const gain = ctx.createGain();
-                osc.type = 'sine';
-                osc.frequency.setValueAtTime(bassFreq, now);
-                gain.gain.setValueAtTime(0.001, now);
-                gain.gain.exponentialRampToValueAtTime(0.075, now + 0.02);
-                gain.gain.exponentialRampToValueAtTime(0.0005, now + 0.34);
-                osc.connect(gain);
-                gain.connect(ctx.destination);
-                osc.start(now);
-                osc.stop(now + 0.36);
-            }
+                // 2. Walking Upright Bass
+                const bassFreq = jazzBass[step];
+                if (bassFreq) {
+                    const bassOsc = ctx.createOscillator();
+                    const bassGain = ctx.createGain();
+                    bassOsc.type = 'sine';
+                    bassOsc.frequency.setValueAtTime(bassFreq, now);
+                    bassGain.gain.setValueAtTime(0.001, now);
+                    bassGain.gain.linearRampToValueAtTime(0.065, now + 0.02);
+                    bassGain.gain.exponentialRampToValueAtTime(0.0001, now + 0.32);
+                    bassOsc.connect(bassGain);
+                    bassGain.connect(ctx.destination);
+                    bassOsc.start(now);
+                    bassOsc.stop(now + 0.35);
+                }
 
-            // 3. Festive Pentatonic Vibraphone Melody
-            const melFreq = jazzMelody[step];
-            if (melFreq) {
-                const osc = ctx.createOscillator();
-                const gain = ctx.createGain();
-                osc.type = 'sine';
-                osc.frequency.setValueAtTime(melFreq, now);
-                gain.gain.setValueAtTime(0.001, now);
-                gain.gain.exponentialRampToValueAtTime(0.045, now + 0.015);
-                gain.gain.exponentialRampToValueAtTime(0.0005, now + 0.45);
-                osc.connect(gain);
-                gain.connect(ctx.destination);
-                osc.start(now);
-                osc.stop(now + 0.48);
-            }
+                // 3. Soft Brush Ride Cymbal (swing pulse)
+                if (step % 2 === 0 || step % 4 === 3) {
+                    const bufLen = Math.floor(ctx.sampleRate * 0.06);
+                    const noiseBuf = ctx.createBuffer(1, bufLen, ctx.sampleRate);
+                    const out = noiseBuf.getChannelData(0);
+                    for (let i = 0; i < bufLen; i++) {
+                        out[i] = (Math.random() * 2 - 1) * Math.exp(-i / (bufLen * 0.35));
+                    }
+                    const brush = ctx.createBufferSource();
+                    brush.buffer = noiseBuf;
+                    const hp = ctx.createBiquadFilter();
+                    hp.type = 'highpass';
+                    hp.frequency.setValueAtTime(6500, now);
+                    const brushGain = ctx.createGain();
+                    brushGain.gain.setValueAtTime(step % 4 === 0 ? 0.028 : 0.016, now);
+                    brushGain.gain.exponentialRampToValueAtTime(0.0001, now + 0.06);
+                    brush.connect(hp);
+                    hp.connect(brushGain);
+                    brushGain.connect(ctx.destination);
+                    brush.start(now);
+                }
 
-            // 4. Soft Jazz Brush Cymbal on off-beats
-            if (step % 2 === 1) {
-                const bufLen = Math.floor(ctx.sampleRate * 0.055);
-                const buf = ctx.createBuffer(1, bufLen, ctx.sampleRate);
-                const d = buf.getChannelData(0);
-                for (let i = 0; i < bufLen; i++) d[i] = (Math.random() * 2 - 1) * Math.exp(-i / (bufLen * 0.35));
-                const src = ctx.createBufferSource();
-                src.buffer = buf;
-                const hp = ctx.createBiquadFilter();
-                hp.type = 'highpass';
-                hp.frequency.setValueAtTime(5500, now);
-                const g = ctx.createGain();
-                g.gain.setValueAtTime(0.018, now);
-                g.gain.exponentialRampToValueAtTime(0.0005, now + 0.055);
-                src.connect(hp);
-                hp.connect(g);
-                g.connect(ctx.destination);
-                src.start(now);
-            }
+                // 4. Festive Pentatonic Vibraphone Melody
+                const melFreq = jazzMelody[step];
+                if (melFreq > 0) {
+                    const melOsc = ctx.createOscillator();
+                    const melGain = ctx.createGain();
+                    melOsc.type = 'sine';
+                    melOsc.frequency.setValueAtTime(melFreq, now);
+                    melGain.gain.setValueAtTime(0.001, now);
+                    melGain.gain.linearRampToValueAtTime(0.042, now + 0.015);
+                    melGain.gain.exponentialRampToValueAtTime(0.0001, now + 0.5);
+                    melOsc.connect(melGain);
+                    melGain.connect(ctx.destination);
+                    melOsc.start(now);
+                    melOsc.stop(now + 0.52);
+                }
+            } catch (e) {}
 
-            jazzStep++;
-            const nextDelay = (step % 2 === 0) ? 390 : 330; // Gentle jazz swing feel
-            jazzTimer = setTimeout(playJazzStep, nextDelay);
+            jazzStep = (jazzStep + 1) % 16;
+            const swingDelay = (jazzStep % 2 === 1) ? 310 : 230;
+            jazzTimer = setTimeout(playJazzStep, swingDelay);
         }
 
         function startJazzMusicLoop() {
-            if (jazzTimer) clearTimeout(jazzTimer);
-            jazzTimer = setTimeout(playJazzStep, 120);
+            stopJazzMusicLoop();
+            if (!isMusicPlaying) return;
+            playJazzStep();
         }
 
         function stopJazzMusicLoop() {
@@ -1163,15 +1169,17 @@
 
         function updateMusicButtonUI() {
             const btn = document.getElementById('music-toggle-btn');
+            const icon = document.getElementById('music-btn-icon');
             const label = document.getElementById('music-btn-label');
-            if (!btn || !label) return;
+            if (!btn || !icon || !label) return;
+
             label.textContent = i18n[state.lang].musicBtn;
             if (isMusicPlaying) {
-                btn.classList.add('bg-amber-400', 'hover:bg-amber-300', 'border-white', 'text-red-950');
-                btn.classList.remove('bg-red-900/80', 'hover:bg-red-800', 'border-amber-400/40', 'text-amber-200');
+                icon.textContent = '🎷';
+                btn.className = 'flex-1 py-1.5 px-2.5 rounded-xl bg-amber-400 hover:bg-amber-300 active:scale-95 transition border border-white text-red-950 text-xs sm:text-sm font-semibold flex items-center justify-center gap-1';
             } else {
-                btn.classList.remove('bg-amber-400', 'hover:bg-amber-300', 'border-white', 'text-red-950');
-                btn.classList.add('bg-red-900/80', 'hover:bg-red-800', 'border-amber-400/40', 'text-amber-200');
+                icon.textContent = '🔇';
+                btn.className = 'flex-1 py-1.5 px-2.5 rounded-xl bg-red-900/80 hover:bg-red-800 active:scale-95 transition border border-amber-400/40 text-amber-200 text-xs sm:text-sm font-semibold flex items-center justify-center gap-1';
             }
         }
 
@@ -1181,7 +1189,9 @@
             if (isMusicPlaying) {
                 const ctx = getAudioContext();
                 if (ctx && ctx.state === 'suspended') {
-                    ctx.resume().then(() => startJazzMusicLoop()).catch(() => {});
+                    ctx.resume().then(() => {
+                        if (isMusicPlaying) startJazzMusicLoop();
+                    }).catch(() => {});
                 } else {
                     startJazzMusicLoop();
                 }
@@ -1196,11 +1206,10 @@
         function applyLanguage() {
             const t = i18n[state.lang];
             document.documentElement.lang = state.lang === 'zh' ? 'zh-CN' : 'en';
-            document.title = state.lang === 'zh' ? '招财羊工坊 • 2027 农历羊年' : 'Lucky Sheep Studio • 2027 Year of the Sheep';
 
-            const setText = (id, val) => {
+            const setText = (id, text) => {
                 const el = document.getElementById(id);
-                if (el) el.textContent = val;
+                if (el) el.textContent = text;
             };
 
             setText('app-title', t.appTitle);
@@ -1208,161 +1217,39 @@
             setText('btn-spin-label', t.spinBtn);
             setText('lang-btn-label', t.langBtn);
             setText('btn-save-label', t.saveBtn);
-            setText('btn-random-label', t.randomBtn);
-            setText('hint-pill', t.hintPill);
             setText('greeting-display', getCurrentSceneGreeting());
-
-            Object.keys(t.tabs).forEach(tabKey => {
-                setText(`tab-label-${tabKey}`, t.tabs[tabKey]);
-            });
-
-            // Spin modal labels
+            setText('hint-pill', t.hintPill);
+            setText('btn-random-label', t.randomBtn);
             setText('spin-modal-title', t.spinTitle);
             setText('spin-modal-sub', t.spinSub);
             setText('wheel-hub-text', t.spinHub);
-            setText('spin-action-label', isWheelSpinning ? t.spinning : (lastWonPrize ? t.spinAgain : t.spinNow));
+            setText('spin-action-label', lastWonPrize ? t.spinAgain : t.spinNow);
             setText('spin-apply-label', t.spinApply);
+
+            Object.keys(t.tabs).forEach((key) => {
+                setText(`tab-label-${key}`, t.tabs[key]);
+            });
 
             updateVoiceButtonUI();
             updateMusicButtonUI();
-            renderLuckyWheel();
             updateSpinResultDisplay();
+            renderLuckyWheel();
+            renderOptions();
+            renderQuickColorSwitch();
+            requestAnimationFrame(() => {
+                updateTabsSlider();
+                updateOptionsSlider();
+            });
         }
 
         function toggleLanguage() {
             state.lang = state.lang === 'zh' ? 'en' : 'zh';
-            playChime(740, 0.16, 0.09);
+            playChime(660, 0.16, 0.08);
             applyLanguage();
-            renderQuickColorSwitch();
-            renderOptions();
             showToast('🌐', i18n[state.lang].toastLang);
         }
 
-        // --- Tabs, Quick Color Switch & Options Grid ---
-        function switchTab(tab) {
-            state.activeTab = tab;
-            playChime(587.33, 0.12, 0.07);
-
-            document.querySelectorAll('.tab-btn').forEach(btn => {
-                btn.classList.remove('bg-amber-500', 'text-red-950', 'shadow-md');
-                btn.classList.add('bg-red-900/60', 'text-amber-200', 'hover:bg-red-800/80');
-            });
-
-            const activeBtn = document.getElementById(`tab-${tab}`);
-            if (activeBtn) {
-                activeBtn.classList.remove('bg-red-900/60', 'text-amber-200', 'hover:bg-red-800/80');
-                activeBtn.classList.add('bg-amber-500', 'text-red-950', 'shadow-md');
-            }
-
-            const optionsEl = document.getElementById('options-container');
-            if (optionsEl) optionsEl.scrollTop = 0;
-
-            renderOptions();
-        }
-
-        function renderQuickColorSwitch() {
-            const bar = document.getElementById('quick-color-switch');
-            if (!bar) return;
-
-            bar.innerHTML = catalog.wool.map(item => {
-                const isSelected = state.wool === item.id;
-                const label = state.lang === 'zh' ? item.nameZh : item.name;
-                const swatchStyle = item.splitSwatch
-                    ? `background: linear-gradient(135deg, ${item.splitSwatch[0]} 50%, ${item.splitSwatch[1]} 50%);`
-                    : `background-color: ${item.wool};`;
-
-                return `
-                    <button type="button" onclick="selectItem('wool', '${item.id}')" title="${label}" aria-label="${label}"
-                        class="w-6 h-6 sm:w-7 sm:h-7 rounded-full shrink-0 transition active:scale-90 border-2 ${isSelected ? 'border-amber-300 ring-2 ring-amber-400/70 scale-110 shadow-md' : 'border-white/50 opacity-85 hover:opacity-100'}"
-                        style="${swatchStyle}">
-                    </button>
-                `;
-            }).join('');
-        }
-
-        function selectItem(category, id) {
-            playChime(659.25, 0.14, 0.08);
-
-            if (category === 'outfits') {
-                state.outfit = id;
-            } else if (category === 'hats') {
-                const item = catalog.hats.find(h => h.id === id);
-                if (item && item.type === 'eyewear') {
-                    state.eyewear = state.eyewear === id ? 'none' : id;
-                } else if (id === 'none') {
-                    state.hat = 'none';
-                    state.eyewear = 'none';
-                } else {
-                    state.hat = id;
-                }
-            } else if (category === 'emotions') {
-                state.emotion = id;
-            } else if (category === 'props') {
-                state.prop = id;
-            } else if (category === 'wool') {
-                state.wool = id;
-            } else if (category === 'scene') {
-                state.scene = id;
-                customBannerGreeting = null;
-            } else if (category === 'decor') {
-                if (state.decor.includes(id)) {
-                    state.decor = state.decor.filter(d => d !== id);
-                } else {
-                    state.decor.push(id);
-                }
-            }
-
-            renderSheep();
-            renderSceneDecorations();
-            renderQuickColorSwitch();
-            renderOptions();
-        }
-
-        function renderOptions() {
-            const container = document.getElementById('options-container');
-            if (!container) return;
-
-            const items = catalog[state.activeTab] || [];
-            container.innerHTML = items.map(item => {
-                let isSelected = false;
-                if (state.activeTab === 'outfits') isSelected = state.outfit === item.id;
-                else if (state.activeTab === 'hats') {
-                    if (item.type === 'eyewear') isSelected = state.eyewear === item.id;
-                    else if (item.id === 'none') isSelected = state.hat === 'none' && state.eyewear === 'none';
-                    else isSelected = state.hat === item.id;
-                } else if (state.activeTab === 'emotions') isSelected = state.emotion === item.id;
-                else if (state.activeTab === 'props') isSelected = state.prop === item.id;
-                else if (state.activeTab === 'wool') isSelected = state.wool === item.id;
-                else if (state.activeTab === 'scene') isSelected = state.scene === item.id;
-                else if (state.activeTab === 'decor') isSelected = state.decor.includes(item.id);
-
-                const label = state.lang === 'zh' ? item.nameZh : item.name;
-                const checkBadge = (state.activeTab === 'decor' && isSelected)
-                    ? `<span class="absolute top-1 right-1 w-4 h-4 rounded-full bg-amber-400 text-red-950 text-[10px] font-extrabold flex items-center justify-center shadow">✓</span>`
-                    : '';
-
-                let visualHtml = `<span class="text-xl sm:text-2xl leading-none">${item.icon || '✨'}</span>`;
-                if (state.activeTab === 'wool') {
-                    const swatchStyle = item.splitSwatch
-                        ? `background: linear-gradient(135deg, ${item.splitSwatch[0]} 50%, ${item.splitSwatch[1]} 50%);`
-                        : `background-color: ${item.wool};`;
-                    visualHtml = `<span class="w-6 h-6 sm:w-7 sm:h-7 rounded-full border-2 border-white/80 shadow-inner inline-block" style="${swatchStyle}"></span>`;
-                }
-
-                return `
-                    <button type="button" onclick="selectItem('${state.activeTab}', '${item.id}')"
-                        class="relative flex flex-col items-center justify-center gap-1 py-2 px-1 rounded-2xl transition active:scale-95 border-2 ${isSelected ? 'bg-amber-400/25 border-amber-300 text-amber-200 shadow-lg' : 'bg-red-900/50 border-amber-500/20 text-amber-100/85 hover:bg-red-800/60'}">
-                        ${checkBadge}
-                        ${visualHtml}
-                        <span class="text-[10px] sm:text-xs font-semibold leading-tight truncate w-full text-center px-0.5">${label}</span>
-                    </button>
-                `;
-            }).join('');
-
-            requestAnimationFrame(updateOptionsSlider);
-        }
-
-        // --- Scroll Sliders (Visual & Draggable Indicators for Tabs and Options) ---
+        // --- Scroll Sliders (Tabs Horizontal & Options Vertical) ---
         function updateTabsSlider() {
             const container = document.getElementById('tabs-scroll-container');
             const wrap = document.getElementById('tabs-slider-wrap');
@@ -1370,19 +1257,16 @@
             if (!container || !wrap || !thumb) return;
 
             const maxScroll = container.scrollWidth - container.clientWidth;
-            if (maxScroll <= 4) {
+            if (maxScroll <= 4 || container.scrollWidth <= 0) {
                 wrap.classList.add('hidden');
                 return;
             }
             wrap.classList.remove('hidden');
 
-            const visibleRatio = Math.max(0.2, container.clientWidth / container.scrollWidth);
-            const scrollProgress = container.scrollLeft / maxScroll;
-            const thumbWidthPct = visibleRatio * 100;
-            const thumbLeftPct = scrollProgress * (100 - thumbWidthPct);
-
-            thumb.style.width = `${thumbWidthPct}%`;
-            thumb.style.left = `${thumbLeftPct}%`;
+            const thumbPct = Math.max(22, (container.clientWidth / container.scrollWidth) * 100);
+            const leftPct = (container.scrollLeft / maxScroll) * (100 - thumbPct);
+            thumb.style.width = `${thumbPct.toFixed(1)}%`;
+            thumb.style.left = `${leftPct.toFixed(1)}%`;
         }
 
         function updateOptionsSlider() {
@@ -1392,42 +1276,36 @@
             if (!container || !wrap || !thumb) return;
 
             const maxScroll = container.scrollHeight - container.clientHeight;
-            if (maxScroll <= 4) {
+            if (maxScroll <= 4 || container.scrollHeight <= 0) {
                 wrap.classList.add('hidden');
                 return;
             }
             wrap.classList.remove('hidden');
             // Explicit height guarantees Safari/iOS WebKit never collapses the vertical slider track
-            wrap.style.height = `${container.clientHeight}px`;
+            if (container.clientHeight > 0) {
+                wrap.style.height = `${container.clientHeight}px`;
+            }
 
-            const visibleRatio = Math.max(0.24, container.clientHeight / container.scrollHeight);
-            const scrollProgress = container.scrollTop / maxScroll;
-            const thumbHeightPct = visibleRatio * 100;
-            const thumbTopPct = scrollProgress * (100 - thumbHeightPct);
-
-            thumb.style.height = `${thumbHeightPct}%`;
-            thumb.style.top = `${thumbTopPct}%`;
-        }
-
-        function updateScrollSliders() {
-            updateTabsSlider();
-            updateOptionsSlider();
+            const thumbPct = Math.max(22, (container.clientHeight / container.scrollHeight) * 100);
+            const topPct = (container.scrollTop / maxScroll) * (100 - thumbPct);
+            thumb.style.height = `${thumbPct.toFixed(1)}%`;
+            thumb.style.top = `${topPct.toFixed(1)}%`;
         }
 
         function setupScrollSliders() {
             const tabsEl = document.getElementById('tabs-scroll-container');
             const tabsTrack = document.getElementById('tabs-slider-track');
-            const optionsEl = document.getElementById('options-container');
-            const optionsTrack = document.getElementById('options-slider-track');
+            const optsEl = document.getElementById('options-container');
+            const optsTrack = document.getElementById('options-slider-track');
 
             if (tabsEl) {
                 tabsEl.addEventListener('scroll', updateTabsSlider, { passive: true });
             }
-            if (optionsEl) {
-                optionsEl.addEventListener('scroll', updateOptionsSlider, { passive: true });
+            if (optsEl) {
+                optsEl.addEventListener('scroll', updateOptionsSlider, { passive: true });
             }
 
-            // Allow dragging or tapping the horizontal tabs slider
+            // Interactive horizontal drag on tabs slider track
             if (tabsTrack && tabsEl) {
                 let draggingTabs = false;
                 const scrubTabs = (clientX) => {
@@ -1443,792 +1321,313 @@
                     scrubTabs(e.clientX);
                 });
                 tabsTrack.addEventListener('pointermove', (e) => {
-                    if (draggingTabs) scrubTabs(e.clientX);
+                    if (!draggingTabs) return;
+                    e.preventDefault();
+                    scrubTabs(e.clientX);
                 });
-                const stopTabs = () => { draggingTabs = false; };
-                tabsTrack.addEventListener('pointerup', stopTabs);
-                tabsTrack.addEventListener('pointercancel', stopTabs);
+                const stopTabsDrag = () => { draggingTabs = false; };
+                tabsTrack.addEventListener('pointerup', stopTabsDrag);
+                tabsTrack.addEventListener('pointercancel', stopTabsDrag);
             }
 
-            // Allow dragging or tapping the vertical options slider
-            if (optionsTrack && optionsEl) {
-                let draggingOptions = false;
-                const scrubOptions = (clientY) => {
-                    const rect = optionsTrack.getBoundingClientRect();
+            // Interactive vertical drag on options slider track
+            if (optsTrack && optsEl) {
+                let draggingOpts = false;
+                const scrubOpts = (clientY) => {
+                    const rect = optsTrack.getBoundingClientRect();
                     if (rect.height <= 0) return;
                     const ratio = Math.min(1, Math.max(0, (clientY - rect.top) / rect.height));
-                    optionsEl.scrollTop = ratio * (optionsEl.scrollHeight - optionsEl.clientHeight);
+                    optsEl.scrollTop = ratio * (optsEl.scrollHeight - optsEl.clientHeight);
                 };
-                optionsTrack.addEventListener('pointerdown', (e) => {
+                optsTrack.addEventListener('pointerdown', (e) => {
                     e.preventDefault();
-                    draggingOptions = true;
-                    if (optionsTrack.setPointerCapture) optionsTrack.setPointerCapture(e.pointerId);
-                    scrubOptions(e.clientY);
+                    draggingOpts = true;
+                    if (optsTrack.setPointerCapture) optsTrack.setPointerCapture(e.pointerId);
+                    scrubOpts(e.clientY);
                 });
-                optionsTrack.addEventListener('pointermove', (e) => {
-                    if (draggingOptions) scrubOptions(e.clientY);
+                optsTrack.addEventListener('pointermove', (e) => {
+                    if (!draggingOpts) return;
+                    e.preventDefault();
+                    scrubOpts(e.clientY);
                 });
-                const stopOptions = () => { draggingOptions = false; };
-                optionsTrack.addEventListener('pointerup', stopOptions);
-                optionsTrack.addEventListener('pointercancel', stopOptions);
+                const stopOptsDrag = () => { draggingOpts = false; };
+                optsTrack.addEventListener('pointerup', stopOptsDrag);
+                optsTrack.addEventListener('pointercancel', stopOptsDrag);
             }
 
-            window.addEventListener('resize', updateScrollSliders);
-            window.addEventListener('load', updateScrollSliders);
-            if (document.fonts && document.fonts.ready) {
-                document.fonts.ready.then(updateScrollSliders).catch(() => {});
-            }
-            requestAnimationFrame(updateScrollSliders);
-        }
-
-        // --- Render Sheep Appearance, Emotions, Outfits, Hats, Props & Baby Sheep ---
-        function renderSheep() {
-            // 1. Apply Wool, Face, Ears, Legs, Horns Colors
-            const woolObj = catalog.wool.find(w => w.id === state.wool) || catalog.wool[0];
-            const setAttr = (id, attr, val) => {
-                const el = document.getElementById(id);
-                if (el) el.setAttribute(attr, val);
+            const refreshBoth = () => {
+                updateTabsSlider();
+                updateOptionsSlider();
             };
-
-            setAttr('sheep-wool', 'fill', woolObj.wool);
-            setAttr('sheep-wool', 'stroke', woolObj.stroke);
-            setAttr('head-wool', 'fill', woolObj.wool);
-            setAttr('head-wool', 'stroke', woolObj.stroke);
-            setAttr('sheep-face', 'fill', woolObj.face);
-            setAttr('sheep-face', 'stroke', woolObj.ear);
-            setAttr('sheep-ear-l', 'fill', woolObj.ear);
-            setAttr('sheep-ear-r', 'fill', woolObj.ear);
-            setAttr('sheep-leg-l', 'fill', woolObj.leg);
-            setAttr('sheep-leg-r', 'fill', woolObj.leg);
-            setAttr('sheep-horns', 'stroke', woolObj.horn);
-
-            // 2. Render Emotions (Eyes & Mouth)
-            const eyesLayer = document.getElementById('sheep-eyes');
-            const mouthLayer = document.getElementById('sheep-mouth-group');
-            const isDarkFace = state.wool === 'classic';
-            const strokeColor = isDarkFace ? '#fef08a' : '#78350f';
-            const eyeColor = isDarkFace ? '#ffffff' : '#18181b';
-            const pupilHighlight = isDarkFace ? '#18181b' : '#ffffff';
-
-            if (eyesLayer && mouthLayer) {
-                if (state.emotion === 'laughing') {
-                    eyesLayer.innerHTML = `
-                        <path d="M 123 120 Q 132 109 141 120" fill="none" stroke="${eyeColor}" stroke-width="3.5" stroke-linecap="round"/>
-                        <path d="M 159 120 Q 168 109 177 120" fill="none" stroke="${eyeColor}" stroke-width="3.5" stroke-linecap="round"/>
-                    `;
-                    mouthLayer.innerHTML = `
-                        <path d="M 139 138 Q 150 153 161 138 Z" fill="#f43f5e" stroke="${strokeColor}" stroke-width="2" stroke-linejoin="round"/>
-                    `;
-                } else if (state.emotion === 'wink') {
-                    eyesLayer.innerHTML = `
-                        <circle cx="132" cy="118" r="6.5" fill="${eyeColor}"/>
-                        <circle cx="134" cy="116" r="2.2" fill="${pupilHighlight}"/>
-                        <path d="M 159 119 Q 168 111 177 119" fill="none" stroke="${eyeColor}" stroke-width="3.5" stroke-linecap="round"/>
-                    `;
-                    mouthLayer.innerHTML = `
-                        <path d="M 141 139 Q 150 148 160 137" fill="none" stroke="${strokeColor}" stroke-width="2.6" stroke-linecap="round"/>
-                    `;
-                } else if (state.emotion === 'starry') {
-                    eyesLayer.innerHTML = `
-                        <text x="132" y="125" text-anchor="middle" font-size="18" fill="#fbbf24" stroke="#b45309" stroke-width="0.6">★</text>
-                        <text x="168" y="125" text-anchor="middle" font-size="18" fill="#fbbf24" stroke="#b45309" stroke-width="0.6">★</text>
-                    `;
-                    mouthLayer.innerHTML = `
-                        <ellipse cx="150" cy="142" rx="6" ry="5" fill="#f43f5e" stroke="${strokeColor}" stroke-width="2"/>
-                    `;
-                } else if (state.emotion === 'love') {
-                    eyesLayer.innerHTML = `
-                        <text x="132" y="125" text-anchor="middle" font-size="17" fill="#f43f5e">❤</text>
-                        <text x="168" y="125" text-anchor="middle" font-size="17" fill="#f43f5e">❤</text>
-                    `;
-                    mouthLayer.innerHTML = `
-                        <path d="M 140 138 Q 150 149 160 138" fill="none" stroke="${strokeColor}" stroke-width="2.6" stroke-linecap="round"/>
-                    `;
-                } else if (state.emotion === 'rich') {
-                    eyesLayer.innerHTML = `
-                        <circle cx="132" cy="118" r="8.5" fill="#fbbf24" stroke="#b45309" stroke-width="1.5"/>
-                        <text x="132" y="123" text-anchor="middle" font-size="12" font-weight="bold" fill="#991b1b">$</text>
-                        <circle cx="168" cy="118" r="8.5" fill="#fbbf24" stroke="#b45309" stroke-width="1.5"/>
-                        <text x="168" y="123" text-anchor="middle" font-size="12" font-weight="bold" fill="#991b1b">$</text>
-                    `;
-                    mouthLayer.innerHTML = `
-                        <path d="M 138 138 Q 150 151 162 138" fill="none" stroke="${strokeColor}" stroke-width="2.8" stroke-linecap="round"/>
-                    `;
-                } else if (state.emotion === 'sleepy') {
-                    eyesLayer.innerHTML = `
-                        <path d="M 123 118 Q 132 125 141 118" fill="none" stroke="${eyeColor}" stroke-width="3" stroke-linecap="round"/>
-                        <path d="M 159 118 Q 168 125 177 118" fill="none" stroke="${eyeColor}" stroke-width="3" stroke-linecap="round"/>
-                        <text x="184" y="102" font-size="12" font-weight="bold" fill="#93c5fd">Z</text>
-                    `;
-                    mouthLayer.innerHTML = `
-                        <circle cx="150" cy="142" r="3.5" fill="none" stroke="${strokeColor}" stroke-width="2.2"/>
-                    `;
-                } else if (state.emotion === 'cheeky') {
-                    eyesLayer.innerHTML = `
-                        <circle cx="132" cy="118" r="6.5" fill="${eyeColor}"/>
-                        <circle cx="134" cy="116" r="2.2" fill="${pupilHighlight}"/>
-                        <path d="M 160 114 L 175 119 L 160 124" fill="none" stroke="${eyeColor}" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/>
-                    `;
-                    mouthLayer.innerHTML = `
-                        <path d="M 140 138 Q 150 144 160 138" fill="none" stroke="${strokeColor}" stroke-width="2.5" stroke-linecap="round"/>
-                        <path d="M 146 141 Q 150 152 155 141 Z" fill="#fb7185" stroke="#be123c" stroke-width="1.2"/>
-                    `;
-                } else {
-                    // Default: Happy
-                    eyesLayer.innerHTML = `
-                        <circle cx="132" cy="118" r="6.5" fill="${eyeColor}"/>
-                        <circle cx="134" cy="116" r="2.2" fill="${pupilHighlight}"/>
-                        <circle cx="168" cy="118" r="6.5" fill="${eyeColor}"/>
-                        <circle cx="170" cy="116" r="2.2" fill="${pupilHighlight}"/>
-                    `;
-                    mouthLayer.innerHTML = `
-                        <path d="M 141 139 Q 150 147 159 139" fill="none" stroke="${strokeColor}" stroke-width="2.5" stroke-linecap="round"/>
-                    `;
-                }
+            window.addEventListener('resize', refreshBoth);
+            window.addEventListener('load', refreshBoth);
+            if (document.fonts && document.fonts.ready) {
+                document.fonts.ready.then(refreshBoth).catch(() => {});
             }
-
-            // 3. Render Outfits
-            const outfitLayer = document.getElementById('layer-outfit');
-            outfitLayer.innerHTML = '';
-            if (state.outfit === 'tang_red') {
-                outfitLayer.innerHTML = `
-                    <path d="M 98 158 Q 150 176 202 158 L 210 228 Q 150 246 90 228 Z" fill="#dc2626" stroke="#fbbf24" stroke-width="3"/>
-                    <path d="M 122 156 Q 150 172 178 156 L 174 172 Q 150 184 126 172 Z" fill="#991b1b" stroke="#fbbf24" stroke-width="2"/>
-                    <line x1="150" y1="172" x2="150" y2="236" stroke="#fbbf24" stroke-width="2.5"/>
-                    <line x1="138" y1="186" x2="162" y2="186" stroke="#fde047" stroke-width="3" stroke-linecap="round"/>
-                    <line x1="138" y1="202" x2="162" y2="202" stroke="#fde047" stroke-width="3" stroke-linecap="round"/>
-                    <line x1="138" y1="218" x2="162" y2="218" stroke="#fde047" stroke-width="3" stroke-linecap="round"/>
-                `;
-            } else if (state.outfit === 'qipao') {
-                outfitLayer.innerHTML = `
-                    <path d="M 100 158 Q 150 174 200 158 L 208 230 Q 150 244 92 230 Z" fill="#f59e0b" stroke="#dc2626" stroke-width="3"/>
-                    <path d="M 126 156 Q 150 170 174 156 L 194 184 L 194 232" fill="none" stroke="#dc2626" stroke-width="2.5"/>
-                    <circle cx="128" cy="198" r="8" fill="#fde047" stroke="#dc2626" stroke-width="1.5"/>
-                    <circle cx="172" cy="198" r="8" fill="#fde047" stroke="#dc2626" stroke-width="1.5"/>
-                    <circle cx="150" cy="216" r="9" fill="#ef4444" stroke="#fde047" stroke-width="1.5"/>
-                `;
-            } else if (state.outfit === 'wealth') {
-                outfitLayer.innerHTML = `
-                    <path d="M 94 158 Q 150 174 206 158 L 214 232 Q 150 248 86 232 Z" fill="#b91c1c" stroke="#facc15" stroke-width="3.5"/>
-                    <rect x="94" y="200" width="112" height="14" rx="4" fill="#f59e0b" stroke="#fef08a" stroke-width="2"/>
-                    <circle cx="150" cy="207" r="10" fill="#fde047" stroke="#991b1b" stroke-width="2"/>
-                    <text x="150" y="212" text-anchor="middle" font-size="12" font-weight="bold" fill="#991b1b">财</text>
-                    <path d="M 120 162 L 150 186 L 180 162" fill="none" stroke="#fde047" stroke-width="4" stroke-linecap="round" stroke-linejoin="round"/>
-                `;
-            } else if (state.outfit === 'imperial') {
-                outfitLayer.innerHTML = `
-                    <path d="M 94 158 Q 150 174 206 158 L 214 232 Q 150 248 86 232 Z" fill="#eab308" stroke="#b91c1c" stroke-width="3"/>
-                    <path d="M 92 214 Q 120 202 150 214 Q 180 202 208 214 L 212 232 Q 150 246 88 232 Z" fill="#2563eb" stroke="#fde047" stroke-width="2"/>
-                    <circle cx="150" cy="188" r="14" fill="#dc2626" stroke="#fef08a" stroke-width="2"/>
-                    <text x="150" y="193" text-anchor="middle" font-size="15" font-weight="bold" fill="#fef08a">福</text>
-                `;
-            } else if (state.outfit === 'scarf') {
-                outfitLayer.innerHTML = `
-                    <path d="M 106 154 Q 150 178 194 154 Q 198 168 188 176 Q 150 194 112 176 Q 102 168 106 154 Z" fill="#dc2626" stroke="#fbbf24" stroke-width="2.5"/>
-                    <path d="M 164 170 L 182 214 L 164 218 L 150 178 Z" fill="#b91c1c" stroke="#fbbf24" stroke-width="2"/>
-                    <line x1="168" y1="216" x2="166" y2="226" stroke="#fde047" stroke-width="2.5" stroke-linecap="round"/>
-                    <line x1="175" y1="215" x2="175" y2="225" stroke="#fde047" stroke-width="2.5" stroke-linecap="round"/>
-                `;
-            } else if (state.outfit === 'sweater') {
-                outfitLayer.innerHTML = `
-                    <path d="M 98 160 Q 150 176 202 160 L 208 228 Q 150 242 92 228 Z" fill="#e11d48" stroke="#fda4af" stroke-width="3"/>
-                    <path d="M 102 186 L 116 176 L 130 186 L 144 176 L 158 186 L 172 176 L 186 186 L 200 176" fill="none" stroke="#fef08a" stroke-width="3.5" stroke-linejoin="round"/>
-                    <path d="M 96 210 L 112 200 L 128 210 L 144 200 L 160 210 L 176 200 L 192 210 L 206 200" fill="none" stroke="#ffffff" stroke-width="3" stroke-linejoin="round"/>
-                `;
-            } else if (state.outfit === 'hanfu') {
-                outfitLayer.innerHTML = `
-                    <path d="M 94 158 Q 150 174 206 158 L 214 234 Q 150 248 86 234 Z" fill="#fbcfe8" stroke="#f43f5e" stroke-width="2.8"/>
-                    <path d="M 116 156 L 166 198 L 150 202 L 106 164 Z" fill="#fff1f2" stroke="#f43f5e" stroke-width="2"/>
-                    <path d="M 184 156 L 134 198 L 150 202 L 194 164 Z" fill="#ffffff" stroke="#e11d48" stroke-width="2.2"/>
-                    <rect x="94" y="196" width="112" height="12" rx="4" fill="#e11d48" stroke="#fde047" stroke-width="1.8"/>
-                    <path d="M 146 208 L 138 238 M 154 208 L 162 238" stroke="#fde047" stroke-width="3.5" stroke-linecap="round"/>
-                    <circle cx="150" cy="202" r="5" fill="#fde047" stroke="#be123c" stroke-width="1.5"/>
-                    <circle cx="118" cy="222" r="4.5" fill="#f43f5e" opacity="0.75"/>
-                    <circle cx="182" cy="222" r="4.5" fill="#f43f5e" opacity="0.75"/>
-                `;
-            } else if (state.outfit === 'lion_vest') {
-                outfitLayer.innerHTML = `
-                    <path d="M 96 158 Q 150 174 204 158 L 212 230 Q 150 244 88 230 Z" fill="#ef4444" stroke="#facc15" stroke-width="3"/>
-                    <!-- Fluffy golden lion dance collar & hem trim -->
-                    <g fill="#fef08a" stroke="#eab308" stroke-width="1.5">
-                        <circle cx="114" cy="164" r="7"/>
-                        <circle cx="128" cy="170" r="7.5"/>
-                        <circle cx="143" cy="174" r="7.5"/>
-                        <circle cx="157" cy="174" r="7.5"/>
-                        <circle cx="172" cy="170" r="7.5"/>
-                        <circle cx="186" cy="164" r="7"/>
-                        <circle cx="102" cy="228" r="6.5"/>
-                        <circle cx="118" cy="233" r="6.5"/>
-                        <circle cx="134" cy="236" r="6.5"/>
-                        <circle cx="150" cy="237" r="6.5"/>
-                        <circle cx="166" cy="236" r="6.5"/>
-                        <circle cx="182" cy="233" r="6.5"/>
-                        <circle cx="198" cy="228" r="6.5"/>
-                    </g>
-                    <!-- Festive scale pattern -->
-                    <path d="M 118 202 Q 134 188 150 202 Q 166 188 182 202" fill="none" stroke="#fde047" stroke-width="3" stroke-linecap="round"/>
-                    <path d="M 126 216 Q 138 206 150 216 Q 162 206 174 216" fill="none" stroke="#fde047" stroke-width="2.5" stroke-linecap="round"/>
-                    <circle cx="150" cy="190" r="6" fill="#f59e0b" stroke="#fef08a" stroke-width="2"/>
-                `;
-            } else if (state.outfit === 'jade_tang') {
-                outfitLayer.innerHTML = `
-                    <path d="M 98 158 Q 150 176 202 158 L 210 228 Q 150 246 90 228 Z" fill="#059669" stroke="#fde047" stroke-width="3"/>
-                    <path d="M 122 156 Q 150 172 178 156 L 174 172 Q 150 184 126 172 Z" fill="#065f46" stroke="#fde047" stroke-width="2"/>
-                    <line x1="150" y1="172" x2="150" y2="236" stroke="#fde047" stroke-width="2.5"/>
-                    <line x1="138" y1="186" x2="162" y2="186" stroke="#fef08a" stroke-width="3" stroke-linecap="round"/>
-                    <line x1="138" y1="202" x2="162" y2="202" stroke="#fef08a" stroke-width="3" stroke-linecap="round"/>
-                    <line x1="138" y1="218" x2="162" y2="218" stroke="#fef08a" stroke-width="3" stroke-linecap="round"/>
-                    <circle cx="122" cy="206" r="9" fill="none" stroke="#6ee7b7" stroke-width="1.8" opacity="0.7"/>
-                    <circle cx="178" cy="206" r="9" fill="none" stroke="#6ee7b7" stroke-width="1.8" opacity="0.7"/>
-                `;
-            } else if (state.outfit === 'hoodie') {
-                outfitLayer.innerHTML = `
-                    <path d="M 96 158 Q 150 174 204 158 L 210 230 Q 150 244 90 230 Z" fill="#dc2626" stroke="#fef08a" stroke-width="2.8"/>
-                    <!-- Hood collar & drawstrings -->
-                    <path d="M 116 156 Q 150 180 184 156" fill="none" stroke="#991b1b" stroke-width="8" stroke-linecap="round"/>
-                    <line x1="138" y1="168" x2="136" y2="194" stroke="#fde047" stroke-width="2.5" stroke-linecap="round"/>
-                    <line x1="162" y1="168" x2="164" y2="194" stroke="#fde047" stroke-width="2.5" stroke-linecap="round"/>
-                    <circle cx="136" cy="195" r="2.8" fill="#fef08a"/>
-                    <circle cx="164" cy="195" r="2.8" fill="#fef08a"/>
-                    <!-- Lucky badge & front pocket -->
-                    <circle cx="150" cy="189" r="11" fill="#fbbf24" stroke="#991b1b" stroke-width="1.5"/>
-                    <text x="150" y="194" text-anchor="middle" font-size="13" font-weight="bold" fill="#991b1b">发</text>
-                    <path d="M 122 210 L 178 210 L 184 228 Q 150 234 116 228 Z" fill="#b91c1c" stroke="#fbbf24" stroke-width="1.8"/>
-                `;
-            } else if (state.outfit === 'tuxedo') {
-                outfitLayer.innerHTML = `
-                    <path d="M 98 158 Q 150 174 202 158 L 208 230 Q 150 244 92 230 Z" fill="#18181b" stroke="#fbbf24" stroke-width="2.5"/>
-                    <!-- Crisp white shirt V-front -->
-                    <polygon points="126,158 174,158 150,214" fill="#ffffff"/>
-                    <!-- Gold lapels -->
-                    <path d="M 126 158 L 118 184 L 150 214" fill="none" stroke="#f59e0b" stroke-width="3.5" stroke-linejoin="round"/>
-                    <path d="M 174 158 L 182 184 L 150 214" fill="none" stroke="#f59e0b" stroke-width="3.5" stroke-linejoin="round"/>
-                    <!-- Festive red bow tie -->
-                    <path d="M 150 172 L 136 165 L 136 179 Z" fill="#dc2626" stroke="#fde047" stroke-width="1.2"/>
-                    <path d="M 150 172 L 164 165 L 164 179 Z" fill="#dc2626" stroke="#fde047" stroke-width="1.2"/>
-                    <circle cx="150" cy="172" r="3.5" fill="#fbbf24"/>
-                    <!-- Gold suit buttons -->
-                    <circle cx="150" cy="222" r="2.8" fill="#fde047"/>
-                    <circle cx="150" cy="233" r="2.8" fill="#fde047"/>
-                `;
-            }
-
-            // 4. Render Headwear (Hats)
-            const hatLayer = document.getElementById('layer-hat');
-            if (hatLayer) {
-                hatLayer.innerHTML = '';
-                if (state.hat === 'mandarin') {
-                    hatLayer.innerHTML = `
-                        <path d="M 112 80 Q 150 40 188 80 Z" fill="#dc2626" stroke="#fbbf24" stroke-width="2.5"/>
-                        <rect x="110" y="74" width="80" height="12" rx="6" fill="#991b1b" stroke="#fbbf24" stroke-width="2"/>
-                        <circle cx="150" cy="54" r="6.5" fill="#facc15" stroke="#991b1b" stroke-width="1.8"/>
-                        <circle cx="150" cy="70" r="7.5" fill="#fde047" stroke="#991b1b" stroke-width="1.5"/>
-                        <text x="150" y="74" text-anchor="middle" font-size="9" font-weight="bold" fill="#991b1b">福</text>
-                    `;
-                } else if (state.hat === 'lion') {
-                    hatLayer.innerHTML = `
-                        <g transform="translate(0, -4)">
-                            <path d="M 106 86 Q 150 32 194 86 Z" fill="#dc2626" stroke="#fbbf24" stroke-width="3"/>
-                            <!-- Fluffy white/gold trim -->
-                            <g fill="#fef08a" stroke="#eab308" stroke-width="1.5">
-                                <circle cx="114" cy="84" r="8"/>
-                                <circle cx="129" cy="80" r="8"/>
-                                <circle cx="150" cy="78" r="9"/>
-                                <circle cx="171" cy="80" r="8"/>
-                                <circle cx="186" cy="84" r="8"/>
-                            </g>
-                            <!-- Cute Lion Eyes & Forehead Pom -->
-                            <circle cx="132" cy="66" r="8.5" fill="#ffffff" stroke="#18181b" stroke-width="1.8"/>
-                            <circle cx="134" cy="66" r="4" fill="#18181b"/>
-                            <circle cx="168" cy="66" r="8.5" fill="#ffffff" stroke="#18181b" stroke-width="1.8"/>
-                            <circle cx="166" cy="66" r="4" fill="#18181b"/>
-                            <circle cx="150" cy="52" r="7" fill="#facc15" stroke="#dc2626" stroke-width="2"/>
-                            <circle cx="150" cy="40" r="6" fill="#ef4444" stroke="#fde047" stroke-width="2"/>
-                        </g>
-                    `;
-                } else if (state.hat === 'wealth_hat') {
-                    hatLayer.innerHTML = `
-                        <!-- Side Official Wings -->
-                        <rect x="74" y="64" width="38" height="14" rx="7" fill="#dc2626" stroke="#fbbf24" stroke-width="2.5"/>
-                        <rect x="188" y="64" width="38" height="14" rx="7" fill="#dc2626" stroke="#fbbf24" stroke-width="2.5"/>
-                        <circle cx="93" cy="71" r="4" fill="#fde047"/>
-                        <circle cx="207" cy="71" r="4" fill="#fde047"/>
-                        <!-- Main Crown Cap -->
-                        <path d="M 114 82 L 118 52 Q 150 40 182 52 L 186 82 Z" fill="#b91c1c" stroke="#facc15" stroke-width="2.5"/>
-                        <rect x="110" y="74" width="80" height="10" rx="5" fill="#f59e0b" stroke="#fef08a" stroke-width="1.8"/>
-                        <circle cx="150" cy="62" r="9.5" fill="#fde047" stroke="#991b1b" stroke-width="1.8"/>
-                        <text x="150" y="66" text-anchor="middle" font-size="11" font-weight="bold" fill="#991b1b">财</text>
-                    `;
-                } else if (state.hat === 'emperor') {
-                    hatLayer.innerHTML = `
-                        <path d="M 118 82 L 112 52 L 132 66 L 150 44 L 168 66 L 188 52 L 182 82 Z" fill="#facc15" stroke="#b45309" stroke-width="2.5" stroke-linejoin="round"/>
-                        <rect x="116" y="74" width="68" height="9" rx="4" fill="#eab308" stroke="#92400e" stroke-width="1.5"/>
-                        <circle cx="150" cy="64" r="4.5" fill="#dc2626" stroke="#fef08a" stroke-width="1.2"/>
-                        <circle cx="132" cy="70" r="3" fill="#10b981"/>
-                        <circle cx="168" cy="70" r="3" fill="#10b981"/>
-                    `;
-                } else if (state.hat === 'bow') {
-                    hatLayer.innerHTML = `
-                        <g transform="translate(150, 68)">
-                            <path d="M 0 0 L -26 -14 Q -32 0 -24 14 Z" fill="#e11d48" stroke="#fde047" stroke-width="2"/>
-                            <path d="M 0 0 L 26 -14 Q 32 0 24 14 Z" fill="#e11d48" stroke="#fde047" stroke-width="2"/>
-                            <circle cx="0" cy="0" r="7" fill="#fbbf24" stroke="#991b1b" stroke-width="1.8"/>
-                        </g>
-                    `;
-                }
-            }
-
-            // 5. Render Eyewear
-            const eyewearLayer = document.getElementById('layer-eyewear');
-            if (eyewearLayer) {
-                eyewearLayer.innerHTML = '';
-                if (state.eyewear === 'glasses') {
-                    eyewearLayer.innerHTML = `
-                        <g>
-                            <rect x="114" y="109" width="32" height="19" rx="6" fill="#18181b" stroke="#facc15" stroke-width="2.5"/>
-                            <rect x="154" y="109" width="32" height="19" rx="6" fill="#18181b" stroke="#facc15" stroke-width="2.5"/>
-                            <line x1="146" y1="116" x2="154" y2="116" stroke="#facc15" stroke-width="2.8"/>
-                            <line x1="120" y1="113" x2="128" y2="123" stroke="rgba(255,255,255,0.45)" stroke-width="2.5" stroke-linecap="round"/>
-                            <line x1="160" y1="113" x2="168" y2="123" stroke="rgba(255,255,255,0.45)" stroke-width="2.5" stroke-linecap="round"/>
-                        </g>
-                    `;
-                } else if (state.eyewear === 'round_glasses') {
-                    eyewearLayer.innerHTML = `
-                        <g fill="rgba(255,255,255,0.16)" stroke="#f59e0b" stroke-width="2.6">
-                            <circle cx="132" cy="118" r="13"/>
-                            <circle cx="168" cy="118" r="13"/>
-                            <path d="M 145 118 Q 150 114 155 118" fill="none"/>
-                        </g>
-                    `;
-                }
-            }
-
-            // 6. Render Held Props (Including Interactive Red Packet)
-            const propLayer = document.getElementById('layer-prop');
-            if (propLayer) {
-                propLayer.innerHTML = '';
-                if (state.prop === 'hongbao') {
-                    propLayer.innerHTML = `
-                        <g onclick="tapRedPacket(event)" class="cursor-pointer" transform="translate(208, 206) rotate(10)">
-                            <!-- Expanded Tap Hitbox -->
-                            <rect x="-28" y="-34" width="56" height="68" fill="transparent"/>
-                            <!-- Red Packet Envelope -->
-                            <rect x="-18" y="-24" width="36" height="48" rx="5" fill="#dc2626" stroke="#fbbf24" stroke-width="2.5"/>
-                            <path d="M -18 -14 Q 0 -2 18 -14" fill="none" stroke="#fbbf24" stroke-width="2"/>
-                            <circle cx="0" cy="4" r="10.5" fill="#fde047" stroke="#b45309" stroke-width="1.5"/>
-                            <text x="0" y="9" text-anchor="middle" font-size="13" font-weight="bold" fill="#991b1b">福</text>
-                        </g>
-                    `;
-                } else if (state.prop === 'oranges') {
-                    propLayer.innerHTML = `
-                        <g transform="translate(206, 212)">
-                            <circle cx="-6" cy="4" r="14" fill="#f97316" stroke="#ea580c" stroke-width="2"/>
-                            <circle cx="10" cy="10" r="13" fill="#fb923c" stroke="#ea580c" stroke-width="2"/>
-                            <path d="M -6 -10 Q 2 -18 10 -10 Q 2 -6 -6 -10 Z" fill="#16a34a"/>
-                            <circle cx="-10" cy="0" r="2.5" fill="#fed7aa" opacity="0.8"/>
-                            <circle cx="6" cy="6" r="2.2" fill="#fed7aa" opacity="0.8"/>
-                        </g>
-                    `;
-                } else if (state.prop === 'ingot') {
-                    propLayer.innerHTML = `
-                        <g transform="translate(206, 214) rotate(-6)">
-                            <path d="M -24 -2 Q 0 8 24 -2 L 18 14 Q 0 22 -18 14 Z" fill="#f59e0b" stroke="#fef08a" stroke-width="2.2"/>
-                            <ellipse cx="0" cy="-2" rx="13" ry="7" fill="#fde047" stroke="#d97706" stroke-width="1.8"/>
-                        </g>
-                    `;
-                } else if (state.prop === 'firecracker') {
-                    propLayer.innerHTML = `
-                        <g transform="translate(212, 206) rotate(8)">
-                            <line x1="0" y1="-26" x2="0" y2="26" stroke="#fde047" stroke-width="2.5"/>
-                            <rect x="-13" y="-18" width="12" height="7" rx="2" fill="#dc2626" stroke="#fbbf24" stroke-width="1.2"/>
-                            <rect x="1" y="-12" width="12" height="7" rx="2" fill="#dc2626" stroke="#fbbf24" stroke-width="1.2"/>
-                            <rect x="-13" y="-4" width="12" height="7" rx="2" fill="#dc2626" stroke="#fbbf24" stroke-width="1.2"/>
-                            <rect x="1" y="2" width="12" height="7" rx="2" fill="#dc2626" stroke="#fbbf24" stroke-width="1.2"/>
-                            <rect x="-13" y="10" width="12" height="7" rx="2" fill="#dc2626" stroke="#fbbf24" stroke-width="1.2"/>
-                            <circle cx="0" cy="27" r="4" fill="#fde047"/>
-                        </g>
-                    `;
-                } else if (state.prop === 'scroll') {
-                    propLayer.innerHTML = `
-                        <g transform="translate(210, 208) rotate(6)">
-                            <rect x="-15" y="-24" width="30" height="48" rx="2" fill="#b91c1c" stroke="#fbbf24" stroke-width="2"/>
-                            <rect x="-19" y="-26" width="38" height="6" rx="3" fill="#f59e0b" stroke="#fef08a" stroke-width="1.2"/>
-                            <rect x="-19" y="20" width="38" height="6" rx="3" fill="#f59e0b" stroke="#fef08a" stroke-width="1.2"/>
-                            <text x="0" y="-4" text-anchor="middle" font-size="13" font-weight="bold" fill="#fde047">大</text>
-                            <text x="0" y="14" text-anchor="middle" font-size="13" font-weight="bold" fill="#fde047">吉</text>
-                        </g>
-                    `;
-                } else if (state.prop === 'fan') {
-                    propLayer.innerHTML = `
-                        <g transform="translate(210, 208) rotate(12)">
-                            <line x1="0" y1="14" x2="0" y2="30" stroke="#92400e" stroke-width="4" stroke-linecap="round"/>
-                            <circle cx="0" cy="-2" r="20" fill="#dc2626" stroke="#fde047" stroke-width="2.5"/>
-                            <circle cx="0" cy="-2" r="14" fill="none" stroke="#fbbf24" stroke-width="1.2" stroke-dasharray="4 3"/>
-                            <text x="0" y="4" text-anchor="middle" font-size="14" font-weight="bold" fill="#fef08a">春</text>
-                        </g>
-                    `;
-                }
-            }
-
-            // 7. Render Cute Companion Accessories (Baby Sheep, Hello Kitty, Cute Cat, Cute Pig)
-            const companionLayer = document.getElementById('layer-companion');
-            if (companionLayer) {
-                let companionHtml = '';
-
-                if (state.decor.includes('baby_sheep')) {
-                    companionHtml += `
-                        <g onclick="petCompanion(event, 'baby_sheep')" class="cursor-pointer" transform="translate(46, 258)">
-                            <!-- Expanded Tap Hitbox -->
-                            <rect x="-34" y="-44" width="68" height="82" fill="transparent"/>
-                            <!-- Soft Ground Shadow -->
-                            <ellipse cx="0" cy="34" rx="25" ry="6" fill="rgba(0,0,0,0.22)"/>
-                            <!-- Tiny Legs & Hooves -->
-                            <rect x="-12" y="12" width="7" height="19" rx="3.5" fill="#e7d3c5"/>
-                            <rect x="5" y="12" width="7" height="19" rx="3.5" fill="#e7d3c5"/>
-                            <rect x="-12" y="25" width="7" height="6" rx="2.5" fill="#18181b"/>
-                            <rect x="5" y="25" width="7" height="6" rx="2.5" fill="#18181b"/>
-                            <!-- Fluffy Baby Wool Body -->
-                            <g fill="#ffffff" stroke="#e2e8f0">
-                                <g stroke-width="3.5" stroke-linejoin="round">
-                                    <circle cx="0" cy="2" r="19"/>
-                                    <circle cx="-15" cy="1" r="10"/>
-                                    <circle cx="15" cy="1" r="10"/>
-                                    <circle cx="-10" cy="13" r="9"/>
-                                    <circle cx="10" cy="13" r="9"/>
-                                    <circle cx="0" cy="15" r="10"/>
-                                </g>
-                                <g stroke="none">
-                                    <circle cx="0" cy="2" r="19"/>
-                                    <circle cx="-15" cy="1" r="10"/>
-                                    <circle cx="15" cy="1" r="10"/>
-                                    <circle cx="-10" cy="13" r="9"/>
-                                    <circle cx="10" cy="13" r="9"/>
-                                    <circle cx="0" cy="15" r="10"/>
-                                </g>
-                            </g>
-                            <!-- Festive Red & Gold New Year Bow Scarf -->
-                            <path d="M -13 -7 Q 0 1 13 -7 Q 15 -2 11 1 Q 0 7 -11 1 Q -15 -2 -13 -7 Z" fill="#dc2626" stroke="#fbbf24" stroke-width="1.2"/>
-                            <circle cx="0" cy="-1" r="3.2" fill="#fbbf24"/>
-                            <!-- Floppy Baby Ears -->
-                            <ellipse cx="-18" cy="-21" rx="8" ry="4.2" transform="rotate(-24 -18 -21)" fill="#f3dfd0"/>
-                            <ellipse cx="-18" cy="-21" rx="5" ry="2.2" transform="rotate(-24 -18 -21)" fill="#fda4af"/>
-                            <ellipse cx="18" cy="-21" rx="8" ry="4.2" transform="rotate(24 18 -21)" fill="#f3dfd0"/>
-                            <ellipse cx="18" cy="-21" rx="5" ry="2.2" transform="rotate(24 18 -21)" fill="#fda4af"/>
-                            <!-- Baby Head -->
-                            <rect x="-15" y="-33" width="30" height="27" rx="13.5" fill="#fff1e6" stroke="#e7d3c5" stroke-width="1.2"/>
-                            <!-- Fluffy Wool Tuft on Head -->
-                            <g fill="#ffffff" stroke="#e2e8f0">
-                                <g stroke-width="2.5">
-                                    <circle cx="-7" cy="-32" r="6.5"/>
-                                    <circle cx="0" cy="-35" r="7.5"/>
-                                    <circle cx="7" cy="-32" r="6.5"/>
-                                </g>
-                                <g stroke="none">
-                                    <circle cx="-7" cy="-32" r="6.5"/>
-                                    <circle cx="0" cy="-35" r="7.5"/>
-                                    <circle cx="7" cy="-32" r="6.5"/>
-                                </g>
-                            </g>
-                            <!-- Sparkling Baby Eyes -->
-                            <circle cx="-6.5" cy="-20" r="2.7" fill="#18181b"/>
-                            <circle cx="-5.7" cy="-21" r="1" fill="#ffffff"/>
-                            <circle cx="6.5" cy="-20" r="2.7" fill="#18181b"/>
-                            <circle cx="7.3" cy="-21" r="1" fill="#ffffff"/>
-                            <!-- Rosy Cheeks, Nose & Smile -->
-                            <ellipse cx="-10.5" cy="-15.5" rx="3" ry="1.8" fill="#fb7185" opacity="0.7"/>
-                            <ellipse cx="10.5" cy="-15.5" rx="3" ry="1.8" fill="#fb7185" opacity="0.7"/>
-                            <path d="M -2 -16 L 2 -16 L 0 -13.5 Z" fill="#fda4af"/>
-                            <path d="M -3.5 -11.5 Q 0 -8.5 3.5 -11.5" fill="none" stroke="#78350f" stroke-width="1.6" stroke-linecap="round"/>
-                        </g>
-                    `;
-                }
-
-                if (state.decor.includes('kitty')) {
-                    companionHtml += `
-                        <g onclick="petCompanion(event, 'kitty')" class="cursor-pointer" transform="translate(256, 262)">
-                            <!-- Expanded Tap Hitbox -->
-                            <rect x="-26" y="-42" width="52" height="72" fill="transparent"/>
-                            <!-- Soft Ground Shadow -->
-                            <ellipse cx="0" cy="27" rx="18" ry="4.5" fill="rgba(0,0,0,0.22)"/>
-                            <!-- Little White Feet -->
-                            <ellipse cx="-6.5" cy="24" rx="5" ry="3.2" fill="#ffffff" stroke="#cbd5e1" stroke-width="1.3"/>
-                            <ellipse cx="6.5" cy="24" rx="5" ry="3.2" fill="#ffffff" stroke="#cbd5e1" stroke-width="1.3"/>
-                            <!-- Little White Paws -->
-                            <ellipse cx="-14" cy="8" rx="4.5" ry="3.2" transform="rotate(-25 -14 8)" fill="#ffffff" stroke="#cbd5e1" stroke-width="1.3"/>
-                            <ellipse cx="14" cy="8" rx="4.5" ry="3.2" transform="rotate(25 14 8)" fill="#ffffff" stroke="#cbd5e1" stroke-width="1.3"/>
-                            <!-- Festive Red CNY Jumper with Gold Buttons -->
-                            <path d="M -11 0 L 11 0 L 14 22 Q 0 25 -14 22 Z" fill="#dc2626" stroke="#fbbf24" stroke-width="1.5"/>
-                            <rect x="-8" y="0" width="16" height="5" rx="2" fill="#fde047"/>
-                            <circle cx="-5.5" cy="8" r="1.8" fill="#fde047"/>
-                            <circle cx="5.5" cy="8" r="1.8" fill="#fde047"/>
-                            <!-- Pointed White Ears -->
-                            <path d="M -16 -22 L -14 -36 L -4 -26 Z" fill="#ffffff" stroke="#cbd5e1" stroke-width="1.6" stroke-linejoin="round"/>
-                            <path d="M 16 -22 L 14 -36 L 4 -26 Z" fill="#ffffff" stroke="#cbd5e1" stroke-width="1.6" stroke-linejoin="round"/>
-                            <!-- Iconic Wide White Oval Head -->
-                            <ellipse cx="0" cy="-14" rx="18.5" ry="14" fill="#ffffff" stroke="#cbd5e1" stroke-width="1.6"/>
-                            <!-- Iconic Red Bow on Ear -->
-                            <g transform="translate(11, -26) rotate(22)">
-                                <ellipse cx="-5.5" cy="0" rx="5.2" ry="4" fill="#ef4444" stroke="#991b1b" stroke-width="1.2"/>
-                                <ellipse cx="5.5" cy="0" rx="5.2" ry="4" fill="#ef4444" stroke="#991b1b" stroke-width="1.2"/>
-                                <circle cx="0" cy="0" r="2.8" fill="#ef4444" stroke="#991b1b" stroke-width="1.2"/>
-                            </g>
-                            <!-- Classic Black Oval Eyes & Yellow Nose -->
-                            <ellipse cx="-7.5" cy="-13.5" rx="1.9" ry="2.4" fill="#18181b"/>
-                            <ellipse cx="7.5" cy="-13.5" rx="1.9" ry="2.4" fill="#18181b"/>
-                            <ellipse cx="0" cy="-10.5" rx="2.6" ry="1.8" fill="#facc15" stroke="#ca8a04" stroke-width="0.7"/>
-                            <!-- Neat Whiskers -->
-                            <g stroke="#3f3f46" stroke-width="1.2" stroke-linecap="round">
-                                <line x1="-15" y1="-15" x2="-22" y2="-16.5"/>
-                                <line x1="-15.5" y1="-12" x2="-22.5" y2="-12"/>
-                                <line x1="-15" y1="-9" x2="-21.5" y2="-7.5"/>
-                                <line x1="15" y1="-15" x2="22" y2="-16.5"/>
-                                <line x1="15.5" y1="-12" x2="22.5" y2="-12"/>
-                                <line x1="15" y1="-9" x2="21.5" y2="-7.5"/>
-                            </g>
-                        </g>
-                    `;
-                }
-
-                if (state.decor.includes('cute_cat')) {
-                    companionHtml += `
-                        <g onclick="petCompanion(event, 'cute_cat')" class="cursor-pointer" transform="translate(204, 280)">
-                            <!-- Expanded Tap Hitbox -->
-                            <rect x="-25" y="-38" width="50" height="62" fill="transparent"/>
-                            <!-- Soft Ground Shadow -->
-                            <ellipse cx="0" cy="21" rx="17" ry="4.5" fill="rgba(0,0,0,0.22)"/>
-                            <!-- Curled Orange Tabby Tail -->
-                            <path d="M 11 14 Q 24 12 22 0 Q 21 -6 17 -4" fill="none" stroke="#f97316" stroke-width="4.5" stroke-linecap="round"/>
-                            <!-- Plump Sitting Orange Tabby Body -->
-                            <ellipse cx="0" cy="8" rx="13.5" ry="13" fill="#fb923c" stroke="#ea580c" stroke-width="1.3"/>
-                            <ellipse cx="0" cy="11" rx="8.5" ry="8.5" fill="#fff7ed"/>
-                            <!-- Cute Front Paws -->
-                            <ellipse cx="-5.5" cy="18" rx="4.2" ry="3" fill="#fff7ed" stroke="#ea580c" stroke-width="1.1"/>
-                            <ellipse cx="5.5" cy="18" rx="4.2" ry="3" fill="#fff7ed" stroke="#ea580c" stroke-width="1.1"/>
-                            <!-- Festive Red Collar & Gold Bell -->
-                            <path d="M -10 -2 Q 0 3 10 -2" fill="none" stroke="#dc2626" stroke-width="3.2" stroke-linecap="round"/>
-                            <circle cx="0" cy="2.5" r="3" fill="#facc15" stroke="#b45309" stroke-width="1"/>
-                            <!-- Pointed Cat Ears -->
-                            <path d="M -14 -16 L -13 -31 L -3 -21 Z" fill="#fb923c" stroke="#ea580c" stroke-width="1.3" stroke-linejoin="round"/>
-                            <path d="M -11.5 -19 L -11 -26.5 L -5.5 -21 Z" fill="#fda4af"/>
-                            <path d="M 14 -16 L 13 -31 L 3 -21 Z" fill="#fb923c" stroke="#ea580c" stroke-width="1.3" stroke-linejoin="round"/>
-                            <path d="M 11.5 -19 L 11 -26.5 L 5.5 -21 Z" fill="#fda4af"/>
-                            <!-- Round Cute Cat Head -->
-                            <ellipse cx="0" cy="-12" rx="15.5" ry="13" fill="#fdba74" stroke="#ea580c" stroke-width="1.3"/>
-                            <!-- Forehead Tabby Stripes -->
-                            <path d="M 0 -24.5 L 0 -19.5 M -4.5 -23.5 L -3.5 -19.5 M 4.5 -23.5 L 3.5 -19.5" stroke="#ea580c" stroke-width="1.6" stroke-linecap="round"/>
-                            <!-- Sparkling Eyes -->
-                            <circle cx="-6" cy="-12" r="2.6" fill="#18181b"/>
-                            <circle cx="-5.2" cy="-13" r="0.9" fill="#ffffff"/>
-                            <circle cx="6" cy="-12" r="2.6" fill="#18181b"/>
-                            <circle cx="6.8" cy="-13" r="0.9" fill="#ffffff"/>
-                            <!-- Rosy Cheeks, Pink Nose & :3 Mouth -->
-                            <ellipse cx="-9.5" cy="-8.5" rx="2.6" ry="1.6" fill="#fb7185" opacity="0.65"/>
-                            <ellipse cx="9.5" cy="-8.5" rx="2.6" ry="1.6" fill="#fb7185" opacity="0.65"/>
-                            <polygon points="-2,-9 2,-9 0,-7" fill="#fb7185"/>
-                            <path d="M -4 -6.5 Q -2 -4 0 -6.5 Q 2 -4 4 -6.5" fill="none" stroke="#7c2d12" stroke-width="1.3" stroke-linecap="round"/>
-                            <!-- Whiskers -->
-                            <g stroke="#9a3412" stroke-width="1" stroke-linecap="round" opacity="0.75">
-                                <line x1="-13" y1="-10" x2="-18.5" y2="-11"/>
-                                <line x1="-13" y1="-7.5" x2="-18.5" y2="-7"/>
-                                <line x1="13" y1="-10" x2="18.5" y2="-11"/>
-                                <line x1="13" y1="-7.5" x2="18.5" y2="-7"/>
-                            </g>
-                        </g>
-                    `;
-                }
-
-                if (state.decor.includes('cute_pig')) {
-                    companionHtml += `
-                        <g onclick="petCompanion(event, 'cute_pig')" class="cursor-pointer" transform="translate(95, 280)">
-                            <!-- Expanded Tap Hitbox -->
-                            <rect x="-25" y="-36" width="50" height="60" fill="transparent"/>
-                            <!-- Soft Ground Shadow -->
-                            <ellipse cx="0" cy="21" rx="17" ry="4.5" fill="rgba(0,0,0,0.22)"/>
-                            <!-- Curly Pink Piggy Tail -->
-                            <path d="M -13 10 Q -21 8 -19 2 Q -17 -2 -14 2" fill="none" stroke="#f472b6" stroke-width="2.6" stroke-linecap="round"/>
-                            <!-- Chubby Sitting Pink Body -->
-                            <ellipse cx="0" cy="8" rx="14" ry="12.5" fill="#fbcfe8" stroke="#f472b6" stroke-width="1.4"/>
-                            <!-- Tiny Pink Trotters -->
-                            <ellipse cx="-6" cy="18.5" rx="4" ry="2.8" fill="#f472b6"/>
-                            <ellipse cx="6" cy="18.5" rx="4" ry="2.8" fill="#f472b6"/>
-                            <!-- Festive Red Collar & Gold Charm -->
-                            <path d="M -10 -2 Q 0 3.5 10 -2" fill="none" stroke="#dc2626" stroke-width="3.2" stroke-linecap="round"/>
-                            <circle cx="0" cy="2.5" r="3" fill="#facc15" stroke="#b45309" stroke-width="1"/>
-                            <!-- Cute Folded Pig Ears -->
-                            <path d="M -13 -19 Q -19 -29 -7 -26 Z" fill="#f9a8d4" stroke="#f472b6" stroke-width="1.3" stroke-linejoin="round"/>
-                            <path d="M 13 -19 Q 19 -29 7 -26 Z" fill="#f9a8d4" stroke="#f472b6" stroke-width="1.3" stroke-linejoin="round"/>
-                            <!-- Round Rosy Pig Head -->
-                            <ellipse cx="0" cy="-12" rx="16" ry="13.5" fill="#fbcfe8" stroke="#f472b6" stroke-width="1.4"/>
-                            <!-- Sparkling Eyes -->
-                            <circle cx="-6.5" cy="-14.5" r="2.4" fill="#18181b"/>
-                            <circle cx="-5.8" cy="-15.3" r="0.85" fill="#ffffff"/>
-                            <circle cx="6.5" cy="-14.5" r="2.4" fill="#18181b"/>
-                            <circle cx="7.2" cy="-15.3" r="0.85" fill="#ffffff"/>
-                            <!-- Rosy Cheeks -->
-                            <ellipse cx="-11" cy="-10" rx="2.6" ry="1.6" fill="#fb7185" opacity="0.6"/>
-                            <ellipse cx="11" cy="-10" rx="2.6" ry="1.6" fill="#fb7185" opacity="0.6"/>
-                            <!-- Iconic Cute Pig Snout -->
-                            <ellipse cx="0" cy="-9.5" rx="6.2" ry="4.4" fill="#f9a8d4" stroke="#ec4899" stroke-width="1.2"/>
-                            <ellipse cx="-2.2" cy="-9.5" rx="1.2" ry="1.7" fill="#be185d"/>
-                            <ellipse cx="2.2" cy="-9.5" rx="1.2" ry="1.7" fill="#be185d"/>
-                            <!-- Sweet Little Smile -->
-                            <path d="M -3 -3.5 Q 0 -1 3 -3.5" fill="none" stroke="#9d174d" stroke-width="1.3" stroke-linecap="round"/>
-                        </g>
-                    `;
-                }
-
-                companionLayer.innerHTML = companionHtml;
-            }
+            requestAnimationFrame(refreshBoth);
         }
 
-        // --- Year of the Sheep Background Accessories & Scenes ---
+        // --- Customization Controls ---
+        function switchTab(tab) {
+            state.activeTab = tab;
+            playChime(587.33, 0.14, 0.08);
+
+            document.querySelectorAll('.tab-btn').forEach((btn) => {
+                btn.classList.remove('bg-amber-500', 'text-red-950', 'shadow-md');
+                btn.classList.add('bg-red-900/60', 'text-amber-200', 'hover:bg-red-800/80');
+            });
+
+            const activeBtn = document.getElementById(`tab-${tab}`);
+            if (activeBtn) {
+                activeBtn.classList.remove('bg-red-900/60', 'text-amber-200', 'hover:bg-red-800/80');
+                activeBtn.classList.add('bg-amber-500', 'text-red-950', 'shadow-md');
+            }
+
+            const opts = document.getElementById('options-container');
+            if (opts) opts.scrollTop = 0;
+
+            renderOptions();
+        }
+
+        function renderQuickColorSwitch() {
+            const bar = document.getElementById('quick-color-switch');
+            if (!bar) return;
+
+            bar.innerHTML = catalog.wool.map((w) => {
+                const isSelected = state.wool === w.id;
+                const label = state.lang === 'zh' ? w.nameZh : w.name;
+                const bgStyle = w.splitSwatch
+                    ? `background: linear-gradient(135deg, ${w.splitSwatch[0]} 50%, ${w.splitSwatch[1]} 50%);`
+                    : `background-color: ${w.wool};`;
+
+                return `
+                    <button type="button"
+                        onclick="selectItem('wool', '${w.id}')"
+                        title="${label}"
+                        aria-label="${label}"
+                        class="w-6 h-6 sm:w-7 sm:h-7 rounded-full shrink-0 transition active:scale-90 border-2 ${isSelected ? 'border-amber-300 ring-2 ring-amber-400/80 scale-110 shadow-md' : 'border-white/50 opacity-90 hover:opacity-100'}"
+                        style="${bgStyle}">
+                    </button>
+                `;
+            }).join('');
+        }
+
+        function selectItem(tab, id, type = '') {
+            if (tab === 'outfits') {
+                state.outfit = id;
+            } else if (tab === 'hats') {
+                if (type === 'eyewear') {
+                    state.eyewear = state.eyewear === id ? 'none' : id;
+                } else {
+                    state.hat = id;
+                    if (id === 'none') state.eyewear = 'none';
+                }
+            } else if (tab === 'emotions') {
+                state.emotion = id;
+            } else if (tab === 'props') {
+                state.prop = id;
+            } else if (tab === 'wool') {
+                state.wool = id;
+            } else if (tab === 'scene') {
+                state.scene = id;
+                customBannerGreeting = null;
+            } else if (tab === 'decor') {
+                const idx = state.decor.indexOf(id);
+                if (idx >= 0) {
+                    state.decor.splice(idx, 1);
+                } else {
+                    state.decor.push(id);
+                }
+            }
+
+            playChime(740, 0.14, 0.08);
+            renderSheep();
+            renderSceneDecorations();
+            renderQuickColorSwitch();
+            renderOptions();
+        }
+
+        function renderOptions() {
+            const container = document.getElementById('options-container');
+            if (!container) return;
+
+            const tab = state.activeTab;
+            const items = catalog[tab] || [];
+
+            container.innerHTML = items.map((item) => {
+                const label = state.lang === 'zh' ? item.nameZh : item.name;
+                let isSelected = false;
+                if (tab === 'outfits') isSelected = state.outfit === item.id;
+                else if (tab === 'hats') isSelected = item.type === 'eyewear' ? state.eyewear === item.id : state.hat === item.id;
+                else if (tab === 'emotions') isSelected = state.emotion === item.id;
+                else if (tab === 'props') isSelected = state.prop === item.id;
+                else if (tab === 'wool') isSelected = state.wool === item.id;
+                else if (tab === 'scene') isSelected = state.scene === item.id;
+                else if (tab === 'decor') isSelected = state.decor.includes(item.id);
+
+                let iconHtml = `<span class="text-xl sm:text-2xl leading-none">${item.icon || '✨'}</span>`;
+                if (tab === 'wool') {
+                    const bgStyle = item.splitSwatch
+                        ? `background: linear-gradient(135deg, ${item.splitSwatch[0]} 50%, ${item.splitSwatch[1]} 50%);`
+                        : `background-color: ${item.wool};`;
+                    iconHtml = `<span class="w-6 h-6 sm:w-7 sm:h-7 rounded-full border-2 border-amber-200/80 shadow-inner" style="${bgStyle}"></span>`;
+                }
+
+                const checkBadge = (tab === 'decor' && isSelected)
+                    ? `<span class="absolute top-1 right-1 w-4 h-4 rounded-full bg-red-900 text-amber-300 text-[10px] font-bold flex items-center justify-center">✓</span>`
+                    : '';
+
+                return `
+                    <button type="button"
+                        onclick="selectItem('${tab}', '${item.id}', '${item.type || ''}')"
+                        class="relative py-2 px-1 rounded-xl border transition active:scale-95 flex flex-col items-center justify-center gap-1 text-center ${
+                            isSelected
+                                ? 'bg-amber-400 text-red-950 border-white font-bold shadow-md'
+                                : 'bg-red-900/65 hover:bg-red-800/80 text-amber-100 border-amber-500/25 font-medium'
+                        }">
+                        ${checkBadge}
+                        ${iconHtml}
+                        <span class="text-[10px] sm:text-xs leading-tight truncate w-full px-0.5">${label}</span>
+                    </button>
+                `;
+            }).join('');
+
+            requestAnimationFrame(updateOptionsSlider);
+        }
+
+        // --- Render Background Scene & Accessories ---
         function renderSceneDecorations() {
             const stage = document.getElementById('stage-container');
             const sceneObj = catalog.scene.find(s => s.id === state.scene) || catalog.scene[0];
 
-            // Update Top Header Greeting Banner to Match Current Scene
+            if (stage) {
+                stage.className = `relative w-full max-w-md h-full max-h-[540px] rounded-3xl shadow-2xl border-2 sm:border-4 border-amber-400/50 overflow-hidden flex flex-col items-center justify-between px-2.5 py-2 sm:px-3 sm:py-3 gap-1 transition-all duration-500 bg-gradient-to-b ${sceneObj.classes}`;
+            }
+
             const greetingEl = document.getElementById('greeting-display');
             if (greetingEl) greetingEl.textContent = getCurrentSceneGreeting();
 
-            // Apply Scene Gradient Classes
-            if (stage) {
-                const allSceneClasses = catalog.scene.flatMap(s => s.classes.split(' '));
-                stage.classList.remove(...allSceneClasses);
-                stage.classList.add(...sceneObj.classes.split(' '));
-            }
-
-            // Toggle Hanging Lanterns
-            const showLanterns = state.decor.includes('lanterns');
+            const hasLanterns = state.decor.includes('lanterns');
             const lLeft = document.getElementById('lantern-left');
             const lRight = document.getElementById('lantern-right');
-            if (lLeft) lLeft.style.opacity = showLanterns ? '1' : '0';
-            if (lRight) lRight.style.opacity = showLanterns ? '1' : '0';
+            if (lLeft) lLeft.style.opacity = hasLanterns ? '1' : '0';
+            if (lRight) lRight.style.opacity = hasLanterns ? '1' : '0';
 
-            // Build Scene & Background Accessories SVG
             const svg = document.getElementById('scene-decorations');
             if (!svg) return;
+
             let html = '';
 
-            // Scene-specific subtle backdrops
-            if (state.scene === 'meadow') {
-                html += `
-                    <path d="M 0 365 Q 110 320 220 358 Q 320 390 400 345 L 400 480 L 0 480 Z" fill="rgba(22,163,74,0.45)"/>
-                    <path d="M 0 405 Q 150 365 280 398 Q 350 415 400 390 L 400 480 L 0 480 Z" fill="rgba(21,128,61,0.55)"/>
-                `;
-            } else if (state.scene === 'sunset' || state.scene === 'gold') {
-                html += `
-                    <path d="M 30 390 L 90 355 L 310 355 L 370 390 Z" fill="rgba(120,53,15,0.28)"/>
-                    <rect x="65" y="390" width="270" height="90" fill="rgba(120,53,15,0.2)"/>
-                `;
-            } else if (state.scene === 'jade') {
-                html += `
-                    <g stroke="rgba(167,243,208,0.28)" stroke-width="5" stroke-linecap="round">
-                        <line x1="36" y1="480" x2="48" y2="260"/>
-                        <line x1="364" y1="480" x2="352" y2="250"/>
-                    </g>
-                `;
-            }
-
-            // Toggleable: Night Sky (Moon & Stars)
+            // Night Sky Stars & Crescent Moon
             if (state.decor.includes('stars')) {
                 html += `
-                    <g opacity="0.75">
-                        <path d="M 332 72 A 22 22 0 1 1 312 104 A 17 17 0 1 0 332 72 Z" fill="#fef08a"/>
-                        <circle cx="72" cy="84" r="2.5" fill="#fef08a"/>
-                        <circle cx="122" cy="68" r="2" fill="#ffffff"/>
-                        <circle cx="272" cy="76" r="2.5" fill="#fef08a"/>
-                        <circle cx="356" cy="128" r="2" fill="#ffffff"/>
-                        <circle cx="52" cy="142" r="2" fill="#fef08a"/>
+                    <g opacity="0.85">
+                        <path d="M 332 76 A 20 20 0 1 1 312 96 A 15 15 0 1 0 332 76 Z" fill="#fef08a"/>
+                        <circle cx="72" cy="82" r="2.6" fill="#fef08a"/>
+                        <circle cx="118" cy="64" r="1.8" fill="#ffffff"/>
+                        <circle cx="280" cy="68" r="2.2" fill="#fef08a"/>
+                        <circle cx="352" cy="128" r="2.4" fill="#ffffff"/>
+                        <circle cx="52" cy="148" r="2" fill="#fde047"/>
+                        <path d="M 294 114 L 297 120 L 303 123 L 297 126 L 294 132 L 291 126 L 285 123 L 291 120 Z" fill="#fde047"/>
+                        <path d="M 94 118 L 96 123 L 101 125 L 96 127 L 94 132 L 92 127 L 87 125 L 92 123 Z" fill="#fef08a"/>
                     </g>
                 `;
             }
 
-            // Toggleable: Central 2027 Year of the Sheep Paper-Cut Medallion
-            if (state.decor.includes('medallion')) {
-                html += `
-                    <g transform="translate(200, 195)" opacity="0.24">
-                        <circle cx="0" cy="0" r="96" fill="none" stroke="#fde047" stroke-width="4" stroke-dasharray="10 6"/>
-                        <circle cx="0" cy="0" r="82" fill="rgba(253,224,71,0.14)" stroke="#fde047" stroke-width="2"/>
-                        <text x="0" y="-44" text-anchor="middle" font-size="16" font-weight="bold" fill="#fef08a" letter-spacing="3">2027</text>
-                        <text x="0" y="18" text-anchor="middle" font-size="56" font-weight="bold" fill="#fef08a">羊</text>
-                        <text x="0" y="56" text-anchor="middle" font-size="14" font-weight="bold" fill="#fef08a" letter-spacing="2">丁未羊年</text>
-                    </g>
-                `;
-            }
-
-            // Toggleable: Auspicious Clouds
+            // Auspicious Lucky Clouds
             if (state.decor.includes('clouds')) {
                 html += `
-                    <g fill="#fef08a" opacity="0.25">
-                        <path d="M 28 145 Q 42 130 58 140 Q 72 128 88 142 Q 100 142 100 152 Q 100 160 88 160 L 34 160 Q 22 160 22 152 Q 22 145 28 145 Z"/>
-                        <path d="M 296 156 Q 312 140 328 150 Q 344 138 360 152 Q 374 152 374 162 Q 374 170 360 170 L 302 170 Q 288 170 288 162 Q 288 156 296 156 Z"/>
-                        <path d="M 140 385 Q 160 370 182 380 Q 202 368 224 382 Q 242 382 242 394 L 136 394 Q 126 394 126 388 Z"/>
+                    <g fill="#fef3c7" opacity="0.28">
+                        <path d="M 26 154 Q 34 138 52 142 Q 64 128 84 140 Q 98 138 104 152 Q 106 164 90 164 L 34 164 Q 20 164 26 154 Z"/>
+                        <path d="M 296 178 Q 304 162 322 166 Q 336 152 356 164 Q 372 162 378 176 Q 380 188 362 188 L 306 188 Q 290 188 296 178 Z"/>
+                        <path d="M 40 368 Q 50 352 70 356 Q 86 344 108 356 Q 124 356 128 370 Q 128 380 112 380 L 48 380 Q 34 380 40 368 Z"/>
                     </g>
                 `;
             }
 
-            // Toggleable: Hanging Sheep-Year Couplets
-            if (state.decor.includes('couplets')) {
-                html += `
-                    <g opacity="0.88">
-                        <rect x="14" y="140" width="32" height="148" rx="4" fill="#991b1b" stroke="#fbbf24" stroke-width="2"/>
-                        <text x="30" y="172" text-anchor="middle" font-size="17" font-weight="bold" fill="#fde047">羊</text>
-                        <text x="30" y="202" text-anchor="middle" font-size="17" font-weight="bold" fill="#fde047">年</text>
-                        <text x="30" y="232" text-anchor="middle" font-size="17" font-weight="bold" fill="#fde047">大</text>
-                        <text x="30" y="262" text-anchor="middle" font-size="17" font-weight="bold" fill="#fde047">吉</text>
-
-                        <rect x="354" y="140" width="32" height="148" rx="4" fill="#991b1b" stroke="#fbbf24" stroke-width="2"/>
-                        <text x="370" y="172" text-anchor="middle" font-size="17" font-weight="bold" fill="#fde047">洋</text>
-                        <text x="370" y="202" text-anchor="middle" font-size="17" font-weight="bold" fill="#fde047">洋</text>
-                        <text x="370" y="232" text-anchor="middle" font-size="17" font-weight="bold" fill="#fde047">得</text>
-                        <text x="370" y="262" text-anchor="middle" font-size="17" font-weight="bold" fill="#fde047">意</text>
-                    </g>
-                `;
-            }
-
-            // Toggleable: Plum Blossoms
+            // Spring Blossoms
             if (state.decor.includes('blossoms')) {
                 html += `
-                    <g opacity="0.82">
-                        <path d="M 0 112 Q 55 102 96 132" fill="none" stroke="#78350f" stroke-width="4" stroke-linecap="round"/>
-                        <circle cx="48" cy="108" r="7" fill="#fda4af"/>
-                        <circle cx="48" cy="108" r="2.5" fill="#fde047"/>
-                        <circle cx="78" cy="120" r="8" fill="#f43f5e"/>
-                        <circle cx="78" cy="120" r="2.5" fill="#fde047"/>
-                        <circle cx="96" cy="132" r="6" fill="#fbcfe8"/>
-
-                        <path d="M 400 118 Q 345 108 304 138" fill="none" stroke="#78350f" stroke-width="4" stroke-linecap="round"/>
-                        <circle cx="352" cy="114" r="7" fill="#fda4af"/>
-                        <circle cx="352" cy="114" r="2.5" fill="#fde047"/>
-                        <circle cx="322" cy="126" r="8" fill="#f43f5e"/>
-                        <circle cx="322" cy="126" r="2.5" fill="#fde047"/>
+                    <g opacity="0.9">
+                        <path d="M 0 112 Q 46 126 92 108 M 56 118 Q 74 96 98 86" fill="none" stroke="#78350f" stroke-width="4" stroke-linecap="round"/>
+                        <path d="M 400 124 Q 350 136 308 112 M 348 128 Q 330 104 306 96" fill="none" stroke="#78350f" stroke-width="4" stroke-linecap="round"/>
+                        <g fill="#fbcfe8" stroke="#f472b6" stroke-width="1">
+                            <circle cx="52" cy="116" r="7"/><circle cx="76" cy="108" r="6"/><circle cx="94" cy="88" r="7"/>
+                            <circle cx="344" cy="126" r="7"/><circle cx="322" cy="116" r="6"/><circle cx="308" cy="96" r="7"/>
+                            <circle cx="132" cy="144" r="4"/><circle cx="272" cy="152" r="4"/><circle cx="64" cy="282" r="4"/>
+                        </g>
+                        <g fill="#fde047">
+                            <circle cx="52" cy="116" r="2.2"/><circle cx="76" cy="108" r="2"/><circle cx="94" cy="88" r="2.2"/>
+                            <circle cx="344" cy="126" r="2.2"/><circle cx="322" cy="116" r="2"/><circle cx="308" cy="96" r="2.2"/>
+                        </g>
                     </g>
                 `;
             }
 
-            // Toggleable: Floating Lucky Gold Coins
-            if (state.decor.includes('coins')) {
-                const coinCoords = [[68, 315], [332, 310], [82, 102], [318, 108]];
-                coinCoords.forEach(([cx, cy]) => {
-                    html += `
-                        <g transform="translate(${cx}, ${cy})" opacity="0.65">
-                            <circle cx="0" cy="0" r="12" fill="#f59e0b" stroke="#fef08a" stroke-width="2"/>
-                            <rect x="-4" y="-4" width="8" height="8" fill="#991b1b" stroke="#fef08a" stroke-width="1"/>
-                        </g>
-                    `;
-                });
+            // Year of the Sheep Crest / Paper-Cut Medallion
+            if (state.decor.includes('medallion')) {
+                html += `
+                    <g opacity="0.24" transform="translate(200, 232)">
+                        <circle cx="0" cy="0" r="118" fill="none" stroke="#fde047" stroke-width="4" stroke-dasharray="10 6"/>
+                        <circle cx="0" cy="0" r="102" fill="#991b1b" stroke="#fbbf24" stroke-width="3"/>
+                        <circle cx="0" cy="0" r="88" fill="none" stroke="#fef08a" stroke-width="1.5" stroke-dasharray="5 5"/>
+                        <text x="0" y="34" text-anchor="middle" font-size="96" fill="#fde047" class="chinese-font" font-weight="bold">羊</text>
+                    </g>
+                `;
             }
 
-            // Toggleable: Background Gold Ingots (Yuanbao)
+            // Festive Vertical Couplets
+            if (state.decor.includes('couplets')) {
+                html += `
+                    <g opacity="0.92">
+                        <!-- Left Couplet -->
+                        <rect x="14" y="138" width="32" height="148" rx="6" fill="#991b1b" stroke="#fbbf24" stroke-width="2.5"/>
+                        <text x="30" y="170" text-anchor="middle" font-size="20" fill="#fde047" class="chinese-font" font-weight="bold">羊</text>
+                        <text x="30" y="202" text-anchor="middle" font-size="20" fill="#fde047" class="chinese-font" font-weight="bold">年</text>
+                        <text x="30" y="234" text-anchor="middle" font-size="20" fill="#fde047" class="chinese-font" font-weight="bold">大</text>
+                        <text x="30" y="266" text-anchor="middle" font-size="20" fill="#fde047" class="chinese-font" font-weight="bold">吉</text>
+
+                        <!-- Right Couplet -->
+                        <rect x="354" y="138" width="32" height="148" rx="6" fill="#991b1b" stroke="#fbbf24" stroke-width="2.5"/>
+                        <text x="370" y="170" text-anchor="middle" font-size="20" fill="#fde047" class="chinese-font" font-weight="bold">财</text>
+                        <text x="370" y="202" text-anchor="middle" font-size="20" fill="#fde047" class="chinese-font" font-weight="bold">源</text>
+                        <text x="370" y="234" text-anchor="middle" font-size="20" fill="#fde047" class="chinese-font" font-weight="bold">广</text>
+                        <text x="370" y="266" text-anchor="middle" font-size="20" fill="#fde047" class="chinese-font" font-weight="bold">进</text>
+                    </g>
+                `;
+            }
+
+            // Floating Gold Fortune Coins
+            if (state.decor.includes('coins')) {
+                const coinPositions = [
+                    { x: 74, y: 196, r: 14 },
+                    { x: 326, y: 204, r: 14 },
+                    { x: 86, y: 318, r: 12 },
+                    { x: 316, y: 312, r: 12 }
+                ];
+                html += `<g opacity="0.82">`;
+                coinPositions.forEach((c) => {
+                    html += `
+                        <circle cx="${c.x}" cy="${c.y}" r="${c.r}" fill="#facc15" stroke="#b45309" stroke-width="2"/>
+                        <circle cx="${c.x}" cy="${c.y}" r="${c.r - 4}" fill="none" stroke="#fef08a" stroke-width="1"/>
+                        <rect x="${c.x - 4}" y="${c.y - 4}" width="8" height="8" fill="#991b1b" stroke="#b45309" stroke-width="1"/>
+                    `;
+                });
+                html += `</g>`;
+            }
+
+            // Bottom Corner Gold Ingots
             if (state.decor.includes('ingots')) {
                 html += `
-                    <g transform="translate(56, 378) scale(0.85)" opacity="0.85">
-                        <path d="M -22 -2 Q 0 6 22 -2 L 16 12 Q 0 18 -16 12 Z" fill="#f59e0b" stroke="#fef08a" stroke-width="2"/>
-                        <ellipse cx="0" cy="-2" rx="12" ry="6" fill="#fde047" stroke="#d97706" stroke-width="1.5"/>
-                    </g>
-                    <g transform="translate(344, 378) scale(0.85)" opacity="0.85">
-                        <path d="M -22 -2 Q 0 6 22 -2 L 16 12 Q 0 18 -16 12 Z" fill="#f59e0b" stroke="#fef08a" stroke-width="2"/>
-                        <ellipse cx="0" cy="-2" rx="12" ry="6" fill="#fde047" stroke="#d97706" stroke-width="1.5"/>
+                    <g opacity="0.9">
+                        <g transform="translate(24, 386) scale(0.85)">
+                            <path d="M 8 24 Q 34 40 60 24 L 54 10 Q 34 20 14 10 Z" fill="#facc15" stroke="#b45309" stroke-width="2"/>
+                            <ellipse cx="34" cy="12" rx="15" ry="8" fill="#fef08a" stroke="#d97706" stroke-width="1.5"/>
+                        </g>
+                        <g transform="translate(316, 386) scale(0.85)">
+                            <path d="M 8 24 Q 34 40 60 24 L 54 10 Q 34 20 14 10 Z" fill="#facc15" stroke="#b45309" stroke-width="2"/>
+                            <ellipse cx="34" cy="12" rx="15" ry="8" fill="#fef08a" stroke="#d97706" stroke-width="1.5"/>
+                        </g>
                     </g>
                 `;
             }
@@ -2236,157 +1635,586 @@
             svg.innerHTML = html;
         }
 
-        // --- Red Packet Interactive RM Pop-Up & Dropping Yuanbao Rain ---
-        const luckyRMAmounts = [
-            'RM 8.88', 'RM 18.88', 'RM 28.88', 'RM 68.88',
-            'RM 88.88', 'RM 168.88', 'RM 188.88', 'RM 388.88',
-            'RM 688.88', 'RM 888.88'
-        ];
+        // --- Render Customized Sheep SVG ---
+        function renderSheep() {
+            const woolTheme = catalog.wool.find(w => w.id === state.wool) || catalog.wool[0];
 
-        function tapRedPacket(event) {
+            // 1. Wool, Face, Ears, Legs, Horns Colors
+            const woolBody = document.getElementById('sheep-wool');
+            const headWool = document.getElementById('head-wool');
+            const faceEl = document.getElementById('sheep-face');
+            const earL = document.getElementById('sheep-ear-l');
+            const earR = document.getElementById('sheep-ear-r');
+            const legL = document.getElementById('sheep-leg-l');
+            const legR = document.getElementById('sheep-leg-r');
+            const horns = document.getElementById('sheep-horns');
+
+            if (woolBody) {
+                woolBody.setAttribute('fill', woolTheme.wool);
+                woolBody.setAttribute('stroke', woolTheme.stroke);
+            }
+            if (headWool) {
+                headWool.setAttribute('fill', woolTheme.wool);
+                headWool.setAttribute('stroke', woolTheme.stroke);
+            }
+            if (faceEl) {
+                faceEl.setAttribute('fill', woolTheme.face);
+                faceEl.setAttribute('stroke', woolTheme.ear);
+            }
+            if (earL) earL.setAttribute('fill', woolTheme.ear);
+            if (earR) earR.setAttribute('fill', woolTheme.ear);
+            if (legL) legL.setAttribute('fill', woolTheme.leg);
+            if (legR) legR.setAttribute('fill', woolTheme.leg);
+            if (horns) horns.setAttribute('stroke', woolTheme.horn);
+
+            // 2. Emotions (Eyes & Mouth)
+            const eyesEl = document.getElementById('sheep-eyes');
+            const mouthEl = document.getElementById('sheep-mouth-group');
+            const isDarkFace = state.wool === 'classic';
+            const lineStroke = isDarkFace ? '#f8fafc' : '#18181b';
+            const mouthStroke = isDarkFace ? '#fef08a' : '#78350f';
+
+            let eyesHtml = `
+                <circle cx="132" cy="118" r="6.5" fill="${lineStroke}"/>
+                <circle cx="134" cy="116" r="2.2" fill="${isDarkFace ? '#18181b' : '#ffffff'}"/>
+                <circle cx="168" cy="118" r="6.5" fill="${lineStroke}"/>
+                <circle cx="170" cy="116" r="2.2" fill="${isDarkFace ? '#18181b' : '#ffffff'}"/>
+            `;
+            let mouthHtml = `<path d="M 141 139 Q 150 147 159 139" fill="none" stroke="${mouthStroke}" stroke-width="2.5" stroke-linecap="round"/>`;
+
+            if (state.emotion === 'laughing') {
+                eyesHtml = `
+                    <path d="M 124 120 Q 132 110 140 120" fill="none" stroke="${lineStroke}" stroke-width="3.2" stroke-linecap="round"/>
+                    <path d="M 160 120 Q 168 110 176 120" fill="none" stroke="${lineStroke}" stroke-width="3.2" stroke-linecap="round"/>
+                `;
+                mouthHtml = `
+                    <path d="M 139 138 Q 150 153 161 138 Z" fill="#f43f5e" stroke="${mouthStroke}" stroke-width="2" stroke-linejoin="round"/>
+                `;
+            } else if (state.emotion === 'wink') {
+                eyesHtml = `
+                    <circle cx="132" cy="118" r="6.5" fill="${lineStroke}"/>
+                    <circle cx="134" cy="116" r="2.2" fill="${isDarkFace ? '#18181b' : '#ffffff'}"/>
+                    <path d="M 160 119 Q 168 111 176 119" fill="none" stroke="${lineStroke}" stroke-width="3.2" stroke-linecap="round"/>
+                `;
+                mouthHtml = `<path d="M 141 139 Q 150 148 160 138" fill="none" stroke="${mouthStroke}" stroke-width="2.6" stroke-linecap="round"/>`;
+            } else if (state.emotion === 'starry') {
+                eyesHtml = `
+                    <path d="M 132 109 L 134.5 115 L 141 115.5 L 136 119.5 L 137.5 126 L 132 122.5 L 126.5 126 L 128 119.5 L 123 115.5 L 129.5 115 Z" fill="#facc15" stroke="#b45309" stroke-width="1"/>
+                    <path d="M 168 109 L 170.5 115 L 177 115.5 L 172 119.5 L 173.5 126 L 168 122.5 L 162.5 126 L 164 119.5 L 159 115.5 L 165.5 115 Z" fill="#facc15" stroke="#b45309" stroke-width="1"/>
+                `;
+                mouthHtml = `<ellipse cx="150" cy="142" rx="6" ry="5" fill="#f43f5e" stroke="${mouthStroke}" stroke-width="2"/>`;
+            } else if (state.emotion === 'love') {
+                eyesHtml = `
+                    <path d="M 132 125 C 122 118 124 110 132 115 C 140 110 142 118 132 125 Z" fill="#f43f5e"/>
+                    <path d="M 168 125 C 158 118 160 110 168 115 C 176 110 178 118 168 125 Z" fill="#f43f5e"/>
+                `;
+                mouthHtml = `<path d="M 140 139 Q 150 149 160 139" fill="none" stroke="${mouthStroke}" stroke-width="2.6" stroke-linecap="round"/>`;
+            } else if (state.emotion === 'rich') {
+                eyesHtml = `
+                    <circle cx="132" cy="118" r="8.5" fill="#facc15" stroke="#b45309" stroke-width="1.5"/>
+                    <text x="132" y="122" text-anchor="middle" font-size="12" font-weight="bold" fill="#991b1b">$</text>
+                    <circle cx="168" cy="118" r="8.5" fill="#facc15" stroke="#b45309" stroke-width="1.5"/>
+                    <text x="168" y="122" text-anchor="middle" font-size="12" font-weight="bold" fill="#991b1b">$</text>
+                `;
+                mouthHtml = `<path d="M 139 138 Q 150 150 161 138" fill="none" stroke="${mouthStroke}" stroke-width="2.8" stroke-linecap="round"/>`;
+            } else if (state.emotion === 'sleepy') {
+                eyesHtml = `
+                    <path d="M 124 118 Q 132 124 140 118" fill="none" stroke="${lineStroke}" stroke-width="3" stroke-linecap="round"/>
+                    <path d="M 160 118 Q 168 124 176 118" fill="none" stroke="${lineStroke}" stroke-width="3" stroke-linecap="round"/>
+                `;
+                mouthHtml = `<circle cx="150" cy="142" r="3.5" fill="none" stroke="${mouthStroke}" stroke-width="2.2"/>`;
+            } else if (state.emotion === 'cheeky') {
+                eyesHtml = `
+                    <circle cx="132" cy="118" r="6.5" fill="${lineStroke}"/>
+                    <circle cx="134" cy="116" r="2.2" fill="${isDarkFace ? '#18181b' : '#ffffff'}"/>
+                    <path d="M 160 118 L 175 114 M 160 118 L 175 122" fill="none" stroke="${lineStroke}" stroke-width="2.8" stroke-linecap="round"/>
+                `;
+                mouthHtml = `
+                    <path d="M 140 138 Q 150 146 160 138" fill="none" stroke="${mouthStroke}" stroke-width="2.5" stroke-linecap="round"/>
+                    <path d="M 146 141 Q 150 153 156 141 Z" fill="#fb7185" stroke="#e11d48" stroke-width="1.2"/>
+                `;
+            }
+
+            if (eyesEl) eyesEl.innerHTML = eyesHtml;
+            if (mouthEl) mouthEl.innerHTML = mouthHtml;
+
+            // 3. Outfits Layer (12 Styles)
+            const outfitEl = document.getElementById('layer-outfit');
+            let outfitHtml = '';
+            if (state.outfit === 'tang_red') {
+                outfitHtml = `
+                    <path d="M 102 154 Q 150 172 198 154 L 210 228 Q 150 248 90 228 Z" fill="#dc2626" stroke="#fbbf24" stroke-width="3"/>
+                    <path d="M 122 156 Q 150 174 178 156 L 174 166 Q 150 182 126 166 Z" fill="#991b1b" stroke="#fbbf24" stroke-width="2"/>
+                    <line x1="150" y1="168" x2="150" y2="238" stroke="#fbbf24" stroke-width="2.5"/>
+                    <path d="M 138 184 L 162 184 M 138 202 L 162 202 M 138 220 L 162 220" stroke="#fde047" stroke-width="3" stroke-linecap="round"/>
+                    <circle cx="150" cy="184" r="3" fill="#fde047"/><circle cx="150" cy="202" r="3" fill="#fde047"/><circle cx="150" cy="220" r="3" fill="#fde047"/>
+                `;
+            } else if (state.outfit === 'qipao') {
+                outfitHtml = `
+                    <path d="M 104 154 Q 150 170 196 154 L 206 230 Q 150 250 94 230 Z" fill="#f59e0b" stroke="#fef08a" stroke-width="3"/>
+                    <path d="M 124 156 Q 150 174 176 156 L 188 184 L 178 232" fill="none" stroke="#dc2626" stroke-width="3.5" stroke-linecap="round"/>
+                    <circle cx="164" cy="168" r="3" fill="#dc2626"/><circle cx="176" cy="176" r="3" fill="#dc2626"/>
+                    <circle cx="132" cy="202" r="10" fill="#dc2626" opacity="0.85"/>
+                    <circle cx="132" cy="202" r="4" fill="#fde047"/>
+                    <circle cx="168" cy="212" r="8" fill="#dc2626" opacity="0.85"/>
+                    <circle cx="168" cy="212" r="3" fill="#fde047"/>
+                `;
+            } else if (state.outfit === 'wealth') {
+                outfitHtml = `
+                    <path d="M 96 152 Q 150 172 204 152 L 216 234 Q 150 254 84 234 Z" fill="#b91c1c" stroke="#facc15" stroke-width="3.5"/>
+                    <rect x="96" y="196" width="108" height="14" rx="5" fill="#facc15" stroke="#92400e" stroke-width="2"/>
+                    <rect x="139" y="192" width="22" height="22" rx="4" fill="#10b981" stroke="#fef08a" stroke-width="2.5"/>
+                    <circle cx="150" cy="174" r="12" fill="#facc15" stroke="#92400e" stroke-width="1.5"/>
+                    <text x="150" y="179" text-anchor="middle" font-size="14" font-weight="bold" fill="#991b1b" class="chinese-font">财</text>
+                `;
+            } else if (state.outfit === 'imperial') {
+                outfitHtml = `
+                    <path d="M 96 152 Q 150 172 204 152 L 216 234 Q 150 256 84 234 Z" fill="#eab308" stroke="#b45309" stroke-width="3"/>
+                    <path d="M 118 156 L 150 184 L 182 156" fill="none" stroke="#991b1b" stroke-width="6" stroke-linecap="round"/>
+                    <path d="M 94 222 Q 122 212 150 222 Q 178 212 206 222 L 210 234 Q 150 252 90 234 Z" fill="#0284c7" stroke="#fef08a" stroke-width="2"/>
+                    <circle cx="150" cy="200" r="14" fill="#dc2626" stroke="#fef08a" stroke-width="2"/>
+                    <text x="150" y="206" text-anchor="middle" font-size="15" font-weight="bold" fill="#fde047" class="chinese-font">福</text>
+                `;
+            } else if (state.outfit === 'hanfu') {
+                outfitHtml = `
+                    <path d="M 98 154 Q 150 170 202 154 L 214 232 Q 150 252 86 232 Z" fill="#fce7f3" stroke="#f472b6" stroke-width="3"/>
+                    <path d="M 116 154 L 166 198 L 194 158" fill="none" stroke="#ec4899" stroke-width="6" stroke-linecap="round" stroke-linejoin="round"/>
+                    <rect x="98" y="194" width="104" height="12" rx="4" fill="#db2777"/>
+                    <path d="M 142 206 L 134 236 M 158 206 L 166 236" stroke="#f472b6" stroke-width="5" stroke-linecap="round"/>
+                    <circle cx="150" cy="200" r="7" fill="#fde047" stroke="#db2777" stroke-width="2"/>
+                `;
+            } else if (state.outfit === 'lion_vest') {
+                outfitHtml = `
+                    <path d="M 102 154 Q 150 170 198 154 L 208 228 Q 150 246 92 228 Z" fill="#ea580c" stroke="#fde047" stroke-width="3"/>
+                    <path d="M 96 224 Q 108 236 120 224 Q 135 238 150 226 Q 165 238 180 224 Q 192 236 204 224" fill="none" stroke="#ffffff" stroke-width="8" stroke-linecap="round"/>
+                    <circle cx="150" cy="186" r="14" fill="#facc15" stroke="#991b1b" stroke-width="2.5"/>
+                    <text x="150" y="192" text-anchor="middle" font-size="14" font-weight="bold" fill="#991b1b" class="chinese-font">旺</text>
+                `;
+            } else if (state.outfit === 'jade_tang') {
+                outfitHtml = `
+                    <path d="M 102 154 Q 150 172 198 154 L 210 228 Q 150 248 90 228 Z" fill="#059669" stroke="#fde047" stroke-width="3"/>
+                    <path d="M 122 156 Q 150 174 178 156 L 174 166 Q 150 182 126 166 Z" fill="#065f46" stroke="#fde047" stroke-width="2"/>
+                    <line x1="150" y1="168" x2="150" y2="238" stroke="#fde047" stroke-width="2.5"/>
+                    <path d="M 138 184 L 162 184 M 138 202 L 162 202 M 138 220 L 162 220" stroke="#fef08a" stroke-width="3" stroke-linecap="round"/>
+                `;
+            } else if (state.outfit === 'hoodie') {
+                outfitHtml = `
+                    <path d="M 98 154 Q 150 172 202 154 L 212 228 Q 150 246 88 228 Z" fill="#e11d48" stroke="#fbbf24" stroke-width="3"/>
+                    <path d="M 134 166 L 134 190 M 166 166 L 166 190" stroke="#fef08a" stroke-width="3" stroke-linecap="round"/>
+                    <circle cx="134" cy="192" r="3" fill="#fde047"/><circle cx="166" cy="192" r="3" fill="#fde047"/>
+                    <path d="M 120 208 L 180 208 L 174 232 L 126 232 Z" fill="#be123c" stroke="#fda4af" stroke-width="2" stroke-linejoin="round"/>
+                    <text x="150" y="198" text-anchor="middle" font-size="14" font-weight="bold" fill="#fde047">2027</text>
+                `;
+            } else if (state.outfit === 'tuxedo') {
+                outfitHtml = `
+                    <path d="M 100 154 Q 150 170 200 154 L 210 230 Q 150 248 90 230 Z" fill="#18181b" stroke="#facc15" stroke-width="2.5"/>
+                    <polygon points="130,158 170,158 150,214" fill="#ffffff"/>
+                    <polygon points="136,164 150,172 136,180" fill="#dc2626"/>
+                    <polygon points="164,164 150,172 164,180" fill="#dc2626"/>
+                    <circle cx="150" cy="172" r="4" fill="#fbbf24"/>
+                    <circle cx="150" cy="192" r="2.5" fill="#18181b"/><circle cx="150" cy="204" r="2.5" fill="#18181b"/>
+                `;
+            } else if (state.outfit === 'scarf') {
+                outfitHtml = `
+                    <path d="M 106 154 Q 150 178 194 154 Q 198 168 190 176 Q 150 198 110 176 Q 102 168 106 154 Z" fill="#dc2626" stroke="#fbbf24" stroke-width="2.5"/>
+                    <path d="M 162 174 L 186 174 L 194 222 L 166 226 Z" fill="#b91c1c" stroke="#fbbf24" stroke-width="2.5" stroke-linejoin="round"/>
+                    <line x1="170" y1="226" x2="170" y2="236" stroke="#fde047" stroke-width="2.5"/>
+                    <line x1="179" y1="225" x2="180" y2="236" stroke="#fde047" stroke-width="2.5"/>
+                    <line x1="188" y1="223" x2="190" y2="234" stroke="#fde047" stroke-width="2.5"/>
+                `;
+            } else if (state.outfit === 'sweater') {
+                outfitHtml = `
+                    <path d="M 100 154 Q 150 172 200 154 L 210 228 Q 150 246 90 228 Z" fill="#b91c1c" stroke="#fef3c7" stroke-width="3"/>
+                    <path d="M 100 182 L 114 172 L 128 182 L 142 172 L 156 182 L 170 172 L 184 182 L 198 172" fill="none" stroke="#fde047" stroke-width="3.5" stroke-linejoin="round"/>
+                    <path d="M 96 208 L 110 198 L 124 208 L 138 198 L 152 208 L 166 198 L 180 208 L 194 198 L 204 206" fill="none" stroke="#fef3c7" stroke-width="3" stroke-linejoin="round"/>
+                `;
+            }
+            if (outfitEl) outfitEl.innerHTML = outfitHtml;
+
+            // 4. Hats Layer
+            const hatEl = document.getElementById('layer-hat');
+            let hatHtml = '';
+            if (state.hat === 'mandarin') {
+                hatHtml = `
+                    <path d="M 110 78 Q 150 42 190 78 Z" fill="#dc2626" stroke="#fbbf24" stroke-width="2.5"/>
+                    <rect x="108" y="74" width="84" height="10" rx="5" fill="#991b1b" stroke="#fbbf24" stroke-width="2"/>
+                    <circle cx="150" cy="54" r="7" fill="#facc15" stroke="#b45309" stroke-width="1.5"/>
+                    <rect x="143" y="64" width="14" height="10" rx="2" fill="#10b981" stroke="#fef08a" stroke-width="1.5"/>
+                `;
+            } else if (state.hat === 'lion') {
+                hatHtml = `
+                    <path d="M 104 82 Q 150 28 196 82 Z" fill="#ef4444" stroke="#facc15" stroke-width="3"/>
+                    <circle cx="122" cy="54" r="10" fill="#fde047" stroke="#b91c1c" stroke-width="2"/>
+                    <circle cx="178" cy="54" r="10" fill="#fde047" stroke="#b91c1c" stroke-width="2"/>
+                    <circle cx="150" cy="40" r="8" fill="#ffffff" stroke="#facc15" stroke-width="2"/>
+                    <circle cx="134" cy="70" r="7" fill="#ffffff"/><circle cx="134" cy="70" r="3.5" fill="#18181b"/>
+                    <circle cx="166" cy="70" r="7" fill="#ffffff"/><circle cx="166" cy="70" r="3.5" fill="#18181b"/>
+                    <path d="M 104 82 Q 118 90 132 82 Q 150 92 168 82 Q 182 90 196 82" fill="none" stroke="#ffffff" stroke-width="6" stroke-linecap="round"/>
+                `;
+            } else if (state.hat === 'wealth_hat') {
+                hatHtml = `
+                    <rect x="114" y="48" width="72" height="32" rx="12" fill="#b91c1c" stroke="#facc15" stroke-width="2.5"/>
+                    <ellipse cx="94" cy="64" rx="20" ry="8" fill="#dc2626" stroke="#facc15" stroke-width="2.5"/>
+                    <ellipse cx="206" cy="64" rx="20" ry="8" fill="#dc2626" stroke="#facc15" stroke-width="2.5"/>
+                    <circle cx="150" cy="64" r="11" fill="#facc15" stroke="#92400e" stroke-width="1.5"/>
+                    <text x="150" y="69" text-anchor="middle" font-size="13" font-weight="bold" fill="#991b1b" class="chinese-font">财</text>
+                `;
+            } else if (state.hat === 'emperor') {
+                hatHtml = `
+                    <path d="M 114 78 L 118 46 L 136 62 L 150 38 L 164 62 L 182 46 L 186 78 Z" fill="#facc15" stroke="#b45309" stroke-width="2.5" stroke-linejoin="round"/>
+                    <circle cx="150" cy="66" r="5" fill="#dc2626"/>
+                    <circle cx="128" cy="68" r="3.5" fill="#10b981"/>
+                    <circle cx="172" cy="68" r="3.5" fill="#10b981"/>
+                `;
+            } else if (state.hat === 'bow') {
+                hatHtml = `
+                    <path d="M 150 66 C 130 46 112 58 118 74 C 124 84 142 78 150 66 Z" fill="#f43f5e" stroke="#fef08a" stroke-width="2"/>
+                    <path d="M 150 66 C 170 46 188 58 182 74 C 176 84 158 78 150 66 Z" fill="#f43f5e" stroke="#fef08a" stroke-width="2"/>
+                    <circle cx="150" cy="66" r="8" fill="#facc15" stroke="#be123c" stroke-width="2"/>
+                `;
+            }
+            if (hatEl) hatEl.innerHTML = hatHtml;
+
+            // 5. Eyewear Layer
+            const eyeLayer = document.getElementById('layer-eyewear');
+            let eyeHtml = '';
+            if (state.eyewear === 'glasses') {
+                eyeHtml = `
+                    <rect x="114" y="108" width="32" height="20" rx="6" fill="#18181b" stroke="#facc15" stroke-width="2.5"/>
+                    <rect x="154" y="108" width="32" height="20" rx="6" fill="#18181b" stroke="#facc15" stroke-width="2.5"/>
+                    <line x1="146" y1="116" x2="154" y2="116" stroke="#facc15" stroke-width="3"/>
+                    <line x1="120" y1="113" x2="128" y2="113" stroke="#ffffff" stroke-width="2" opacity="0.6" stroke-linecap="round"/>
+                    <line x1="160" y1="113" x2="168" y2="113" stroke="#ffffff" stroke-width="2" opacity="0.6" stroke-linecap="round"/>
+                `;
+            } else if (state.eyewear === 'round_glasses') {
+                eyeHtml = `
+                    <circle cx="132" cy="118" r="13" fill="rgba(255,255,255,0.22)" stroke="#f59e0b" stroke-width="2.8"/>
+                    <circle cx="168" cy="118" r="13" fill="rgba(255,255,255,0.22)" stroke="#f59e0b" stroke-width="2.8"/>
+                    <line x1="145" y1="118" x2="155" y2="118" stroke="#f59e0b" stroke-width="2.8"/>
+                `;
+            }
+            if (eyeLayer) eyeLayer.innerHTML = eyeHtml;
+
+            // 6. Held Props Layer (Red Packet is Interactive!)
+            const propEl = document.getElementById('layer-prop');
+            let propHtml = '';
+            if (state.prop === 'hongbao') {
+                propHtml = `
+                    <g onclick="triggerRedPacket(event)" class="cursor-pointer" transform="translate(184, 174) rotate(-10)">
+                        <rect x="0" y="0" width="44" height="60" rx="7" fill="#dc2626" stroke="#facc15" stroke-width="3"/>
+                        <path d="M 0 14 Q 22 30 44 14" fill="none" stroke="#facc15" stroke-width="2.5"/>
+                        <circle cx="22" cy="24" r="11" fill="#facc15" stroke="#b45309" stroke-width="1.5"/>
+                        <text x="22" y="29" text-anchor="middle" font-size="14" font-weight="bold" fill="#991b1b" class="chinese-font">福</text>
+                    </g>
+                `;
+            } else if (state.prop === 'oranges') {
+                propHtml = `
+                    <g transform="translate(182, 186)">
+                        <circle cx="14" cy="26" r="16" fill="#f97316" stroke="#c2410c" stroke-width="2"/>
+                        <circle cx="34" cy="30" r="15" fill="#fb923c" stroke="#c2410c" stroke-width="2"/>
+                        <path d="M 14 10 Q 22 2 28 10 Q 20 14 14 10 Z" fill="#16a34a"/>
+                        <path d="M 34 15 Q 42 7 48 15 Q 40 19 34 15 Z" fill="#16a34a"/>
+                    </g>
+                `;
+            } else if (state.prop === 'ingot') {
+                propHtml = `
+                    <g transform="translate(178, 192)">
+                        <path d="M 2 22 Q 28 42 54 22 L 48 6 Q 28 18 8 6 Z" fill="#facc15" stroke="#b45309" stroke-width="2.5"/>
+                        <ellipse cx="28" cy="9" rx="15" ry="9" fill="#fef08a" stroke="#d97706" stroke-width="2"/>
+                    </g>
+                `;
+            } else if (state.prop === 'firecracker') {
+                propHtml = `
+                    <g transform="translate(196, 162) rotate(8)">
+                        <line x1="16" y1="0" x2="16" y2="74" stroke="#facc15" stroke-width="3"/>
+                        <rect x="4" y="10" width="24" height="11" rx="3" fill="#dc2626" stroke="#fde047" stroke-width="1.5"/>
+                        <rect x="4" y="26" width="24" height="11" rx="3" fill="#dc2626" stroke="#fde047" stroke-width="1.5"/>
+                        <rect x="4" y="42" width="24" height="11" rx="3" fill="#dc2626" stroke="#fde047" stroke-width="1.5"/>
+                        <rect x="4" y="58" width="24" height="11" rx="3" fill="#dc2626" stroke="#fde047" stroke-width="1.5"/>
+                        <circle cx="16" cy="76" r="5" fill="#fde047"/>
+                    </g>
+                `;
+            } else if (state.prop === 'scroll') {
+                propHtml = `
+                    <g transform="translate(186, 168)">
+                        <rect x="4" y="6" width="38" height="68" rx="3" fill="#dc2626" stroke="#facc15" stroke-width="2.5"/>
+                        <rect x="0" y="2" width="46" height="8" rx="3" fill="#f59e0b" stroke="#92400e" stroke-width="1.5"/>
+                        <rect x="0" y="70" width="46" height="8" rx="3" fill="#f59e0b" stroke="#92400e" stroke-width="1.5"/>
+                        <text x="23" y="34" text-anchor="middle" font-size="18" font-weight="bold" fill="#fde047" class="chinese-font">大</text>
+                        <text x="23" y="58" text-anchor="middle" font-size="18" font-weight="bold" fill="#fde047" class="chinese-font">吉</text>
+                    </g>
+                `;
+            } else if (state.prop === 'fan') {
+                propHtml = `
+                    <g transform="translate(178, 174) rotate(-8)">
+                        <circle cx="28" cy="28" r="24" fill="#fef3c7" stroke="#dc2626" stroke-width="3.5"/>
+                        <line x1="28" y1="52" x2="28" y2="72" stroke="#b45309" stroke-width="4" stroke-linecap="round"/>
+                        <circle cx="22" cy="24" r="6" fill="#f43f5e" opacity="0.85"/>
+                        <circle cx="34" cy="28" r="5" fill="#fb7185" opacity="0.85"/>
+                        <text x="28" y="36" text-anchor="middle" font-size="14" font-weight="bold" fill="#b91c1c" class="chinese-font">春</text>
+                    </g>
+                `;
+            }
+            if (propEl) propEl.innerHTML = propHtml;
+
+            // 7. Cute Companions Layer (Baby Sheep, Hello Kitty, Cute Cat, Cute Pig)
+            const compEl = document.getElementById('layer-companion');
+            let compHtml = '';
+
+            if (state.decor.includes('baby_sheep')) {
+                compHtml += `
+                    <g onclick="petCompanion(event, 'baby_sheep')" class="cursor-pointer" transform="translate(36, 224) scale(0.76)">
+                        <ellipse cx="40" cy="86" rx="28" ry="6" fill="rgba(0,0,0,0.2)"/>
+                        <rect x="24" y="60" width="8" height="22" rx="4" fill="#e7d3c5"/>
+                        <rect x="48" y="60" width="8" height="22" rx="4" fill="#e7d3c5"/>
+                        <g fill="#ffffff" stroke="#e2e8f0" stroke-width="2.5">
+                            <circle cx="40" cy="50" r="24"/>
+                            <circle cx="20" cy="48" r="12"/>
+                            <circle cx="60" cy="48" r="12"/>
+                            <circle cx="28" cy="64" r="12"/>
+                            <circle cx="52" cy="64" r="12"/>
+                        </g>
+                        <g fill="#ffffff">
+                            <circle cx="40" cy="50" r="23"/>
+                            <circle cx="20" cy="48" r="11"/>
+                            <circle cx="60" cy="48" r="11"/>
+                        </g>
+                        <ellipse cx="18" cy="30" rx="9" ry="5" transform="rotate(-25 18 30)" fill="#f3dfd0"/>
+                        <ellipse cx="62" cy="30" rx="9" ry="5" transform="rotate(25 62 30)" fill="#f3dfd0"/>
+                        <rect x="22" y="18" width="36" height="34" rx="18" fill="#fff1e6" stroke="#e7d3c5" stroke-width="1.5"/>
+                        <circle cx="32" cy="18" r="9" fill="#ffffff"/>
+                        <circle cx="40" cy="15" r="10" fill="#ffffff"/>
+                        <circle cx="48" cy="18" r="9" fill="#ffffff"/>
+                        <circle cx="32" cy="34" r="3" fill="#18181b"/>
+                        <circle cx="48" cy="34" r="3" fill="#18181b"/>
+                        <ellipse cx="27" cy="39" rx="3.5" ry="2" fill="#fb7185" opacity="0.7"/>
+                        <ellipse cx="53" cy="39" rx="3.5" ry="2" fill="#fb7185" opacity="0.7"/>
+                        <path d="M 36 42 Q 40 46 44 42" fill="none" stroke="#78350f" stroke-width="2" stroke-linecap="round"/>
+                        <path d="M 28 53 Q 40 60 52 53" fill="none" stroke="#dc2626" stroke-width="4" stroke-linecap="round"/>
+                        <circle cx="40" cy="59" r="4" fill="#facc15" stroke="#b45309" stroke-width="1"/>
+                    </g>
+                `;
+            }
+
+            if (state.decor.includes('kitty')) {
+                compHtml += `
+                    <g onclick="petCompanion(event, 'kitty')" class="cursor-pointer" transform="translate(204, 224) scale(0.76)">
+                        <ellipse cx="42" cy="88" rx="26" ry="6" fill="rgba(0,0,0,0.2)"/>
+                        <!-- Festive Red & Gold Dress -->
+                        <path d="M 24 54 L 60 54 L 66 82 Q 42 88 18 82 Z" fill="#dc2626" stroke="#facc15" stroke-width="2.5"/>
+                        <circle cx="42" cy="68" r="6" fill="#facc15"/>
+                        <!-- White Kitty Head & Ears -->
+                        <path d="M 18 26 L 22 10 L 34 20 Z" fill="#ffffff" stroke="#e2e8f0" stroke-width="2" stroke-linejoin="round"/>
+                        <path d="M 66 26 L 62 10 L 50 20 Z" fill="#ffffff" stroke="#e2e8f0" stroke-width="2" stroke-linejoin="round"/>
+                        <ellipse cx="42" cy="36" rx="26" ry="20" fill="#ffffff" stroke="#e2e8f0" stroke-width="2"/>
+                        <!-- Classic Red Bow -->
+                        <ellipse cx="55" cy="18" rx="7" ry="5" transform="rotate(20 55 18)" fill="#ef4444" stroke="#991b1b" stroke-width="1.2"/>
+                        <ellipse cx="66" cy="23" rx="7" ry="5" transform="rotate(20 66 23)" fill="#ef4444" stroke="#991b1b" stroke-width="1.2"/>
+                        <circle cx="60" cy="20" r="4" fill="#dc2626" stroke="#fef08a" stroke-width="1.2"/>
+                        <!-- Face & Whiskers -->
+                        <ellipse cx="32" cy="37" rx="2.5" ry="3.2" fill="#18181b"/>
+                        <ellipse cx="52" cy="37" rx="2.5" ry="3.2" fill="#18181b"/>
+                        <ellipse cx="42" cy="42" rx="3.5" ry="2.4" fill="#facc15" stroke="#ca8a04" stroke-width="1"/>
+                        <g stroke="#3f3f46" stroke-width="1.6" stroke-linecap="round">
+                            <line x1="10" y1="34" x2="21" y2="36"/><line x1="9" y1="40" x2="20" y2="40"/><line x1="11" y1="46" x2="21" y2="44"/>
+                            <line x1="74" y1="34" x2="63" y2="36"/><line x1="75" y1="40" x2="64" y2="40"/><line x1="73" y1="46" x2="63" y2="44"/>
+                        </g>
+                    </g>
+                `;
+            }
+
+            if (state.decor.includes('cute_cat')) {
+                compHtml += `
+                    <g onclick="petCompanion(event, 'cute_cat')" class="cursor-pointer" transform="translate(8, 174) scale(0.7)">
+                        <ellipse cx="38" cy="86" rx="24" ry="5" fill="rgba(0,0,0,0.2)"/>
+                        <!-- Curled Tail -->
+                        <path d="M 16 74 Q 2 62 12 46" fill="none" stroke="#f59e0b" stroke-width="7" stroke-linecap="round"/>
+                        <!-- Orange Tabby Body -->
+                        <ellipse cx="38" cy="64" rx="21" ry="20" fill="#fb923c" stroke="#c2410c" stroke-width="2"/>
+                        <ellipse cx="38" cy="68" rx="11" ry="12" fill="#fef3c7"/>
+                        <!-- Head & Ears -->
+                        <polygon points="20,26 24,10 34,22" fill="#fb923c" stroke="#c2410c" stroke-width="2" stroke-linejoin="round"/>
+                        <polygon points="56,26 52,10 42,22" fill="#fb923c" stroke="#c2410c" stroke-width="2" stroke-linejoin="round"/>
+                        <ellipse cx="38" cy="34" rx="21" ry="18" fill="#fb923c" stroke="#c2410c" stroke-width="2"/>
+                        <path d="M 33 18 L 35 24 M 38 17 L 38 24 M 43 18 L 41 24" stroke="#c2410c" stroke-width="2" stroke-linecap="round"/>
+                        <circle cx="30" cy="34" r="3" fill="#18181b"/><circle cx="46" cy="34" r="3" fill="#18181b"/>
+                        <path d="M 35 40 Q 38 43 41 40" fill="none" stroke="#78350f" stroke-width="2" stroke-linecap="round"/>
+                        <!-- Red Collar & Gold Bell -->
+                        <path d="M 24 50 Q 38 56 52 50" fill="none" stroke="#dc2626" stroke-width="4.5" stroke-linecap="round"/>
+                        <circle cx="38" cy="56" r="5" fill="#facc15" stroke="#b45309" stroke-width="1.5"/>
+                    </g>
+                `;
+            }
+
+            if (state.decor.includes('cute_pig')) {
+                compHtml += `
+                    <g onclick="petCompanion(event, 'cute_pig')" class="cursor-pointer" transform="translate(230, 174) scale(0.7)">
+                        <ellipse cx="40" cy="86" rx="25" ry="5" fill="rgba(0,0,0,0.2)"/>
+                        <!-- Curly Tail -->
+                        <path d="M 62 66 C 72 64 72 54 64 58" fill="none" stroke="#f472b6" stroke-width="3.5" stroke-linecap="round"/>
+                        <!-- Chubby Pink Body -->
+                        <ellipse cx="40" cy="64" rx="23" ry="20" fill="#fbcfe8" stroke="#ec4899" stroke-width="2"/>
+                        <!-- Folded Ears & Head -->
+                        <ellipse cx="22" cy="22" rx="8" ry="6" transform="rotate(-30 22 22)" fill="#f9a8d4" stroke="#ec4899" stroke-width="2"/>
+                        <ellipse cx="58" cy="22" rx="8" ry="6" transform="rotate(30 58 22)" fill="#f9a8d4" stroke="#ec4899" stroke-width="2"/>
+                        <ellipse cx="40" cy="36" rx="22" ry="18" fill="#fbcfe8" stroke="#ec4899" stroke-width="2"/>
+                        <circle cx="31" cy="33" r="2.8" fill="#18181b"/><circle cx="49" cy="33" r="2.8" fill="#18181b"/>
+                        <!-- Cute Piggy Snout -->
+                        <ellipse cx="40" cy="40" rx="8.5" ry="5.5" fill="#f472b6" stroke="#db2777" stroke-width="1.5"/>
+                        <circle cx="37" cy="40" r="1.5" fill="#9d174d"/><circle cx="43" cy="40" r="1.5" fill="#9d174d"/>
+                        <!-- Lucky Red Collar -->
+                        <path d="M 24 52 Q 40 58 56 52" fill="none" stroke="#dc2626" stroke-width="4.5" stroke-linecap="round"/>
+                        <circle cx="40" cy="57" r="4.5" fill="#facc15" stroke="#b45309" stroke-width="1.5"/>
+                    </g>
+                `;
+            }
+
+            if (compEl) compEl.innerHTML = compHtml;
+        }
+
+        // --- Red Packet Interactive RM Burst & Yuanbao Rain ---
+        function spawnYuanbaoRain() {
+            const rainLayer = document.getElementById('yuanbao-rain');
+            if (!rainLayer) return;
+
+            for (let i = 0; i < 14; i++) {
+                const item = document.createElement('div');
+                const leftPct = 6 + Math.random() * 88;
+                const dur = (1.2 + Math.random() * 0.7).toFixed(2);
+                const delay = (Math.random() * 0.45).toFixed(2);
+                const rotStart = Math.floor(Math.random() * 60 - 30);
+                const rotEnd = Math.floor(Math.random() * 120 - 60);
+
+                item.className = 'absolute top-0 yuanbao-drop';
+                item.style.left = `${leftPct}%`;
+                item.style.setProperty('--dur', `${dur}s`);
+                item.style.setProperty('--delay', `${delay}s`);
+                item.style.setProperty('--rot-start', `${rotStart}deg`);
+                item.style.setProperty('--rot-end', `${rotEnd}deg`);
+                item.innerHTML = `
+                    <svg width="36" height="24" viewBox="0 0 60 40">
+                        <path d="M 4 22 Q 30 38 56 22 L 50 8 Q 30 18 10 8 Z" fill="#facc15" stroke="#b45309" stroke-width="2.5"/>
+                        <ellipse cx="30" cy="11" rx="14" ry="7" fill="#fef08a" stroke="#d97706" stroke-width="2"/>
+                    </svg>
+                `;
+                rainLayer.appendChild(item);
+                setTimeout(() => item.remove(), 2200);
+            }
+        }
+
+        function triggerRedPacket(event) {
             if (event) event.stopPropagation();
 
-            // 1. Play powerful "Heng! Ong! Huat!" + Lion Dance Drums & Gong
             playHengOngHuatSound();
+            spawnYuanbaoRain();
+            spawnFireworks(2);
 
-            // 2. Celebratory Stage Shake
             const stage = document.getElementById('stage-container');
             if (stage) {
                 stage.classList.remove('stage-shake');
                 void stage.offsetWidth;
                 stage.classList.add('stage-shake');
-            }
-
-            // 3. Oversized Celebratory RM Pop-Up
-            const popups = document.getElementById('blessing-popups');
-            if (popups) {
-                const amount = luckyRMAmounts[Math.floor(Math.random() * luckyRMAmounts.length)];
-                const el = document.createElement('div');
-                el.className = 'absolute left-1/2 top-1/3 -translate-x-1/2 px-5 py-3 rounded-3xl bg-gradient-to-b from-red-600 to-red-800 border-4 border-amber-300 shadow-2xl text-center pointer-events-none z-40 money-pop-anim whitespace-nowrap';
-                el.innerHTML = `
-                    <div class="text-xs sm:text-sm font-bold text-amber-200 tracking-wider uppercase">${i18n[state.lang].angPowTitle}</div>
-                    <div class="text-2xl sm:text-4xl font-extrabold text-yellow-300 drop-shadow-md mt-0.5">🧧 ${amount}</div>
-                `;
-                popups.appendChild(el);
-                setTimeout(() => el.remove(), 1750);
-            }
-
-            // 4. Rain Golden Yuanbao across the stage
-            spawnYuanbaoRain();
-        }
-
-        function spawnYuanbaoRain() {
-            const container = document.getElementById('yuanbao-rain');
-            if (!container) return;
-
-            for (let i = 0; i < 18; i++) {
-                const wrapper = document.createElement('div');
-                const leftPct = 5 + Math.random() * 90;
-                const dur = (1.2 + Math.random() * 0.9).toFixed(2);
-                const delay = (Math.random() * 0.45).toFixed(2);
-                const rotStart = Math.floor(Math.random() * 60 - 30);
-                const rotEnd = Math.floor(Math.random() * 90 - 45);
-                const size = Math.floor(28 + Math.random() * 16);
-
-                wrapper.className = 'absolute top-0 yuanbao-drop';
-                wrapper.style.left = `${leftPct}%`;
-                wrapper.style.width = `${size}px`;
-                wrapper.style.height = `${Math.floor(size * 0.65)}px`;
-                wrapper.style.setProperty('--dur', `${dur}s`);
-                wrapper.style.setProperty('--delay', `${delay}s`);
-                wrapper.style.setProperty('--rot-start', `${rotStart}deg`);
-                wrapper.style.setProperty('--rot-end', `${rotEnd}deg`);
-
-                wrapper.innerHTML = `
-                    <svg viewBox="0 0 60 40" class="w-full h-full drop-shadow-md">
-                        <path d="M 4 16 Q 30 26 56 16 L 48 34 Q 30 40 12 34 Z" fill="#f59e0b" stroke="#fef08a" stroke-width="2.5"/>
-                        <ellipse cx="30" cy="15" rx="16" ry="9" fill="#fde047" stroke="#d97706" stroke-width="2"/>
-                    </svg>
-                `;
-                container.appendChild(wrapper);
-                setTimeout(() => wrapper.remove(), (parseFloat(dur) + parseFloat(delay)) * 1000 + 150);
-            }
-        }
-
-        // --- Fireworks Burst Effect ---
-        function spawnFireworks(count = 1) {
-            const layer = document.getElementById('fireworks-layer');
-            if (!layer) return;
-
-            const palettes = [
-                ['#fde047', '#f59e0b', '#ffffff'],
-                ['#fb7185', '#f43f5e', '#fde047'],
-                ['#38bdf8', '#a78bfa', '#ffffff'],
-                ['#4ade80', '#fde047', '#ffffff']
-            ];
-
-            for (let b = 0; b < count; b++) {
-                setTimeout(() => {
-                    const cx = 18 + Math.random() * 64;
-                    const cy = 15 + Math.random() * 45;
-                    const colors = palettes[Math.floor(Math.random() * palettes.length)];
-                    playFireworkPop(0);
-
-                    // Expanding glow ring
-                    const ring = document.createElement('div');
-                    ring.className = 'absolute w-14 h-14 rounded-full border-2 firework-ring';
-                    ring.style.left = `${cx}%`;
-                    ring.style.top = `${cy}%`;
-                    ring.style.borderColor = colors[0];
-                    layer.appendChild(ring);
-                    setTimeout(() => ring.remove(), 700);
-
-                    // 14 radiating sparks
-                    const sparks = 14;
-                    for (let i = 0; i < sparks; i++) {
-                        const spark = document.createElement('div');
-                        const angle = (Math.PI * 2 * i) / sparks + (Math.random() * 0.25);
-                        const dist = 36 + Math.random() * 44;
-                        const tx = `${Math.cos(angle) * dist}px`;
-                        const ty = `${Math.sin(angle) * dist}px`;
-                        const color = colors[i % colors.length];
-
-                        spark.className = 'absolute w-2 h-2 rounded-full firework-spark';
-                        spark.style.left = `${cx}%`;
-                        spark.style.top = `${cy}%`;
-                        spark.style.backgroundColor = color;
-                        spark.style.boxShadow = `0 0 8px ${color}`;
-                        spark.style.setProperty('--tx', tx);
-                        spark.style.setProperty('--ty', ty);
-                        spark.style.setProperty('--fdur', `${(0.75 + Math.random() * 0.25).toFixed(2)}s`);
-                        layer.appendChild(spark);
-                        setTimeout(() => spark.remove(), 1050);
-                    }
-                }, b * 200);
-            }
-        }
-
-        // --- Interactive Sheep Tap (Jump, Roll, Fireworks & Blessings) ---
-        let sheepTapCount = 0;
-        let sheepActionTimer = null;
-
-        function petSheep() {
-            sheepTapCount++;
-            const sheepArea = document.getElementById('sheep-touch-area');
-            const isRoll = sheepTapCount % 2 === 0;
-
-            playSpringSound(isRoll);
-            spawnFireworks(sheepTapCount % 3 === 0 ? 3 : 1);
-
-            if (sheepArea) {
-                clearTimeout(sheepActionTimer);
-                sheepArea.classList.remove('sheep-float', 'action-jump', 'action-roll');
-                void sheepArea.offsetWidth;
-                sheepArea.classList.add(isRoll ? 'action-roll' : 'action-jump');
-
-                sheepActionTimer = setTimeout(() => {
-                    sheepArea.classList.remove('action-jump', 'action-roll');
-                    sheepArea.classList.add('sheep-float');
-                }, isRoll ? 860 : 760);
+                setTimeout(() => stage.classList.remove('stage-shake'), 380);
             }
 
             const popups = document.getElementById('blessing-popups');
             if (!popups) return;
+
+            const amounts = ['RM 88', 'RM 168', 'RM 288', 'RM 388', 'RM 668', 'RM 888', 'RM 1,688', 'RM 2,027', 'RM 8,888'];
+            const amount = amounts[Math.floor(Math.random() * amounts.length)];
+            const title = i18n[state.lang].angPowTitle;
+
+            const el = document.createElement('div');
+            el.className = 'absolute left-1/2 top-1/3 px-5 py-3 rounded-3xl bg-gradient-to-b from-red-600 to-red-800 border-4 border-amber-300 shadow-2xl text-center whitespace-nowrap z-50 money-pop-anim';
+            el.innerHTML = `
+                <div class="text-xs sm:text-sm font-extrabold text-amber-200 tracking-wider">${title}</div>
+                <div class="text-3xl sm:text-4xl font-extrabold text-yellow-300 drop-shadow-md mt-0.5">🧧 ${amount}</div>
+            `;
+            popups.appendChild(el);
+            setTimeout(() => el.remove(), 1750);
+        }
+
+        // --- Fireworks Burst Effect ---
+        function spawnFireworks(burstCount = 2) {
+            const layer = document.getElementById('fireworks-layer');
+            if (!layer) return;
+
+            const colors = ['#fde047', '#fb7185', '#34d399', '#38bdf8', '#f97316', '#f472b6', '#ffffff'];
+
+            for (let b = 0; b < burstCount; b++) {
+                setTimeout(() => {
+                    const cx = 18 + Math.random() * 64;
+                    const cy = 18 + Math.random() * 38;
+                    const burstColor = colors[Math.floor(Math.random() * colors.length)];
+
+                    playFireworkPop(0);
+
+                    const ring = document.createElement('div');
+                    ring.className = 'absolute w-12 h-12 rounded-full border-2 firework-ring';
+                    ring.style.left = `${cx}%`;
+                    ring.style.top = `${cy}%`;
+                    ring.style.borderColor = burstColor;
+                    layer.appendChild(ring);
+                    setTimeout(() => ring.remove(), 700);
+
+                    for (let i = 0; i < 12; i++) {
+                        const spark = document.createElement('div');
+                        const angle = (i / 12) * Math.PI * 2 + (Math.random() * 0.2);
+                        const dist = 42 + Math.random() * 44;
+                        const tx = (Math.cos(angle) * dist).toFixed(1);
+                        const ty = (Math.sin(angle) * dist).toFixed(1);
+                        const fdur = (0.65 + Math.random() * 0.35).toFixed(2);
+
+                        spark.className = 'absolute w-2.5 h-2.5 rounded-full firework-spark';
+                        spark.style.left = `${cx}%`;
+                        spark.style.top = `${cy}%`;
+                        spark.style.backgroundColor = i % 2 === 0 ? burstColor : '#fef08a';
+                        spark.style.setProperty('--tx', `${tx}px`);
+                        spark.style.setProperty('--ty', `${ty}px`);
+                        spark.style.setProperty('--fdur', `${fdur}s`);
+                        layer.appendChild(spark);
+                        setTimeout(() => spark.remove(), 1050);
+                    }
+                }, b * 180);
+            }
+        }
+
+        // --- Interactive Sheep Tap (Jump / Roll + Fireworks + Upright Blessing Popup) ---
+        let sheepActionToggle = false;
+        let sheepAnimTimeout = null;
+
+        function petSheep() {
+            const touchArea = document.getElementById('sheep-touch-area');
+            const isRoll = sheepActionToggle;
+            sheepActionToggle = !sheepActionToggle;
+
+            if (touchArea) {
+                touchArea.classList.remove('sheep-float', 'action-jump', 'action-roll');
+                void touchArea.offsetWidth;
+                touchArea.classList.add(isRoll ? 'action-roll' : 'action-jump');
+
+                clearTimeout(sheepAnimTimeout);
+                sheepAnimTimeout = setTimeout(() => {
+                    touchArea.classList.remove('action-jump', 'action-roll');
+                    touchArea.classList.add('sheep-float');
+                }, isRoll ? 860 : 760);
+            }
+
+            playSpringSound(isRoll);
+            spawnFireworks(2);
+
+            const popups = document.getElementById('blessing-popups');
+            if (!popups) return;
+
+            const list = i18n[state.lang].blessings;
+            const msg = list[Math.floor(Math.random() * list.length)];
+            const el = document.createElement('div');
+            el.className = 'absolute left-1/2 top-1/4 px-4 py-1.5 rounded-full bg-red-950/90 text-amber-200 font-bold text-xs sm:text-sm shadow-xl border-2 border-amber-400 whitespace-nowrap z-40 blessing-float-anim';
+            el.textContent = msg;
+            popups.appendChild(el);
+            setTimeout(() => el.remove(), 1400);
+        }
+
         // --- Interactive Companion Tap (Baby Sheep, Hello Kitty, Cute Cat, Cute Pig) ---
         function petCompanion(event, type) {
             if (event) event.stopPropagation();
@@ -2406,16 +2234,6 @@
             const popups = document.getElementById('blessing-popups');
             if (!popups) return;
 
-            const list = i18n[state.lang].blessings;
-            const msg = list[Math.floor(Math.random() * list.length)];
-            const el = document.createElement('div');
-            el.className = 'absolute left-1/2 top-1/4 px-4 py-1.5 rounded-full bg-red-950/90 text-amber-200 font-bold text-xs sm:text-sm shadow-xl border-2 border-amber-400 whitespace-nowrap z-40 blessing-float-anim';
-            el.textContent = msg;
-            popups.appendChild(el);
-            setTimeout(() => el.remove(), 1400);
-        }
-
-        // --- Interactive Companion Tap (Baby Sheep, Hello Kitty, Cute Cat, Cute Pig) ---
             const el = document.createElement('div');
             el.className = 'absolute left-1/2 bottom-24 px-3 py-1 rounded-full bg-white text-red-900 font-bold text-xs shadow-xl border-2 border-amber-400 whitespace-nowrap z-40 blessing-float-anim';
             el.textContent = cfg.msg;

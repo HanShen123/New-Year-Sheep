@@ -57,6 +57,53 @@
             display: none;
         }
 
+        #dock-play-pill {
+            display: none;
+        }
+
+        body.dock-mode-collapsed #dock-play-pill {
+            display: inline-flex;
+        }
+
+        @keyframes arcadeFeverBorder {
+            0%, 100% {
+                box-shadow: inset 0 0 28px rgba(250, 204, 21, 0.55);
+            }
+            50% {
+                box-shadow: inset 0 0 56px rgba(254, 240, 138, 0.95);
+            }
+        }
+
+        .arcade-fever-active {
+            animation: arcadeFeverBorder 0.55s ease-in-out infinite;
+        }
+
+        @keyframes timerPulse {
+            0%, 100% {
+                transform: scale(1);
+            }
+            50% {
+                transform: scale(1.12);
+            }
+        }
+
+        .timer-urgent {
+            animation: timerPulse 0.45s ease-in-out infinite;
+        }
+
+        @keyframes secretShimmer {
+            0%, 100% {
+                box-shadow: 0 0 0 0 rgba(250, 204, 21, 0.35);
+            }
+            50% {
+                box-shadow: 0 0 14px 2px rgba(254, 240, 138, 0.65);
+            }
+        }
+
+        .secret-unlocked-glow {
+            animation: secretShimmer 2.4s ease-in-out infinite;
+        }
+
         /* Compact portrait phones (e.g. iPhone SE 375x667, Android 360x640) */
         @media (max-height: 700px) and (orientation: portrait) {
             #app-header {
@@ -706,6 +753,15 @@
                 title="Tap me for blessings!">
                 <svg id="sheep-svg" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 300 320"
                     class="w-full h-full max-h-full object-contain drop-shadow-2xl">
+                    <defs>
+                        <linearGradient id="rainbow-wool-grad" x1="0%" y1="0%" x2="100%" y2="100%">
+                            <stop offset="0%" stop-color="#fda4af" />
+                            <stop offset="28%" stop-color="#fde047" />
+                            <stop offset="56%" stop-color="#86efac" />
+                            <stop offset="80%" stop-color="#93c5fd" />
+                            <stop offset="100%" stop-color="#e9d5ff" />
+                        </linearGradient>
+                    </defs>
                     <!-- Floor Shadow -->
                     <ellipse cx="150" cy="295" rx="75" ry="14" fill="rgba(0,0,0,0.28)" />
 
@@ -836,30 +892,40 @@
     <section id="bottom-dock"
         class="w-full bg-red-950/95 backdrop-blur-xl border-t border-amber-500/30 rounded-t-3xl shadow-2xl z-20 shrink-0 pb-safe">
         <!-- Mobile Portrait Dock Size Handle -->
-        <div id="dock-handle-wrap" class="sm:hidden flex items-center justify-center pt-1.5 pb-0.5">
+        <div id="dock-handle-wrap" class="sm:hidden flex items-center justify-center gap-2 pt-1.5 pb-0.5 px-3">
             <button type="button" id="dock-handle-btn" onclick="cycleDockMode()"
                 class="flex items-center gap-1.5 px-4 py-1 rounded-full bg-red-900/75 hover:bg-red-800/80 active:scale-95 transition border border-amber-400/30 text-[11px] font-semibold text-amber-200/95"
                 aria-label="Toggle wardrobe size">
                 <span class="w-7 h-1 rounded-full bg-amber-300/75"></span>
                 <span id="dock-mode-label">全屏看羊</span>
             </button>
+            <button type="button" id="dock-play-pill" onclick="openArcadeModal()"
+                class="items-center gap-1 px-3.5 py-1 rounded-full bg-gradient-to-r from-amber-400 to-orange-500 active:scale-95 transition border border-white/80 text-[11px] font-extrabold text-red-950 shadow-md">
+                <span>🎮</span>
+                <span id="dock-play-label">抢元宝</span>
+            </button>
         </div>
 
         <div id="dock-inner" class="max-w-xl mx-auto px-3 sm:px-4 pt-1.5 sm:pt-2.5">
 
             <!-- Thumb-Friendly Quick Actions Bar -->
-            <div id="quick-actions-bar" class="flex items-center justify-between gap-2 pb-2">
+            <div id="quick-actions-bar" class="flex items-center justify-between gap-1.5 sm:gap-2 pb-2">
+                <button type="button" onclick="openArcadeModal()" id="arcade-launch-btn"
+                    class="flex-[1.18] min-h-[40px] py-1.5 px-2 rounded-xl bg-gradient-to-r from-amber-400 via-yellow-400 to-orange-400 hover:from-amber-300 hover:to-orange-300 active:scale-95 transition border border-white text-red-950 text-xs sm:text-sm font-extrabold shadow-lg shadow-amber-500/25 flex items-center justify-center gap-1 whitespace-nowrap"
+                    title="30s Ingot Catch Arcade">
+                    <span>🎮</span> <span id="btn-play-label">抢元宝</span>
+                </button>
                 <button type="button" onclick="randomizeSheep()"
-                    class="flex-1 min-h-[40px] py-1.5 px-2.5 rounded-xl bg-amber-500/20 hover:bg-amber-500/30 active:scale-95 transition border border-amber-400/40 text-amber-200 text-xs sm:text-sm font-semibold flex items-center justify-center gap-1">
+                    class="flex-1 min-h-[40px] py-1.5 px-2 rounded-xl bg-amber-500/20 hover:bg-amber-500/30 active:scale-95 transition border border-amber-400/40 text-amber-200 text-xs sm:text-sm font-semibold flex items-center justify-center gap-1 whitespace-nowrap">
                     <span>🎲</span> <span id="btn-random-label">Random</span>
                 </button>
                 <button type="button" onclick="toggleVoiceRecording()" id="voice-record-btn"
-                    class="flex-1 min-h-[40px] py-1.5 px-2.5 rounded-xl bg-red-900/80 hover:bg-red-800 active:scale-95 transition border border-amber-400/40 text-amber-200 text-xs sm:text-sm font-semibold flex items-center justify-center gap-1"
+                    class="flex-1 min-h-[40px] py-1.5 px-2 rounded-xl bg-red-900/80 hover:bg-red-800 active:scale-95 transition border border-amber-400/40 text-amber-200 text-xs sm:text-sm font-semibold flex items-center justify-center gap-1 whitespace-nowrap"
                     title="Record Real Heng Ong Huat Voice">
                     <span id="voice-btn-icon">🎙️</span> <span id="voice-btn-label">Voice</span>
                 </button>
                 <button type="button" onclick="toggleJazzMusic()" id="music-toggle-btn"
-                    class="flex-1 min-h-[40px] py-1.5 px-2.5 rounded-xl bg-amber-400 hover:bg-amber-300 active:scale-95 transition border border-white text-red-950 text-xs sm:text-sm font-semibold flex items-center justify-center gap-1"
+                    class="flex-1 min-h-[40px] py-1.5 px-2 rounded-xl bg-amber-400 hover:bg-amber-300 active:scale-95 transition border border-white text-red-950 text-xs sm:text-sm font-semibold flex items-center justify-center gap-1 whitespace-nowrap"
                     title="Toggle CNY Jazz Music">
                     <span id="music-btn-icon">🎷</span> <span id="music-btn-label">Jazz</span>
                 </button>
@@ -1064,6 +1130,181 @@
         </div>
     </div>
 
+    <!-- 30s Catch Ingots & Red Packets Arcade Modal -->
+    <div id="arcade-modal"
+        class="fixed inset-0 z-50 hidden flex-col bg-gradient-to-b from-red-950 via-red-900 to-red-950 text-amber-50 overflow-hidden">
+
+        <!-- Top Arcade HUD -->
+        <div id="arcade-hud"
+            class="w-full px-safe sm:px-4 pt-safe pb-2 bg-red-950/85 backdrop-blur-md border-b border-amber-400/30 z-20 shrink-0">
+            <div class="max-w-lg mx-auto flex items-center justify-between gap-2">
+                <!-- Score & Best -->
+                <div class="flex items-center gap-2 min-w-0">
+                    <div class="px-2.5 py-1 rounded-xl bg-red-900/90 border border-amber-400/50 flex items-center gap-1.5">
+                        <span class="text-sm">💰</span>
+                        <span id="arcade-score" class="text-base sm:text-lg font-extrabold text-amber-300 tabular-nums">0</span>
+                    </div>
+                    <div id="arcade-combo-badge"
+                        class="hidden px-2 py-1 rounded-xl bg-gradient-to-r from-orange-500 to-amber-400 text-red-950 text-xs font-extrabold shadow-md whitespace-nowrap">
+                        🔥 x1
+                    </div>
+                </div>
+
+                <!-- Timer Pill -->
+                <div id="arcade-timer-box"
+                    class="px-3 py-1 rounded-full bg-red-900 border-2 border-amber-400/70 flex items-center gap-1 shadow-lg">
+                    <span class="text-sm">⏱️</span>
+                    <span id="arcade-timer" class="text-sm sm:text-base font-extrabold text-amber-200 tabular-nums">30.0s</span>
+                </div>
+
+                <!-- Close Button -->
+                <button type="button" onclick="closeArcadeModal()"
+                    class="w-10 h-10 rounded-full bg-red-900/90 hover:bg-red-700 active:scale-90 transition border border-amber-400/50 text-amber-200 font-bold text-base flex items-center justify-center shrink-0"
+                    aria-label="Close">
+                    ✕
+                </button>
+            </div>
+
+            <!-- Fever Gauge Strip -->
+            <div class="max-w-lg mx-auto mt-1.5 flex items-center gap-2">
+                <span id="arcade-fever-label" class="text-[10px] sm:text-xs font-bold text-amber-300 whitespace-nowrap">🔥 狂热条</span>
+                <div class="flex-1 h-2.5 rounded-full bg-red-900/95 border border-amber-500/35 overflow-hidden">
+                    <div id="arcade-fever-bar"
+                        class="h-full w-0 rounded-full bg-gradient-to-r from-amber-400 via-yellow-300 to-orange-500 transition-all duration-100">
+                    </div>
+                </div>
+                <span id="arcade-hud-best" class="text-[10px] sm:text-xs font-bold text-amber-200/90 whitespace-nowrap tabular-nums">🏆 0</span>
+            </div>
+        </div>
+
+        <!-- 60fps Game Arena -->
+        <div id="arcade-arena" class="relative flex-1 min-h-0 w-full max-w-lg mx-auto overflow-hidden">
+            <canvas id="arcade-canvas" class="w-full h-full block touch-none select-none cursor-grab active:cursor-grabbing"></canvas>
+
+            <!-- Live In-Game Banner (Fever / Final Rush) -->
+            <div id="arcade-banner"
+                class="hidden pointer-events-none absolute top-3 left-1/2 -translate-x-1/2 px-4 py-1.5 rounded-full bg-gradient-to-r from-amber-300 via-yellow-300 to-orange-400 text-red-950 font-extrabold text-xs sm:text-sm shadow-2xl border-2 border-white whitespace-nowrap z-20">
+                🔥 财神狂热时刻！得分 x2
+            </div>
+
+            <!-- Start Screen Overlay -->
+            <div id="arcade-start-overlay"
+                class="absolute inset-0 z-30 flex items-start justify-center p-3 sm:p-4 bg-black/55 backdrop-blur-sm overflow-y-auto scroll-touch">
+                <div class="w-full max-w-sm rounded-3xl bg-gradient-to-b from-red-800 via-red-900 to-red-950 border-4 border-amber-400 shadow-2xl p-4 flex flex-col items-center text-center gap-2.5 my-auto">
+                    <div>
+                        <h2 id="arcade-start-title" class="text-lg sm:text-xl font-extrabold text-amber-300 tracking-wide">🧧 招财羊大作战</h2>
+                        <p id="arcade-start-sub" class="text-xs text-amber-100/85 mt-0.5">左右滑动你的定制小羊，30 秒抢元宝冲高分！</p>
+                    </div>
+
+                    <!-- Rank & Stats Summary -->
+                    <div class="w-full grid grid-cols-3 gap-1.5">
+                        <div class="rounded-2xl bg-red-950/80 border border-amber-400/35 px-2 py-1.5">
+                            <div id="arcade-stat-best-lbl" class="text-[10px] text-amber-200/75">最高分</div>
+                            <div id="arcade-start-best" class="text-sm font-extrabold text-amber-300 tabular-nums">0</div>
+                        </div>
+                        <div class="rounded-2xl bg-red-950/80 border border-amber-400/35 px-2 py-1.5">
+                            <div id="arcade-stat-wealth-lbl" class="text-[10px] text-amber-200/75">累计财气</div>
+                            <div id="arcade-start-wealth" class="text-sm font-extrabold text-yellow-300 tabular-nums">0</div>
+                        </div>
+                        <div class="rounded-2xl bg-red-950/80 border border-amber-400/35 px-2 py-1.5">
+                            <div id="arcade-stat-rank-lbl" class="text-[10px] text-amber-200/75">招财段位</div>
+                            <div id="arcade-start-rank" class="text-[11px] font-extrabold text-amber-200 truncate">Lv.1 小财羊</div>
+                        </div>
+                    </div>
+
+                    <!-- Compact Item Legend -->
+                    <div id="arcade-legend"
+                        class="w-full rounded-2xl bg-red-950/70 border border-amber-500/25 px-3 py-2 text-[11px] text-amber-100/90 grid grid-cols-2 gap-x-2 gap-y-1 text-left">
+                        <span id="leg-ingot">🪙 元宝 +10 叠连击</span>
+                        <span id="leg-hongbao">🧧 红包 +50 暴击</span>
+                        <span id="leg-orange">🍊 大吉 +25 充狂热</span>
+                        <span id="leg-star">⭐ 金星 5秒狂热x2</span>
+                        <span id="leg-clock">⏰ 金钟 冲刺+3秒</span>
+                        <span id="leg-bomb" class="text-rose-300 font-semibold">🧨 鞭炮 躲开! -30</span>
+                    </div>
+
+                    <!-- Secret Unlocks & Achievements Mini Bar -->
+                    <div class="w-full rounded-2xl bg-red-950/65 border border-amber-400/25 px-3 py-2 text-left">
+                        <div class="flex items-center justify-between mb-1">
+                            <span id="arcade-ach-title" class="text-[11px] font-bold text-amber-300">🏅 新春成就 & 隐藏款</span>
+                            <span id="arcade-unlock-count" class="text-[10px] font-bold text-amber-200/85">0/4 隐藏款</span>
+                        </div>
+                        <div id="arcade-achievements-row" class="flex flex-wrap gap-1"></div>
+                    </div>
+
+                    <!-- Start Button -->
+                    <button type="button" onclick="startArcadeGame()"
+                        class="w-full min-h-[46px] py-2.5 px-4 rounded-2xl bg-gradient-to-r from-amber-400 via-yellow-400 to-orange-400 hover:from-amber-300 hover:to-orange-300 active:scale-95 transition text-red-950 font-extrabold text-base shadow-xl border-2 border-white">
+                        🚀 <span id="arcade-start-btn-label">开始 30 秒挑战！</span>
+                    </button>
+                </div>
+            </div>
+
+            <!-- Game Over Result Overlay -->
+            <div id="arcade-result-overlay"
+                class="hidden absolute inset-0 z-30 flex items-start justify-center p-3 sm:p-4 bg-black/65 backdrop-blur-sm overflow-y-auto scroll-touch">
+                <div class="w-full max-w-sm rounded-3xl bg-gradient-to-b from-red-800 via-red-900 to-red-950 border-4 border-amber-400 shadow-2xl p-4 flex flex-col items-center text-center gap-2.5 my-auto">
+                    <div id="arcade-new-record-badge"
+                        class="hidden px-3 py-0.5 rounded-full bg-gradient-to-r from-yellow-300 to-amber-400 text-red-950 text-xs font-extrabold shadow-md">
+                        🏆 NEW HIGH SCORE!
+                    </div>
+                    <div>
+                        <h2 id="arcade-result-title" class="text-lg sm:text-xl font-extrabold text-amber-300">🎉 财源滚滚！</h2>
+                        <div id="arcade-final-score" class="text-4xl font-extrabold text-yellow-300 drop-shadow-md tabular-nums mt-0.5">0</div>
+                    </div>
+
+                    <!-- Round Breakdown -->
+                    <div class="w-full grid grid-cols-3 gap-1.5">
+                        <div class="rounded-2xl bg-red-950/80 border border-amber-400/30 px-2 py-1.5">
+                            <div id="res-combo-lbl" class="text-[10px] text-amber-200/75">最高连击</div>
+                            <div id="arcade-res-combo" class="text-sm font-extrabold text-orange-300">x0</div>
+                        </div>
+                        <div class="rounded-2xl bg-red-950/80 border border-amber-400/30 px-2 py-1.5">
+                            <div id="res-caught-lbl" class="text-[10px] text-amber-200/75">接住财宝</div>
+                            <div id="arcade-res-caught" class="text-sm font-extrabold text-amber-300">0</div>
+                        </div>
+                        <div class="rounded-2xl bg-red-950/80 border border-amber-400/30 px-2 py-1.5">
+                            <div id="res-best-lbl" class="text-[10px] text-amber-200/75">历史最高</div>
+                            <div id="arcade-res-best" class="text-sm font-extrabold text-yellow-300">0</div>
+                        </div>
+                    </div>
+
+                    <!-- Rank Progress Bar -->
+                    <div class="w-full rounded-2xl bg-red-950/75 border border-amber-400/30 px-3 py-2 text-left">
+                        <div class="flex items-center justify-between text-[11px] font-bold">
+                            <span id="arcade-res-rank" class="text-amber-300">Lv.1 见习小财羊</span>
+                            <span id="arcade-res-wealth" class="text-amber-100/85 tabular-nums">0</span>
+                        </div>
+                        <div class="w-full h-2 mt-1.5 rounded-full bg-red-900 overflow-hidden">
+                            <div id="arcade-rank-progress"
+                                class="h-full w-0 rounded-full bg-gradient-to-r from-amber-400 to-yellow-300 transition-all duration-500">
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- Newly Unlocked Secret Item Celebration Box -->
+                    <div id="arcade-unlock-box"
+                        class="hidden w-full rounded-2xl bg-gradient-to-r from-amber-500/25 via-yellow-400/25 to-orange-500/25 border-2 border-amber-300 px-3 py-2 flex flex-col items-center gap-1.5">
+                        <div id="arcade-unlock-heading" class="text-xs font-extrabold text-yellow-200">✨ 解锁隐藏稀有款！</div>
+                        <div id="arcade-unlock-list" class="w-full flex flex-col gap-1.5"></div>
+                    </div>
+
+                    <!-- Action Buttons -->
+                    <div class="w-full flex items-center gap-2 mt-1">
+                        <button type="button" onclick="startArcadeGame()"
+                            class="flex-1 min-h-[44px] py-2.5 px-3 rounded-xl bg-gradient-to-r from-amber-400 to-yellow-500 hover:from-amber-300 hover:to-yellow-400 active:scale-95 transition text-red-950 font-extrabold text-sm shadow-lg">
+                            🔄 <span id="arcade-retry-label">再来一局!</span>
+                        </button>
+                        <button type="button" onclick="applyArcadeScoreBanner()"
+                            class="min-h-[44px] py-2.5 px-3 rounded-xl bg-red-700 hover:bg-red-600 active:scale-95 transition border border-amber-300/60 text-amber-100 font-bold text-xs sm:text-sm whitespace-nowrap">
+                            ✨ <span id="arcade-brag-label">设为贺词</span>
+                        </button>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
     <script>
         // --- State Configuration ---
         const state = {
@@ -1087,6 +1328,7 @@
                 spinBtn: 'Spin',
                 langBtn: '中文',
                 saveBtn: 'Save',
+                playBtn: 'Play',
                 randomBtn: 'Random',
                 voiceBtn: 'Voice',
                 voiceRec: 'Speak!',
@@ -1137,6 +1379,36 @@
                 toastShared: 'Greeting Card Shared!',
                 holdHintFloat: '✨ Hold the sheep for Gold Ingots!',
                 yuanbaoBurstMsg: '🪙 GOLD INGOT JACKPOT!',
+                arcadeTitle: '🧧 Lucky Sheep Rush',
+                arcadeSub: 'Slide your custom sheep left & right for 30s to catch treasures!',
+                arcadeBestLbl: 'Best',
+                arcadeWealthLbl: 'Fortune',
+                arcadeRankLbl: 'Rank',
+                arcadeFeverLbl: '🔥 FEVER',
+                arcadeStartBtn: 'Start 30s Rush!',
+                arcadeRetryBtn: 'Play Again!',
+                arcadeBragBtn: 'Use Banner',
+                arcadeAchTitle: '🏅 Achievements & Secrets',
+                arcadeUnlockWord: 'Secrets',
+                arcadeNewRecord: '🏆 NEW HIGH SCORE!',
+                arcadeResultTitle: '🎉 Huat Ah! Great Catch!',
+                arcadeResCombo: 'Max Combo',
+                arcadeResCaught: 'Treasures',
+                arcadeResBest: 'Best Score',
+                arcadeUnlockHeading: '✨ Secret Rare Item Unlocked!',
+                arcadeEquipNow: 'Equip Now',
+                arcadeEquippedToast: 'Secret rare style equipped! ✨',
+                arcadeFeverBanner: '🔥 FEVER TIME! SCORE x2 & NO BOMBS!',
+                arcadeRushBanner: '⚡ FINAL RUSH! GOLDEN RAIN!',
+                arcadeBragToast: 'High score set on your greeting banner! 🏆',
+                legIngot: '🪙 Ingot +10 Combo',
+                legHongbao: '🧧 Packet +50 Big',
+                legOrange: '🍊 Orange +25 Fever',
+                legStar: '⭐ Star 5s Fever x2',
+                legClock: '⏰ Clock +3s Bonus',
+                legBomb: '🧨 Cracker Dodge! -30',
+                treasureBowlMsg: '🏆 Overflowing Treasure Bowl! +RM 888',
+                secretLockedPrefix: '🔒 Play 30s Rush to unlock: ',
                 blessings: [
                     '🧧 Gong Xi Fa Cai!',
                     '🐑 Happy Year of the Sheep!',
@@ -1152,7 +1424,8 @@
                 spinBtn: '抽奖',
                 langBtn: 'EN',
                 saveBtn: '保存',
-                randomBtn: '随机搭配',
+                playBtn: '抢元宝',
+                randomBtn: '随机',
                 voiceBtn: '录音',
                 voiceRec: '请喊！',
                 voiceSaved: '我的声音',
@@ -1202,6 +1475,36 @@
                 toastShared: '贺卡已分享！',
                 holdHintFloat: '✨ 长按小羊，会爆金元宝哦！',
                 yuanbaoBurstMsg: '🪙 招财进宝 • 元宝爆棚！',
+                arcadeTitle: '🧧 招财羊大作战',
+                arcadeSub: '左右滑动你的定制小羊，30 秒抢元宝冲高分！',
+                arcadeBestLbl: '最高分',
+                arcadeWealthLbl: '累计财气',
+                arcadeRankLbl: '招财段位',
+                arcadeFeverLbl: '🔥 狂热条',
+                arcadeStartBtn: '开始 30 秒挑战！',
+                arcadeRetryBtn: '再来一局!',
+                arcadeBragBtn: '设为贺词',
+                arcadeAchTitle: '🏅 新春成就 & 隐藏款',
+                arcadeUnlockWord: '隐藏款',
+                arcadeNewRecord: '🏆 破历史新纪录！',
+                arcadeResultTitle: '🎉 财源滚滚！满载而归！',
+                arcadeResCombo: '最高连击',
+                arcadeResCaught: '接住财宝',
+                arcadeResBest: '历史最高',
+                arcadeUnlockHeading: '✨ 解锁限定隐藏稀有款！',
+                arcadeEquipNow: '立即试穿',
+                arcadeEquippedToast: '已换上限定隐藏款！✨',
+                arcadeFeverBanner: '🔥 财神狂热时刻！得分 x2 鞭炮变元宝！',
+                arcadeRushBanner: '⚡ 最后冲刺！黄金元宝雨来袭！',
+                arcadeBragToast: '已将高分战绩设为顶部贺词！🏆',
+                legIngot: '🪙 元宝 +10 叠连击',
+                legHongbao: '🧧 红包 +50 暴击',
+                legOrange: '🍊 大吉 +25 充狂热',
+                legStar: '⭐ 金星 5秒狂热x2',
+                legClock: '⏰ 金钟 冲刺+3秒',
+                legBomb: '🧨 鞭炮 躲开! -30',
+                treasureBowlMsg: '🏆 聚宝金盆爆财气！RM 888',
+                secretLockedPrefix: '🔒 玩「抢元宝」解锁：',
                 blessings: [
                     '🧧 恭喜发财，红包拿来！',
                     '🐑 羊年大吉，洋洋得意！',
@@ -1227,6 +1530,7 @@
                 { id: 'tuxedo', name: 'Gala Suit', nameZh: '新春西装', icon: '🤵' },
                 { id: 'scarf', name: 'Lucky Scarf', nameZh: '招财围巾', icon: '🧣' },
                 { id: 'sweater', name: 'CNY Knit', nameZh: '新春毛衣', icon: '🧶' },
+                { id: 'celestial', name: 'Celestial', nameZh: '玉皇金袍', icon: '👑', secret: true, unlockKey: 'celestial' },
                 { id: 'none', name: 'Natural', nameZh: '原味羊毛', icon: '🐑' }
             ],
             hats: [
@@ -1256,6 +1560,7 @@
                 { id: 'firecracker', name: 'Crackers', nameZh: '喜庆鞭炮', icon: '🧨' },
                 { id: 'scroll', name: 'Scroll', nameZh: '大吉卷轴', icon: '📜' },
                 { id: 'fan', name: 'Lucky Fan', nameZh: '团扇', icon: '🪭' },
+                { id: 'treasure_bowl', name: 'Treasure', nameZh: '聚宝金盆', icon: '🏆', secret: true, unlockKey: 'treasure_bowl' },
                 { id: 'none', name: 'None', nameZh: '无道具', icon: '✨' }
             ],
             wool: [
@@ -1266,7 +1571,8 @@
                 { id: 'gold', name: 'Lucky Gold', nameZh: '招财金羊', wool: '#fde047', stroke: '#eab308', face: '#fef3c7', ear: '#fde68a', leg: '#facc15', horn: '#b45309' },
                 { id: 'jade', name: 'Jade Mint', nameZh: '翡翠羊', wool: '#d1fae5', stroke: '#a7f3d0', face: '#ecfdf5', ear: '#a7f3d0', leg: '#6ee7b7', horn: '#f59e0b' },
                 { id: 'lavender', name: 'Lilac', nameZh: '紫气羊', wool: '#ede9fe', stroke: '#ddd6fe', face: '#faf5ff', ear: '#e9d5ff', leg: '#ddd6fe', horn: '#f59e0b' },
-                { id: 'cocoa', name: 'Caramel', nameZh: '焦糖羊', wool: '#d6b89c', stroke: '#b08968', face: '#f5ebe0', ear: '#d6b89c', leg: '#b08968', horn: '#fbbf24' }
+                { id: 'cocoa', name: 'Caramel', nameZh: '焦糖羊', wool: '#d6b89c', stroke: '#b08968', face: '#f5ebe0', ear: '#d6b89c', leg: '#b08968', horn: '#fbbf24' },
+                { id: 'rainbow', name: 'Rainbow', nameZh: '彩虹流光', wool: 'url(#rainbow-wool-grad)', stroke: '#facc15', face: '#fff5f7', ear: '#fde68a', leg: '#fbcfe8', horn: '#fbbf24', rainbowSwatch: true, secret: true, unlockKey: 'rainbow' }
             ],
             scene: [
                 {
@@ -1338,9 +1644,149 @@
                 { id: 'coins', name: 'Gold Coins', nameZh: '招财铜钱', icon: '🪙' },
                 { id: 'blossoms', name: 'Blossoms', nameZh: '迎春梅花', icon: '🌸' },
                 { id: 'stars', name: 'Night Sky', nameZh: '星月夜空', icon: '🌙' },
-                { id: 'ingots', name: 'Ingots', nameZh: '金元宝', icon: '💰' }
+                { id: 'ingots', name: 'Ingots', nameZh: '金元宝', icon: '💰' },
+                { id: 'koi_aura', name: 'Lucky Koi', nameZh: '锦鲤光环', icon: '🐟', secret: true, unlockKey: 'koi_aura' }
             ]
         };
+
+        // --- Persistent Progress, Wealth Ranks, Achievements & 4 Secret Rare Unlocks ---
+        const STORAGE_KEY = 'luckySheepStudio_v1';
+        const progress = {
+            bestScore: 0,
+            totalWealth: 0,
+            gamesPlayed: 0,
+            maxCombo: 0,
+            feverCount: 0,
+            unlockedIds: []
+        };
+
+        const wealthRanks = [
+            { min: 0, lv: 1, nameZh: 'Lv.1 见习小财羊', nameEn: 'Lv.1 Lucky Lamb' },
+            { min: 500, lv: 2, nameZh: 'Lv.2 进宝旺财羊', nameEn: 'Lv.2 Fortune Sheep' },
+            { min: 1500, lv: 3, nameZh: 'Lv.3 金库大掌柜', nameEn: 'Lv.3 Gold Tycoon' },
+            { min: 3500, lv: 4, nameZh: 'Lv.4 招财神羊', nameEn: 'Lv.4 Wealth Sage' },
+            { min: 7000, lv: 5, nameZh: 'Lv.5 亿万富豪羊', nameEn: 'Lv.5 Huat Billionaire' },
+            { min: 12000, lv: 6, nameZh: 'Lv.6 宇宙首富羊 👑', nameEn: 'Lv.6 Supreme Tycoon 👑' }
+        ];
+
+        const secretItemDefs = [
+            {
+                key: 'rainbow', tab: 'wool', id: 'rainbow', icon: '🌈',
+                nameZh: '彩虹流光毛色', nameEn: 'Rainbow Wool',
+                hintZh: '完成 1 局抢元宝挑战', hintEn: 'Finish 1 Rush game',
+                check: (p) => p.gamesPlayed >= 1
+            },
+            {
+                key: 'koi_aura', tab: 'decor', id: 'koi_aura', icon: '🐟',
+                nameZh: '招财锦鲤光环', nameEn: 'Lucky Koi Aura',
+                hintZh: '单局达成 10 连击', hintEn: 'Reach 10x Combo in 1 round',
+                check: (p) => p.maxCombo >= 10
+            },
+            {
+                key: 'celestial', tab: 'outfits', id: 'celestial', icon: '👑',
+                nameZh: '玉皇至尊金袍', nameEn: 'Celestial Gold Robe',
+                hintZh: '单局得分达到 600', hintEn: 'Score 600+ in 1 round',
+                check: (p) => p.bestScore >= 600
+            },
+            {
+                key: 'treasure_bowl', tab: 'props', id: 'treasure_bowl', icon: '🏆',
+                nameZh: '聚宝金盆', nameEn: 'Gold Treasure Bowl',
+                hintZh: '累计财气达到 2,000', hintEn: 'Reach 2,000 Total Fortune',
+                check: (p) => p.totalWealth >= 2000
+            }
+        ];
+
+        const achievementDefs = [
+            { id: 'first_play', icon: '🧧', nameZh: '开门红', nameEn: 'First Rush', check: (p) => p.gamesPlayed >= 1 },
+            { id: 'combo_10', icon: '🔥', nameZh: '连击达人', nameEn: '10x Combo', check: (p) => p.maxCombo >= 10 },
+            { id: 'fever_1', icon: '⚡', nameZh: '财神附体', nameEn: 'Fever Time', check: (p) => p.feverCount >= 1 },
+            { id: 'score_1000', icon: '💰', nameZh: '元宝大亨', nameEn: '1,000+ Club', check: (p) => p.bestScore >= 1000 },
+            { id: 'all_secrets', icon: '🏆', nameZh: '满载而归', nameEn: 'All Secrets', check: (p) => p.unlockedIds.length >= secretItemDefs.length }
+        ];
+
+        function loadProgress() {
+            try {
+                const raw = localStorage.getItem(STORAGE_KEY);
+                if (!raw) return;
+                const parsed = JSON.parse(raw);
+                if (parsed && typeof parsed === 'object') {
+                    progress.bestScore = Number(parsed.bestScore) || 0;
+                    progress.totalWealth = Number(parsed.totalWealth) || 0;
+                    progress.gamesPlayed = Number(parsed.gamesPlayed) || 0;
+                    progress.maxCombo = Number(parsed.maxCombo) || 0;
+                    progress.feverCount = Number(parsed.feverCount) || 0;
+                    progress.unlockedIds = Array.isArray(parsed.unlockedIds) ? [...new Set(parsed.unlockedIds)] : [];
+                }
+            } catch (e) { }
+        }
+
+        function saveProgress() {
+            try {
+                localStorage.setItem(STORAGE_KEY, JSON.stringify(progress));
+            } catch (e) { }
+        }
+
+        function getCurrentRankInfo() {
+            let current = wealthRanks[0];
+            let next = wealthRanks[1] || null;
+            for (let i = 0; i < wealthRanks.length; i++) {
+                if (progress.totalWealth >= wealthRanks[i].min) {
+                    current = wealthRanks[i];
+                    next = wealthRanks[i + 1] || null;
+                }
+            }
+            const pct = next
+                ? Math.min(100, Math.max(0, ((progress.totalWealth - current.min) / (next.min - current.min)) * 100))
+                : 100;
+            return { current, next, pct };
+        }
+
+        function isItemUnlocked(item) {
+            if (!item || !item.secret) return true;
+            return progress.unlockedIds.includes(item.unlockKey || item.id);
+        }
+
+        function evaluateUnlocks() {
+            const newlyUnlocked = [];
+            secretItemDefs.forEach((def) => {
+                if (!progress.unlockedIds.includes(def.key) && def.check(progress)) {
+                    progress.unlockedIds.push(def.key);
+                    newlyUnlocked.push(def);
+                }
+            });
+            saveProgress();
+            return newlyUnlocked;
+        }
+
+        function awardStudioWealth(points) {
+            if (!points || points <= 0) return;
+            progress.totalWealth += points;
+            const newly = evaluateUnlocks();
+            if (newly.length > 0) {
+                const first = newly[0];
+                const name = state.lang === 'zh' ? first.nameZh : first.nameEn;
+                setTimeout(() => {
+                    showToast('✨', `${i18n[state.lang].arcadeUnlockHeading} ${first.icon} ${name}`);
+                    renderQuickColorSwitch();
+                    renderOptions();
+                }, 700);
+            }
+        }
+
+        function equipSecretItem(tab, id) {
+            closeArcadeModal();
+            if (tab === 'wool') state.wool = id;
+            else if (tab === 'outfits') state.outfit = id;
+            else if (tab === 'props') state.prop = id;
+            else if (tab === 'decor' && !state.decor.includes(id)) state.decor.push(id);
+            playChime(880, 0.22, 0.12);
+            renderSheep();
+            renderSceneDecorations();
+            renderQuickColorSwitch();
+            renderOptions();
+            spawnFireworks(2);
+            showToast('✨', i18n[state.lang].arcadeEquippedToast);
+        }
 
         let customBannerGreeting = null;
 
@@ -1854,6 +2300,8 @@
             setText('btn-save-label', t.saveBtn);
             setText('greeting-display', getCurrentSceneGreeting());
             setText('hint-pill', t.hintPill);
+            setText('btn-play-label', t.playBtn);
+            setText('dock-play-label', t.playBtn);
             setText('btn-random-label', t.randomBtn);
             setText('spin-modal-title', t.spinTitle);
             setText('spin-modal-sub', t.spinSub);
@@ -1865,6 +2313,29 @@
             setText('card-share-label', t.cardShareBtn);
             setText('card-download-label', t.cardDownloadBtn);
             setText('hold-hint-text', t.holdHintFloat);
+            setText('arcade-start-title', t.arcadeTitle);
+            setText('arcade-start-sub', t.arcadeSub);
+            setText('arcade-stat-best-lbl', t.arcadeBestLbl);
+            setText('arcade-stat-wealth-lbl', t.arcadeWealthLbl);
+            setText('arcade-stat-rank-lbl', t.arcadeRankLbl);
+            setText('arcade-fever-label', t.arcadeFeverLbl);
+            setText('arcade-start-btn-label', t.arcadeStartBtn);
+            setText('arcade-retry-label', t.arcadeRetryBtn);
+            setText('arcade-brag-label', t.arcadeBragBtn);
+            setText('arcade-ach-title', t.arcadeAchTitle);
+            setText('arcade-new-record-badge', t.arcadeNewRecord);
+            setText('arcade-result-title', t.arcadeResultTitle);
+            setText('res-combo-lbl', t.arcadeResCombo);
+            setText('res-caught-lbl', t.arcadeResCaught);
+            setText('res-best-lbl', t.arcadeResBest);
+            setText('arcade-unlock-heading', t.arcadeUnlockHeading);
+            setText('leg-ingot', t.legIngot);
+            setText('leg-hongbao', t.legHongbao);
+            setText('leg-orange', t.legOrange);
+            setText('leg-star', t.legStar);
+            setText('leg-clock', t.legClock);
+            setText('leg-bomb', t.legBomb);
+            if (typeof updateArcadeStartUI === 'function') updateArcadeStartUI();
 
             Object.keys(t.tabs).forEach((key) => {
                 setText(`tab-label-${key}`, t.tabs[key]);
@@ -2050,25 +2521,39 @@
             if (!bar) return;
 
             bar.innerHTML = catalog.wool.map((w) => {
+                const unlocked = isItemUnlocked(w);
                 const isSelected = state.wool === w.id;
                 const label = state.lang === 'zh' ? w.nameZh : w.name;
-                const bgStyle = w.splitSwatch
-                    ? `background: linear-gradient(135deg, ${w.splitSwatch[0]} 50%, ${w.splitSwatch[1]} 50%);`
-                    : `background-color: ${w.wool};`;
+                const bgStyle = w.rainbowSwatch
+                    ? 'background: conic-gradient(#fda4af, #fde047, #86efac, #93c5fd, #e9d5ff, #fda4af);'
+                    : (w.splitSwatch
+                        ? `background: linear-gradient(135deg, ${w.splitSwatch[0]} 50%, ${w.splitSwatch[1]} 50%);`
+                        : `background-color: ${w.wool};`);
 
                 return `
                     <button type="button"
                         onclick="selectItem('wool', '${w.id}')"
                         title="${label}"
                         aria-label="${label}"
-                        class="w-7 h-7 sm:w-8 sm:h-8 rounded-full shrink-0 snap-center transition active:scale-90 border-2 ${isSelected ? 'border-amber-300 ring-2 ring-amber-400/80 scale-105 shadow-md' : 'border-white/50 opacity-90 hover:opacity-100'}"
+                        class="relative w-7 h-7 sm:w-8 sm:h-8 rounded-full shrink-0 snap-center transition active:scale-90 border-2 flex items-center justify-center ${isSelected ? 'border-amber-300 ring-2 ring-amber-400/80 scale-105 shadow-md' : (unlocked ? 'border-white/50 opacity-90 hover:opacity-100' : 'border-amber-300/40 opacity-55')}"
                         style="${bgStyle}">
+                        ${unlocked ? '' : '<span class="text-[10px] drop-shadow">🔒</span>'}
                     </button>
                 `;
             }).join('');
         }
 
         function selectItem(tab, id, type = '') {
+            const list = catalog[tab] || [];
+            const itemObj = list.find(it => it.id === id);
+            if (itemObj && !isItemUnlocked(itemObj)) {
+                const def = secretItemDefs.find(d => d.key === (itemObj.unlockKey || itemObj.id));
+                const hint = def ? (state.lang === 'zh' ? def.hintZh : def.hintEn) : '';
+                triggerHaptic(18);
+                playChime(330, 0.16, 0.08);
+                showToast('🔒', `${i18n[state.lang].secretLockedPrefix}${hint}`);
+                return;
+            }
             if (tab === 'outfits') {
                 state.outfit = id;
             } else if (tab === 'hats') {
@@ -2112,6 +2597,7 @@
 
             container.innerHTML = items.map((item) => {
                 const label = state.lang === 'zh' ? item.nameZh : item.name;
+                const unlocked = isItemUnlocked(item);
                 let isSelected = false;
                 if (tab === 'outfits') isSelected = state.outfit === item.id;
                 else if (tab === 'hats') isSelected = item.type === 'eyewear' ? state.eyewear === item.id : state.hat === item.id;
@@ -2123,24 +2609,36 @@
 
                 let iconHtml = `<span class="text-xl sm:text-2xl leading-none">${item.icon || '✨'}</span>`;
                 if (tab === 'wool') {
-                    const bgStyle = item.splitSwatch
-                        ? `background: linear-gradient(135deg, ${item.splitSwatch[0]} 50%, ${item.splitSwatch[1]} 50%);`
-                        : `background-color: ${item.wool};`;
+                    const bgStyle = item.rainbowSwatch
+                        ? 'background: conic-gradient(#fda4af, #fde047, #86efac, #93c5fd, #e9d5ff, #fda4af);'
+                        : (item.splitSwatch
+                            ? `background: linear-gradient(135deg, ${item.splitSwatch[0]} 50%, ${item.splitSwatch[1]} 50%);`
+                            : `background-color: ${item.wool};`);
                     iconHtml = `<span class="w-6 h-6 sm:w-7 sm:h-7 rounded-full border-2 border-amber-200/80 shadow-inner" style="${bgStyle}"></span>`;
                 }
 
-                const checkBadge = (tab === 'decor' && isSelected)
-                    ? `<span class="absolute top-1 right-1 w-4 h-4 rounded-full bg-red-900 text-amber-300 text-[10px] font-bold flex items-center justify-center">✓</span>`
-                    : '';
+                let topBadge = '';
+                if (!unlocked) {
+                    topBadge = `<span class="absolute top-1 right-1 text-[10px] leading-none">🔒</span>`;
+                } else if (tab === 'decor' && isSelected) {
+                    topBadge = `<span class="absolute top-1 right-1 w-4 h-4 rounded-full bg-red-900 text-amber-300 text-[10px] font-bold flex items-center justify-center">✓</span>`;
+                } else if (item.secret) {
+                    topBadge = `<span class="absolute top-0.5 right-1 text-[10px] leading-none">✨</span>`;
+                }
+
+                const stateClasses = !unlocked
+                    ? 'bg-red-950/75 text-amber-200/55 border-amber-500/20 border-dashed font-medium'
+                    : (isSelected
+                        ? 'bg-amber-400 text-red-950 border-white font-bold shadow-md'
+                        : (item.secret
+                            ? 'bg-red-900/80 hover:bg-red-800/85 text-yellow-200 border-amber-300/60 font-semibold secret-unlocked-glow'
+                            : 'bg-red-900/65 hover:bg-red-800/80 text-amber-100 border-amber-500/25 font-medium'));
 
                 return `
                     <button type="button"
                         onclick="selectItem('${tab}', '${item.id}', '${item.type || ''}')"
-                        class="relative min-h-[58px] py-2 px-1.5 rounded-xl border transition active:scale-95 flex flex-col items-center justify-center gap-1 text-center ${isSelected
-                        ? 'bg-amber-400 text-red-950 border-white font-bold shadow-md'
-                        : 'bg-red-900/65 hover:bg-red-800/80 text-amber-100 border-amber-500/25 font-medium'
-                    }">
-                        ${checkBadge}
+                        class="relative min-h-[58px] py-2 px-1.5 rounded-xl border transition active:scale-95 flex flex-col items-center justify-center gap-1 text-center ${stateClasses}">
+                        ${topBadge}
                         ${iconHtml}
                         <span class="text-[11px] sm:text-xs leading-tight truncate w-full px-0.5">${label}</span>
                     </button>
@@ -2272,6 +2770,32 @@
                             <path d="M 8 24 Q 34 40 60 24 L 54 10 Q 34 20 14 10 Z" fill="#facc15" stroke="#b45309" stroke-width="2"/>
                             <ellipse cx="34" cy="12" rx="15" ry="8" fill="#fef08a" stroke="#d97706" stroke-width="1.5"/>
                         </g>
+                    </g>
+                `;
+            }
+
+            // Secret Rare: Lucky Koi Aura
+            if (state.decor.includes('koi_aura')) {
+                html += `
+                    <g opacity="0.92" transform="translate(200, 236)">
+                        <circle cx="0" cy="0" r="134" fill="none" stroke="#fef08a" stroke-width="2.5" stroke-dasharray="14 8" opacity="0.7"/>
+                        <circle cx="0" cy="0" r="124" fill="none" stroke="#fb923c" stroke-width="1.8" opacity="0.55"/>
+                        <!-- Upper-Right Golden Koi -->
+                        <g transform="translate(86, -86) rotate(36)">
+                            <path d="M -22 0 Q -4 -14 18 -3 Q 26 0 18 3 Q -4 14 -22 0 Z" fill="#f97316" stroke="#fef08a" stroke-width="2"/>
+                            <path d="M -20 0 L -34 -11 L -28 0 L -34 11 Z" fill="#fde047" stroke="#ea580c" stroke-width="1.5"/>
+                            <circle cx="10" cy="-2" r="2" fill="#18181b"/>
+                            <circle cx="-2" cy="1" r="4" fill="#ffffff" opacity="0.7"/>
+                        </g>
+                        <!-- Lower-Left Crimson-Gold Koi -->
+                        <g transform="translate(-88, 84) rotate(-144)">
+                            <path d="M -22 0 Q -4 -14 18 -3 Q 26 0 18 3 Q -4 14 -22 0 Z" fill="#ef4444" stroke="#fef08a" stroke-width="2"/>
+                            <path d="M -20 0 L -34 -11 L -28 0 L -34 11 Z" fill="#facc15" stroke="#b91c1c" stroke-width="1.5"/>
+                            <circle cx="10" cy="-2" r="2" fill="#18181b"/>
+                            <circle cx="-4" cy="-1" r="4" fill="#fef08a" opacity="0.8"/>
+                        </g>
+                        <circle cx="118" cy="-42" r="4" fill="#fef08a" opacity="0.85"/>
+                        <circle cx="-116" cy="40" r="4" fill="#fef08a" opacity="0.85"/>
                     </g>
                 `;
             }
@@ -2472,6 +2996,16 @@
                     <path d="M 100 182 L 114 172 L 128 182 L 142 172 L 156 182 L 170 172 L 184 182 L 198 172" fill="none" stroke="#fde047" stroke-width="3.5" stroke-linejoin="round"/>
                     <path d="M 96 208 L 110 198 L 124 208 L 138 198 L 152 208 L 166 198 L 180 208 L 194 198 L 204 206" fill="none" stroke="#fef3c7" stroke-width="3" stroke-linejoin="round"/>
                 `;
+            } else if (state.outfit === 'celestial') {
+                outfitHtml = `
+                    <path d="M 84 156 Q 150 178 216 156 L 228 238 Q 150 264 72 238 Z" fill="#991b1b" stroke="#fde047" stroke-width="3.5"/>
+                    <path d="M 98 154 Q 150 174 202 154 L 212 232 Q 150 254 88 232 Z" fill="#f59e0b" stroke="#fef08a" stroke-width="3"/>
+                    <path d="M 114 156 L 150 188 L 186 156" fill="none" stroke="#fef08a" stroke-width="6" stroke-linecap="round" stroke-linejoin="round"/>
+                    <path d="M 94 218 Q 122 206 150 218 Q 178 206 206 218" fill="none" stroke="#dc2626" stroke-width="4" stroke-linecap="round"/>
+                    <circle cx="150" cy="198" r="16" fill="#dc2626" stroke="#fef08a" stroke-width="3"/>
+                    <circle cx="150" cy="198" r="10" fill="#10b981" stroke="#fde047" stroke-width="1.5"/>
+                    <text x="150" y="203" text-anchor="middle" font-size="13" font-weight="bold" fill="#fef08a" class="chinese-font">皇</text>
+                `;
             }
             if (outfitEl) outfitEl.innerHTML = outfitHtml;
 
@@ -2597,6 +3131,22 @@
                         <circle cx="22" cy="24" r="6" fill="#f43f5e" opacity="0.85"/>
                         <circle cx="34" cy="28" r="5" fill="#fb7185" opacity="0.85"/>
                         <text x="28" y="36" text-anchor="middle" font-size="14" font-weight="bold" fill="#b91c1c" class="chinese-font">春</text>
+                    </g>
+                `;
+            } else if (state.prop === 'treasure_bowl') {
+                propHtml = `
+                    <g data-interactive-child="true" onclick="triggerTreasureBowl(event)" class="cursor-pointer" transform="translate(176, 178)">
+                        <rect x="-10" y="-12" width="76" height="74" rx="14" fill="transparent"/>
+                        <!-- Glowing Gold Ingots Piled High -->
+                        <ellipse cx="18" cy="14" rx="11" ry="6" fill="#fef08a" stroke="#d97706" stroke-width="1.8"/>
+                        <ellipse cx="38" cy="14" rx="11" ry="6" fill="#fef08a" stroke="#d97706" stroke-width="1.8"/>
+                        <ellipse cx="28" cy="8" rx="13" ry="7" fill="#fde047" stroke="#b45309" stroke-width="2"/>
+                        <circle cx="14" cy="20" r="6" fill="#facc15" stroke="#b45309" stroke-width="1.5"/>
+                        <circle cx="42" cy="20" r="6" fill="#facc15" stroke="#b45309" stroke-width="1.5"/>
+                        <!-- Ornate Gold Bowl -->
+                        <path d="M 4 22 Q 28 16 52 22 Q 54 48 28 50 Q 2 48 4 22 Z" fill="#f59e0b" stroke="#92400e" stroke-width="2.5"/>
+                        <path d="M 10 26 Q 28 22 46 26" fill="none" stroke="#fef08a" stroke-width="2.5" stroke-linecap="round"/>
+                        <text x="28" y="42" text-anchor="middle" font-size="14" font-weight="bold" fill="#991b1b" class="chinese-font">宝</text>
                     </g>
                 `;
             }
@@ -2754,6 +3304,7 @@
         function triggerRedPacket(event) {
             if (event) event.stopPropagation();
 
+            awardStudioWealth(15);
             triggerHaptic([18, 40, 24]);
             playHengOngHuatSound();
             spawnYuanbaoRain();
@@ -2971,8 +3522,24 @@
             }
         }
 
+        function triggerTreasureBowl(event) {
+            if (event) event.stopPropagation();
+            awardStudioWealth(25);
+            triggerYuanbaoExplosion(false);
+            spawnFireworks(2);
+            const popups = document.getElementById('blessing-popups');
+            if (popups) {
+                const el = document.createElement('div');
+                el.className = 'absolute left-1/2 top-1/4 max-w-[92%] px-4 py-2 rounded-2xl bg-gradient-to-b from-amber-300 to-yellow-500 text-red-950 font-extrabold text-xs sm:text-sm shadow-2xl border-2 border-white text-center z-50 blessing-float-anim';
+                el.textContent = i18n[state.lang].treasureBowlMsg;
+                popups.appendChild(el);
+                setTimeout(() => el.remove(), 1450);
+            }
+        }
+
         function triggerYuanbaoExplosion(isFirstBurst = true) {
             dismissHoldHint();
+            if (isFirstBurst) awardStudioWealth(10);
             triggerHaptic(isFirstBurst ? [18, 30, 26] : 14);
             playYuanbaoBurstSound();
             spawnYuanbaoBurst(isFirstBurst ? 18 : 13);
@@ -3114,20 +3681,22 @@
         // --- Randomizer ---
         function randomizeSheep() {
             const pick = (arr) => arr[Math.floor(Math.random() * arr.length)].id;
-            const hatOnly = catalog.hats.filter(h => h.type !== 'eyewear');
-            const eyeOnly = catalog.hats.filter(h => h.type === 'eyewear');
+            const unlockedOutfits = catalog.outfits.filter(isItemUnlocked);
+            const unlockedProps = catalog.props.filter(isItemUnlocked);
+            const hatOnly = catalog.hats.filter(h => h.type !== 'eyewear' && isItemUnlocked(h));
+            const eyeOnly = catalog.hats.filter(h => h.type === 'eyewear' && isItemUnlocked(h));
 
-            state.outfit = pick(catalog.outfits);
+            state.outfit = pick(unlockedOutfits);
             state.hat = pick(hatOnly);
             state.eyewear = Math.random() < 0.35 ? pick(eyeOnly) : 'none';
             state.emotion = pick(catalog.emotions);
-            state.prop = Math.random() < 0.45 ? 'hongbao' : pick(catalog.props);
+            state.prop = Math.random() < 0.45 ? 'hongbao' : pick(unlockedProps);
             state.scene = pick(catalog.scene);
             customBannerGreeting = null;
             const companionIds = ['baby_sheep', 'kitty', 'cute_cat', 'cute_pig'];
             const selectedCompanions = state.decor.filter(id => companionIds.includes(id));
             const randomBgDecor = catalog.decor
-                .filter(d => !companionIds.includes(d.id) && Math.random() < 0.55)
+                .filter(d => !companionIds.includes(d.id) && isItemUnlocked(d) && Math.random() < 0.55)
                 .map(d => d.id);
             if (randomBgDecor.length === 0) {
                 randomBgDecor.push('lanterns', 'medallion');
@@ -3529,6 +4098,7 @@
                 if (actionLabel) actionLabel.textContent = i18n[state.lang].spinAgain;
 
                 // Celebratory sound & stage fireworks
+                awardStudioWealth(20);
                 if (lastWonPrize.id === 'huat') {
                     playLionDrum(0, 130);
                     playBrassGong(0.08);
@@ -3555,8 +4125,972 @@
             showToast('✨', i18n[state.lang].toastBlessingApplied);
         }
 
+        // --- 30s Catch Ingots & Red Packets 60fps Arcade Game ---
+        const arcade = {
+            open: false,
+            running: false,
+            rafId: null,
+            lastTime: 0,
+            width: 360,
+            height: 520,
+            dpr: 1,
+            timeLeft: 30,
+            score: 0,
+            combo: 0,
+            maxCombo: 0,
+            caughtCount: 0,
+            feverGauge: 0,
+            feverTimer: 0,
+            feverTriggeredCount: 0,
+            clocksSpawned: 0,
+            rushAnnounced: false,
+            lastCountdownSec: 6,
+            spawnAcc: 0,
+            shakeTimer: 0,
+            bannerTimer: 0,
+            sheepImg: null,
+            player: {
+                x: 180,
+                targetX: 180,
+                tilt: 0,
+                bounce: 0,
+                hurtFlash: 0,
+                w: 88,
+                h: 94
+            },
+            keys: { left: false, right: false },
+            items: [],
+            particles: [],
+            floatTexts: [],
+            lastRoundScore: 0
+        };
+
+        let arcadeControlsBound = false;
+
+        function playBombBoomSound() {
+            const ctx = getAudioContext();
+            if (!ctx) return;
+            try {
+                const now = ctx.currentTime;
+                const osc = ctx.createOscillator();
+                const gain = ctx.createGain();
+                osc.type = 'sawtooth';
+                osc.frequency.setValueAtTime(150, now);
+                osc.frequency.exponentialRampToValueAtTime(34, now + 0.28);
+                gain.gain.setValueAtTime(0.001, now);
+                gain.gain.exponentialRampToValueAtTime(0.32, now + 0.015);
+                gain.gain.exponentialRampToValueAtTime(0.0001, now + 0.3);
+                osc.connect(gain);
+                gain.connect(ctx.destination);
+                osc.start(now);
+                osc.stop(now + 0.32);
+            } catch (e) { }
+        }
+
+        function playComboCatchSound(combo, type) {
+            const scale = [523.25, 587.33, 659.25, 783.99, 880.00, 1046.50, 1174.66, 1318.51];
+            const freq = scale[Math.min(scale.length - 1, Math.max(0, combo - 1) % scale.length)];
+            if (type === 'hongbao') {
+                playLionDrum(0, 145);
+                playChime(freq, 0.2, 0.11);
+                setTimeout(() => playChime(freq * 1.25, 0.22, 0.1), 55);
+            } else if (type === 'star') {
+                playBrassGong(0);
+                playYuanbaoBurstSound();
+            } else if (type === 'clock') {
+                playChime(880, 0.16, 0.11);
+                setTimeout(() => playChime(1174.66, 0.24, 0.12), 70);
+            } else {
+                playChime(freq, 0.15, 0.09);
+            }
+        }
+
+        function getComboMultiplier(combo, isFever) {
+            const base = combo >= 15 ? 4 : (combo >= 10 ? 3 : (combo >= 5 ? 2 : 1));
+            return isFever ? base * 2 : base;
+        }
+
+        function updateArcadeStartUI() {
+            const t = i18n[state.lang];
+            const { current } = getCurrentRankInfo();
+            const rankName = state.lang === 'zh' ? current.nameZh : current.nameEn;
+
+            const setText = (id, val) => {
+                const el = document.getElementById(id);
+                if (el) el.textContent = val;
+            };
+
+            setText('arcade-start-best', progress.bestScore.toLocaleString());
+            setText('arcade-start-wealth', progress.totalWealth.toLocaleString());
+            setText('arcade-start-rank', rankName);
+            setText('arcade-hud-best', `🏆 ${progress.bestScore.toLocaleString()}`);
+            setText('arcade-unlock-count', `${progress.unlockedIds.length}/${secretItemDefs.length} ${t.arcadeUnlockWord}`);
+
+            const achRow = document.getElementById('arcade-achievements-row');
+            if (achRow) {
+                achRow.innerHTML = achievementDefs.map((ach) => {
+                    const done = ach.check(progress);
+                    const name = state.lang === 'zh' ? ach.nameZh : ach.nameEn;
+                    return `<span class="px-2 py-0.5 rounded-full text-[10px] font-bold border ${done
+                        ? 'bg-amber-400/25 border-amber-300 text-amber-200'
+                        : 'bg-red-950/80 border-amber-500/20 text-amber-200/45'
+                        }">${ach.icon} ${name}</span>`;
+                }).join('');
+            }
+        }
+
+        function resizeArcadeCanvas() {
+            const arena = document.getElementById('arcade-arena');
+            const canvas = document.getElementById('arcade-canvas');
+            if (!arena || !canvas) return;
+            const rect = arena.getBoundingClientRect();
+            if (rect.width <= 0 || rect.height <= 0) return;
+            arcade.width = rect.width;
+            arcade.height = rect.height;
+            arcade.dpr = Math.min(window.devicePixelRatio || 1, 2);
+            canvas.width = Math.round(arcade.width * arcade.dpr);
+            canvas.height = Math.round(arcade.height * arcade.dpr);
+
+            const sheepScale = Math.min(1.05, Math.max(0.76, arcade.width / 380));
+            arcade.player.w = Math.round(92 * sheepScale);
+            arcade.player.h = Math.round(98 * sheepScale);
+            arcade.player.x = Math.min(arcade.width - arcade.player.w * 0.45, Math.max(arcade.player.w * 0.45, arcade.player.x));
+            arcade.player.targetX = Math.min(arcade.width - arcade.player.w * 0.45, Math.max(arcade.player.w * 0.45, arcade.player.targetX));
+        }
+
+        function showArcadeBanner(text, duration = 2.0) {
+            const el = document.getElementById('arcade-banner');
+            if (!el) return;
+            el.textContent = text;
+            el.classList.remove('hidden');
+            arcade.bannerTimer = duration;
+        }
+
+        function updateArcadeHUD() {
+            const scoreEl = document.getElementById('arcade-score');
+            const timerEl = document.getElementById('arcade-timer');
+            const timerBox = document.getElementById('arcade-timer-box');
+            const comboBadge = document.getElementById('arcade-combo-badge');
+            const feverBar = document.getElementById('arcade-fever-bar');
+            const arenaEl = document.getElementById('arcade-arena');
+
+            if (scoreEl) scoreEl.textContent = arcade.score.toLocaleString();
+            if (timerEl) timerEl.textContent = `${Math.max(0, arcade.timeLeft).toFixed(1)}s`;
+            if (timerBox) {
+                const urgent = arcade.running && arcade.timeLeft <= 5.0;
+                timerBox.classList.toggle('timer-urgent', urgent);
+                timerBox.classList.toggle('border-rose-400', urgent);
+                timerBox.classList.toggle('bg-rose-800', urgent);
+            }
+            if (comboBadge) {
+                const mult = getComboMultiplier(arcade.combo, arcade.feverTimer > 0);
+                if (arcade.combo >= 2 || arcade.feverTimer > 0) {
+                    comboBadge.classList.remove('hidden');
+                    comboBadge.textContent = arcade.feverTimer > 0
+                        ? `⚡ FEVER x${mult}`
+                        : `🔥 ${arcade.combo} (x${mult})`;
+                } else {
+                    comboBadge.classList.add('hidden');
+                }
+            }
+            if (feverBar) {
+                const pct = arcade.feverTimer > 0
+                    ? Math.min(100, (arcade.feverTimer / 5.0) * 100)
+                    : Math.min(100, arcade.feverGauge);
+                feverBar.style.width = `${pct.toFixed(1)}%`;
+            }
+            if (arenaEl) {
+                arenaEl.classList.toggle('arcade-fever-active', arcade.feverTimer > 0);
+            }
+        }
+
+        function setupArcadeControls() {
+            if (arcadeControlsBound) return;
+            arcadeControlsBound = true;
+
+            const canvas = document.getElementById('arcade-canvas');
+            if (!canvas) return;
+
+            let dragging = false;
+            const moveToClientX = (clientX) => {
+                const rect = canvas.getBoundingClientRect();
+                if (rect.width <= 0) return;
+                const pad = arcade.player.w * 0.42;
+                const rawX = clientX - rect.left;
+                arcade.player.targetX = Math.min(arcade.width - pad, Math.max(pad, rawX));
+            };
+
+            canvas.addEventListener('pointerdown', (e) => {
+                if (!arcade.running) return;
+                e.preventDefault();
+                dragging = true;
+                if (canvas.setPointerCapture) canvas.setPointerCapture(e.pointerId);
+                moveToClientX(e.clientX);
+            });
+            canvas.addEventListener('pointermove', (e) => {
+                if (!arcade.running) return;
+                if (dragging || e.pointerType === 'mouse') {
+                    if (dragging) e.preventDefault();
+                    moveToClientX(e.clientX);
+                }
+            });
+            const stopDrag = () => { dragging = false; };
+            canvas.addEventListener('pointerup', stopDrag);
+            canvas.addEventListener('pointercancel', stopDrag);
+
+            window.addEventListener('keydown', (e) => {
+                if (!arcade.running) return;
+                if (e.key === 'ArrowLeft' || e.key === 'a' || e.key === 'A') arcade.keys.left = true;
+                if (e.key === 'ArrowRight' || e.key === 'd' || e.key === 'D') arcade.keys.right = true;
+            });
+            window.addEventListener('keyup', (e) => {
+                if (e.key === 'ArrowLeft' || e.key === 'a' || e.key === 'A') arcade.keys.left = false;
+                if (e.key === 'ArrowRight' || e.key === 'd' || e.key === 'D') arcade.keys.right = false;
+            });
+            window.addEventListener('resize', () => {
+                if (arcade.open) resizeArcadeCanvas();
+            });
+        }
+
+        async function openArcadeModal() {
+            const modal = document.getElementById('arcade-modal');
+            const startOverlay = document.getElementById('arcade-start-overlay');
+            const resultOverlay = document.getElementById('arcade-result-overlay');
+            const banner = document.getElementById('arcade-banner');
+            if (!modal) return;
+
+            arcade.open = true;
+            stopArcadeLoop();
+            setupArcadeControls();
+            updateArcadeStartUI();
+
+            modal.classList.remove('hidden');
+            modal.classList.add('flex');
+            if (startOverlay) startOverlay.classList.remove('hidden');
+            if (resultOverlay) resultOverlay.classList.add('hidden');
+            if (banner) banner.classList.add('hidden');
+
+            playChime(659.25, 0.16, 0.1);
+            requestAnimationFrame(() => {
+                resizeArcadeCanvas();
+                arcade.player.x = arcade.width / 2;
+                arcade.player.targetX = arcade.width / 2;
+                drawArcadeFrame();
+            });
+
+            // Snapshot player's live customized sheep SVG for crisp 60fps rendering
+            try {
+                const sheepSvg = document.getElementById('sheep-svg');
+                if (sheepSvg) {
+                    arcade.sheepImg = await svgToImage(sheepSvg, 220, 236);
+                    if (arcade.open && !arcade.running) drawArcadeFrame();
+                }
+            } catch (e) { }
+        }
+
+        function stopArcadeLoop() {
+            arcade.running = false;
+            arcade.keys.left = false;
+            arcade.keys.right = false;
+            if (arcade.rafId) {
+                cancelAnimationFrame(arcade.rafId);
+                arcade.rafId = null;
+            }
+        }
+
+        function closeArcadeModal() {
+            stopArcadeLoop();
+            arcade.open = false;
+            const modal = document.getElementById('arcade-modal');
+            if (!modal) return;
+            modal.classList.add('hidden');
+            modal.classList.remove('flex');
+        }
+
+        async function startArcadeGame() {
+            const startOverlay = document.getElementById('arcade-start-overlay');
+            const resultOverlay = document.getElementById('arcade-result-overlay');
+            const banner = document.getElementById('arcade-banner');
+            if (startOverlay) startOverlay.classList.add('hidden');
+            if (resultOverlay) resultOverlay.classList.add('hidden');
+            if (banner) banner.classList.add('hidden');
+
+            resizeArcadeCanvas();
+
+            try {
+                const sheepSvg = document.getElementById('sheep-svg');
+                if (sheepSvg) {
+                    arcade.sheepImg = await svgToImage(sheepSvg, 220, 236);
+                }
+            } catch (e) { }
+
+            arcade.running = true;
+            arcade.timeLeft = 30.0;
+            arcade.score = 0;
+            arcade.combo = 0;
+            arcade.maxCombo = 0;
+            arcade.caughtCount = 0;
+            arcade.feverGauge = 0;
+            arcade.feverTimer = 0;
+            arcade.feverTriggeredCount = 0;
+            arcade.clocksSpawned = 0;
+            arcade.rushAnnounced = false;
+            arcade.lastCountdownSec = 6;
+            arcade.spawnAcc = 0;
+            arcade.shakeTimer = 0;
+            arcade.bannerTimer = 0;
+            arcade.items = [];
+            arcade.particles = [];
+            arcade.floatTexts = [];
+            arcade.player.x = arcade.width / 2;
+            arcade.player.targetX = arcade.width / 2;
+            arcade.player.tilt = 0;
+            arcade.player.bounce = 0;
+            arcade.player.hurtFlash = 0;
+            arcade.lastTime = performance.now();
+
+            updateArcadeHUD();
+            triggerHaptic(14);
+            playChime(523.25, 0.14, 0.1);
+            setTimeout(() => playChime(659.25, 0.14, 0.1), 75);
+            setTimeout(() => playChime(783.99, 0.2, 0.11), 150);
+
+            if (arcade.rafId) cancelAnimationFrame(arcade.rafId);
+            arcade.rafId = requestAnimationFrame(arcadeLoop);
+        }
+
+        function triggerArcadeFever() {
+            arcade.feverTimer = 5.0;
+            arcade.feverGauge = 100;
+            arcade.feverTriggeredCount += 1;
+            arcade.shakeTimer = 0.28;
+            triggerHaptic([20, 35, 25]);
+            playBrassGong(0);
+            playYuanbaoBurstSound();
+            showArcadeBanner(i18n[state.lang].arcadeFeverBanner, 2.2);
+
+            // Convert all falling bombs into bonus gold ingots!
+            arcade.items.forEach((it) => {
+                if (it.type === 'bomb') {
+                    it.type = 'ingot';
+                    spawnArcadeParticles(it.x, it.y, '#fde047', 6);
+                }
+            });
+        }
+
+        function spawnArcadeParticles(x, y, color, count = 10) {
+            for (let i = 0; i < count; i++) {
+                const ang = Math.random() * Math.PI * 2;
+                const spd = 70 + Math.random() * 170;
+                arcade.particles.push({
+                    x,
+                    y,
+                    vx: Math.cos(ang) * spd,
+                    vy: Math.sin(ang) * spd - 45,
+                    r: 2.5 + Math.random() * 3.5,
+                    color: i % 2 === 0 ? color : '#fef08a',
+                    life: 0.45 + Math.random() * 0.25,
+                    maxLife: 0.7
+                });
+            }
+        }
+
+        function spawnArcadeItem() {
+            const elapsed = 30 - arcade.timeLeft;
+            const isFever = arcade.feverTimer > 0;
+            const isRush = arcade.timeLeft <= 8.0;
+            const r = Math.random();
+
+            let type = 'ingot';
+            if (isFever) {
+                if (r < 0.36) type = 'hongbao';
+                else if (r < 0.52) type = 'orange';
+                else type = 'ingot';
+            } else {
+                const bombChance = isRush ? 0.13 : (elapsed > 10 ? 0.21 : 0.13);
+                if (arcade.timeLeft <= 14 && arcade.clocksSpawned < 2 && r < 0.045) {
+                    type = 'clock';
+                    arcade.clocksSpawned += 1;
+                } else if (r < bombChance) {
+                    type = 'bomb';
+                } else if (r < bombChance + 0.045 && elapsed > 6) {
+                    type = 'star';
+                } else if (r < bombChance + 0.22) {
+                    type = 'hongbao';
+                } else if (r < bombChance + 0.38) {
+                    type = 'orange';
+                } else {
+                    type = 'ingot';
+                }
+            }
+
+            const speedBoost = 1 + Math.min(0.65, elapsed * 0.02) + (isFever ? 0.22 : 0) + (isRush ? 0.18 : 0);
+            const baseSpeed = type === 'hongbao' ? 230 : (type === 'bomb' ? 215 : (type === 'star' ? 245 : 195));
+            const margin = 28;
+            arcade.items.push({
+                type,
+                x: margin + Math.random() * Math.max(40, arcade.width - margin * 2),
+                y: -28,
+                vy: (baseSpeed + Math.random() * 65) * speedBoost,
+                vx: (Math.random() - 0.5) * (isRush ? 45 : 22),
+                rot: (Math.random() - 0.5) * 0.4,
+                vrot: (Math.random() - 0.5) * 2.4,
+                radius: type === 'hongbao' ? 24 : (type === 'bomb' ? 21 : 22)
+            });
+        }
+
+        function arcadeLoop(now) {
+            if (!arcade.running) return;
+            const dt = Math.min(0.05, Math.max(0.001, (now - arcade.lastTime) / 1000));
+            arcade.lastTime = now;
+
+            updateArcadeState(dt);
+            drawArcadeFrame();
+
+            if (arcade.running) {
+                arcade.rafId = requestAnimationFrame(arcadeLoop);
+            }
+        }
+
+        function updateArcadeState(dt) {
+            // Timer countdown
+            arcade.timeLeft -= dt;
+            if (arcade.timeLeft <= 8.0 && !arcade.rushAnnounced) {
+                arcade.rushAnnounced = true;
+                if (arcade.feverTimer <= 0) {
+                    showArcadeBanner(i18n[state.lang].arcadeRushBanner, 2.0);
+                }
+            }
+            if (arcade.timeLeft <= 5.0 && arcade.timeLeft > 0) {
+                const sec = Math.ceil(arcade.timeLeft);
+                if (sec < arcade.lastCountdownSec) {
+                    arcade.lastCountdownSec = sec;
+                    playChime(880, 0.08, 0.07);
+                }
+            }
+            if (arcade.timeLeft <= 0) {
+                arcade.timeLeft = 0;
+                finishArcadeGame();
+                return;
+            }
+
+            // Fever & banner timers
+            if (arcade.feverTimer > 0) {
+                arcade.feverTimer = Math.max(0, arcade.feverTimer - dt);
+                if (arcade.feverTimer === 0) arcade.feverGauge = 0;
+            }
+            if (arcade.bannerTimer > 0) {
+                arcade.bannerTimer = Math.max(0, arcade.bannerTimer - dt);
+                if (arcade.bannerTimer === 0) {
+                    const el = document.getElementById('arcade-banner');
+                    if (el) el.classList.add('hidden');
+                }
+            }
+            if (arcade.shakeTimer > 0) arcade.shakeTimer = Math.max(0, arcade.shakeTimer - dt);
+
+            // Keyboard movement support
+            const keySpeed = 480;
+            const pad = arcade.player.w * 0.42;
+            if (arcade.keys.left) arcade.player.targetX = Math.max(pad, arcade.player.targetX - keySpeed * dt);
+            if (arcade.keys.right) arcade.player.targetX = Math.min(arcade.width - pad, arcade.player.targetX + keySpeed * dt);
+
+            // Smooth sheep follow & tilt
+            const dx = arcade.player.targetX - arcade.player.x;
+            arcade.player.x += dx * Math.min(1, dt * 18);
+            const targetTilt = Math.max(-0.24, Math.min(0.24, dx * 0.008));
+            arcade.player.tilt += (targetTilt - arcade.player.tilt) * Math.min(1, dt * 14);
+            if (arcade.player.bounce > 0) arcade.player.bounce = Math.max(0, arcade.player.bounce - dt * 5.2);
+            if (arcade.player.hurtFlash > 0) arcade.player.hurtFlash = Math.max(0, arcade.player.hurtFlash - dt * 3.5);
+
+            // Dynamic spawn interval
+            const elapsed = 30 - arcade.timeLeft;
+            const spawnInterval = arcade.feverTimer > 0
+                ? 0.21
+                : (arcade.timeLeft <= 8.0 ? 0.24 : Math.max(0.32, 0.52 - elapsed * 0.01));
+            arcade.spawnAcc += dt;
+            while (arcade.spawnAcc >= spawnInterval) {
+                arcade.spawnAcc -= spawnInterval;
+                spawnArcadeItem();
+            }
+
+            // Player hitbox
+            const playerY = arcade.height - arcade.player.h * 0.56 - 10;
+            const hitRx = arcade.player.w * 0.44;
+            const hitRy = arcade.player.h * 0.40;
+
+            // Update falling items & check collisions
+            for (let i = arcade.items.length - 1; i >= 0; i--) {
+                const it = arcade.items[i];
+                it.x += it.vx * dt;
+                it.y += it.vy * dt;
+                it.rot += it.vrot * dt;
+
+                if (it.x < 22) { it.x = 22; it.vx = Math.abs(it.vx); }
+                if (it.x > arcade.width - 22) { it.x = arcade.width - 22; it.vx = -Math.abs(it.vx); }
+
+                const distX = Math.abs(it.x - arcade.player.x);
+                const distY = Math.abs(it.y - playerY);
+                if (distX < hitRx + it.radius * 0.65 && distY < hitRy + it.radius * 0.65) {
+                    handleArcadeCatch(it);
+                    arcade.items.splice(i, 1);
+                    continue;
+                }
+
+                if (it.y > arcade.height + 40) {
+                    arcade.items.splice(i, 1);
+                }
+            }
+
+            // Update particles
+            for (let i = arcade.particles.length - 1; i >= 0; i--) {
+                const p = arcade.particles[i];
+                p.x += p.vx * dt;
+                p.y += p.vy * dt;
+                p.vy += 320 * dt;
+                p.life -= dt;
+                if (p.life <= 0) arcade.particles.splice(i, 1);
+            }
+
+            // Update floating score texts
+            for (let i = arcade.floatTexts.length - 1; i >= 0; i--) {
+                const ft = arcade.floatTexts[i];
+                ft.y += ft.vy * dt;
+                ft.life -= dt;
+                if (ft.life <= 0) arcade.floatTexts.splice(i, 1);
+            }
+
+            updateArcadeHUD();
+        }
+
+        function handleArcadeCatch(it) {
+            if (it.type === 'bomb') {
+                arcade.score = Math.max(0, arcade.score - 30);
+                arcade.combo = 0;
+                arcade.player.hurtFlash = 1.0;
+                arcade.shakeTimer = 0.3;
+                triggerHaptic([35, 30, 35]);
+                playBombBoomSound();
+                spawnArcadeParticles(it.x, it.y, '#fb7185', 14);
+                arcade.floatTexts.push({
+                    x: it.x,
+                    y: it.y - 10,
+                    vy: -65,
+                    text: '💥 -30',
+                    color: '#fda4af',
+                    size: 18,
+                    life: 0.85,
+                    maxLife: 0.85
+                });
+                return;
+            }
+
+            arcade.combo += 1;
+            if (arcade.combo > arcade.maxCombo) arcade.maxCombo = arcade.combo;
+            arcade.caughtCount += 1;
+            arcade.player.bounce = 1.0;
+
+            const isFever = arcade.feverTimer > 0;
+            const mult = getComboMultiplier(arcade.combo, isFever);
+
+            let basePts = 10;
+            let color = '#fde047';
+            let label = '';
+
+            if (it.type === 'ingot') {
+                basePts = 10;
+                color = '#fde047';
+                if (!isFever) arcade.feverGauge = Math.min(100, arcade.feverGauge + 7);
+            } else if (it.type === 'hongbao') {
+                basePts = 50;
+                color = '#fb7185';
+                if (!isFever) arcade.feverGauge = Math.min(100, arcade.feverGauge + 14);
+            } else if (it.type === 'orange') {
+                basePts = 25;
+                color = '#fb923c';
+                if (!isFever) arcade.feverGauge = Math.min(100, arcade.feverGauge + 22);
+            } else if (it.type === 'star') {
+                basePts = 40;
+                color = '#fef08a';
+                arcade.feverGauge = 100;
+            } else if (it.type === 'clock') {
+                basePts = 20;
+                color = '#38bdf8';
+                arcade.timeLeft = Math.min(35, arcade.timeLeft + 3.0);
+                label = '⏰ +3s!';
+            }
+
+            const earned = basePts * mult;
+            arcade.score += earned;
+
+            triggerHaptic(it.type === 'hongbao' ? 16 : 8);
+            playComboCatchSound(arcade.combo, it.type);
+            spawnArcadeParticles(it.x, it.y, color, it.type === 'hongbao' ? 14 : 9);
+
+            arcade.floatTexts.push({
+                x: it.x,
+                y: it.y - 10,
+                vy: -78,
+                text: label || `+${earned}${mult >= 2 ? ` x${mult}` : ''}`,
+                color: it.type === 'hongbao' ? '#fef08a' : color,
+                size: it.type === 'hongbao' ? 21 : 17,
+                life: 0.78,
+                maxLife: 0.78
+            });
+
+            if (!isFever && arcade.feverGauge >= 100) {
+                triggerArcadeFever();
+            }
+        }
+
+        function drawArcadeItem(ctx, it) {
+            ctx.save();
+            ctx.translate(it.x, it.y);
+            ctx.rotate(it.rot);
+
+            if (it.type === 'ingot') {
+                ctx.fillStyle = '#facc15';
+                ctx.strokeStyle = '#b45309';
+                ctx.lineWidth = 2.4;
+                ctx.beginPath();
+                ctx.moveTo(-22, 2);
+                ctx.quadraticCurveTo(0, 18, 22, 2);
+                ctx.lineTo(17, -10);
+                ctx.quadraticCurveTo(0, 0, -17, -10);
+                ctx.closePath();
+                ctx.fill();
+                ctx.stroke();
+
+                ctx.fillStyle = '#fef08a';
+                ctx.strokeStyle = '#d97706';
+                ctx.lineWidth = 1.6;
+                ctx.beginPath();
+                ctx.ellipse(0, -8, 12, 6.5, 0, 0, Math.PI * 2);
+                ctx.fill();
+                ctx.stroke();
+            } else if (it.type === 'hongbao') {
+                ctx.fillStyle = '#dc2626';
+                ctx.strokeStyle = '#facc15';
+                ctx.lineWidth = 2.6;
+                ctx.beginPath();
+                if (typeof ctx.roundRect === 'function') ctx.roundRect(-16, -21, 32, 42, 6);
+                else ctx.rect(-16, -21, 32, 42);
+                ctx.fill();
+                ctx.stroke();
+
+                ctx.beginPath();
+                ctx.moveTo(-16, -10);
+                ctx.quadraticCurveTo(0, 2, 16, -10);
+                ctx.stroke();
+
+                ctx.fillStyle = '#facc15';
+                ctx.beginPath();
+                ctx.arc(0, -2, 7.5, 0, Math.PI * 2);
+                ctx.fill();
+
+                ctx.fillStyle = '#991b1b';
+                ctx.font = "bold 11px 'Noto Serif SC', 'PingFang SC', serif";
+                ctx.textAlign = 'center';
+                ctx.textBaseline = 'middle';
+                ctx.fillText('福', 0, -1);
+            } else if (it.type === 'orange') {
+                ctx.fillStyle = '#f97316';
+                ctx.strokeStyle = '#c2410c';
+                ctx.lineWidth = 2;
+                ctx.beginPath();
+                ctx.arc(0, 2, 16, 0, Math.PI * 2);
+                ctx.fill();
+                ctx.stroke();
+
+                ctx.fillStyle = '#fed7aa';
+                ctx.beginPath();
+                ctx.arc(-5, -3, 3.5, 0, Math.PI * 2);
+                ctx.fill();
+
+                ctx.fillStyle = '#22c55e';
+                ctx.beginPath();
+                ctx.ellipse(6, -14, 7, 3.5, -0.45, 0, Math.PI * 2);
+                ctx.fill();
+            } else if (it.type === 'star') {
+                ctx.fillStyle = '#fde047';
+                ctx.strokeStyle = '#ea580c';
+                ctx.lineWidth = 2.2;
+                ctx.beginPath();
+                for (let s = 0; s < 10; s++) {
+                    const rad = s % 2 === 0 ? 20 : 9;
+                    const a = (s * Math.PI) / 5 - Math.PI / 2;
+                    const px = Math.cos(a) * rad;
+                    const py = Math.sin(a) * rad;
+                    if (s === 0) ctx.moveTo(px, py);
+                    else ctx.lineTo(px, py);
+                }
+                ctx.closePath();
+                ctx.fill();
+                ctx.stroke();
+            } else if (it.type === 'clock') {
+                ctx.fillStyle = '#38bdf8';
+                ctx.strokeStyle = '#fef08a';
+                ctx.lineWidth = 2.6;
+                ctx.beginPath();
+                ctx.arc(0, 0, 17, 0, Math.PI * 2);
+                ctx.fill();
+                ctx.stroke();
+
+                ctx.fillStyle = '#0c4a6e';
+                ctx.font = 'bold 12px Fredoka, sans-serif';
+                ctx.textAlign = 'center';
+                ctx.textBaseline = 'middle';
+                ctx.fillText('+3s', 0, 1);
+            } else if (it.type === 'bomb') {
+                // Warning aura
+                ctx.fillStyle = 'rgba(244, 63, 94, 0.25)';
+                ctx.beginPath();
+                ctx.arc(0, 2, 23, 0, Math.PI * 2);
+                ctx.fill();
+
+                // Dark firecracker cylinder
+                ctx.fillStyle = '#18181b';
+                ctx.strokeStyle = '#fb7185';
+                ctx.lineWidth = 2.5;
+                ctx.beginPath();
+                if (typeof ctx.roundRect === 'function') ctx.roundRect(-12, -14, 24, 30, 7);
+                else ctx.rect(-12, -14, 24, 30);
+                ctx.fill();
+                ctx.stroke();
+
+                // Red stripe
+                ctx.fillStyle = '#dc2626';
+                ctx.fillRect(-10, -4, 20, 10);
+
+                // Sparking fuse
+                ctx.strokeStyle = '#fde047';
+                ctx.lineWidth = 2.4;
+                ctx.beginPath();
+                ctx.moveTo(0, -14);
+                ctx.quadraticCurveTo(6, -22, 11, -20);
+                ctx.stroke();
+
+                ctx.fillStyle = '#facc15';
+                ctx.beginPath();
+                ctx.arc(12, -20, 4.5, 0, Math.PI * 2);
+                ctx.fill();
+            }
+
+            ctx.restore();
+        }
+
+        function drawArcadeFrame() {
+            const canvas = document.getElementById('arcade-canvas');
+            if (!canvas) return;
+            const ctx = canvas.getContext('2d');
+            if (!ctx) return;
+
+            ctx.save();
+            ctx.scale(arcade.dpr, arcade.dpr);
+
+            // Screen shake offset
+            if (arcade.shakeTimer > 0) {
+                const mag = arcade.shakeTimer * 18;
+                ctx.translate((Math.random() - 0.5) * mag, (Math.random() - 0.5) * mag);
+            }
+
+            // 1. Arena background matching player's selected scene
+            const sceneObj = catalog.scene.find(s => s.id === state.scene) || catalog.scene[0];
+            const grad = ctx.createLinearGradient(0, 0, 0, arcade.height);
+            grad.addColorStop(0, sceneObj.colors[0]);
+            grad.addColorStop(0.55, sceneObj.colors[1]);
+            grad.addColorStop(1, sceneObj.colors[2]);
+            ctx.fillStyle = grad;
+            ctx.fillRect(-12, -12, arcade.width + 24, arcade.height + 24);
+
+            // Fever golden shimmer overlay
+            if (arcade.feverTimer > 0) {
+                ctx.fillStyle = 'rgba(250, 204, 21, 0.16)';
+                ctx.fillRect(0, 0, arcade.width, arcade.height);
+            }
+
+            // Subtle festive gold polka backdrop
+            ctx.fillStyle = 'rgba(253, 224, 71, 0.14)';
+            for (let gx = 20; gx < arcade.width; gx += 38) {
+                for (let gy = 20; gy < arcade.height; gy += 38) {
+                    ctx.beginPath();
+                    ctx.arc(gx, gy, 2, 0, Math.PI * 2);
+                    ctx.fill();
+                }
+            }
+
+            // Soft ground stage shadow strip
+            const floorY = arcade.height - 16;
+            ctx.fillStyle = 'rgba(0, 0, 0, 0.22)';
+            ctx.beginPath();
+            ctx.ellipse(arcade.player.x, floorY, arcade.player.w * 0.42, 9, 0, 0, Math.PI * 2);
+            ctx.fill();
+
+            // 2. Draw Player's Live Customized Sheep
+            const playerY = arcade.height - arcade.player.h * 0.56 - 10;
+            ctx.save();
+            ctx.translate(arcade.player.x, playerY);
+
+            if (arcade.feverTimer > 0) {
+                ctx.save();
+                ctx.fillStyle = 'rgba(253, 224, 71, 0.28)';
+                ctx.beginPath();
+                ctx.arc(0, 0, arcade.player.w * 0.62, 0, Math.PI * 2);
+                ctx.fill();
+                ctx.restore();
+            }
+
+            ctx.rotate(arcade.player.tilt);
+            const bounceAmt = Math.sin(arcade.player.bounce * Math.PI);
+            const sx = 1 + bounceAmt * 0.14;
+            const sy = 1 - bounceAmt * 0.10;
+            ctx.scale(sx, sy);
+
+            if (arcade.player.hurtFlash > 0) {
+                ctx.globalAlpha = 0.55 + Math.sin(arcade.player.hurtFlash * 25) * 0.35;
+            }
+
+            if (arcade.sheepImg) {
+                ctx.drawImage(arcade.sheepImg, -arcade.player.w / 2, -arcade.player.h / 2, arcade.player.w, arcade.player.h);
+            } else {
+                ctx.fillStyle = '#ffffff';
+                ctx.beginPath();
+                ctx.arc(0, 0, arcade.player.w * 0.38, 0, Math.PI * 2);
+                ctx.fill();
+            }
+            ctx.restore();
+
+            // 3. Draw Falling Items
+            arcade.items.forEach((it) => drawArcadeItem(ctx, it));
+
+            // 4. Draw Spark Particles
+            arcade.particles.forEach((p) => {
+                ctx.save();
+                ctx.globalAlpha = Math.max(0, p.life / p.maxLife);
+                ctx.fillStyle = p.color;
+                ctx.beginPath();
+                ctx.arc(p.x, p.y, p.r, 0, Math.PI * 2);
+                ctx.fill();
+                ctx.restore();
+            });
+
+            // 5. Draw Floating Score Popups
+            arcade.floatTexts.forEach((ft) => {
+                ctx.save();
+                ctx.globalAlpha = Math.min(1, (ft.life / ft.maxLife) * 1.4);
+                ctx.font = `800 ${ft.size}px Fredoka, sans-serif`;
+                ctx.textAlign = 'center';
+                ctx.textBaseline = 'middle';
+                ctx.lineWidth = 4;
+                ctx.strokeStyle = 'rgba(69, 10, 10, 0.85)';
+                ctx.strokeText(ft.text, ft.x, ft.y);
+                ctx.fillStyle = ft.color;
+                ctx.fillText(ft.text, ft.x, ft.y);
+                ctx.restore();
+            });
+
+            ctx.restore();
+        }
+
+        function finishArcadeGame() {
+            stopArcadeLoop();
+            arcade.lastRoundScore = arcade.score;
+
+            const isNewRecord = arcade.score > progress.bestScore && arcade.score > 0;
+            progress.gamesPlayed += 1;
+            progress.totalWealth += arcade.score;
+            if (arcade.score > progress.bestScore) progress.bestScore = arcade.score;
+            if (arcade.maxCombo > progress.maxCombo) progress.maxCombo = arcade.maxCombo;
+            progress.feverCount += arcade.feverTriggeredCount;
+
+            const newlyUnlocked = evaluateUnlocks();
+            updateArcadeStartUI();
+            renderQuickColorSwitch();
+            renderOptions();
+            updateArcadeHUD();
+
+            // Celebration audio
+            if (isNewRecord || newlyUnlocked.length > 0) {
+                playLionDrum(0, 130);
+                playBrassGong(0.08);
+                playYuanbaoBurstSound();
+                triggerHaptic([20, 40, 25, 40, 30]);
+            } else {
+                playChime(523.25, 0.18, 0.11);
+                setTimeout(() => playChime(659.25, 0.18, 0.11), 90);
+                setTimeout(() => playChime(783.99, 0.28, 0.12), 180);
+            }
+
+            // Populate Result Overlay
+            const resultOverlay = document.getElementById('arcade-result-overlay');
+            const newRecBadge = document.getElementById('arcade-new-record-badge');
+            const scoreEl = document.getElementById('arcade-final-score');
+            const comboEl = document.getElementById('arcade-res-combo');
+            const caughtEl = document.getElementById('arcade-res-caught');
+            const bestEl = document.getElementById('arcade-res-best');
+            const rankEl = document.getElementById('arcade-res-rank');
+            const wealthEl = document.getElementById('arcade-res-wealth');
+            const progressEl = document.getElementById('arcade-rank-progress');
+            const unlockBox = document.getElementById('arcade-unlock-box');
+            const unlockList = document.getElementById('arcade-unlock-list');
+
+            if (newRecBadge) newRecBadge.classList.toggle('hidden', !isNewRecord);
+            if (scoreEl) scoreEl.textContent = arcade.score.toLocaleString();
+            if (comboEl) comboEl.textContent = `x${arcade.maxCombo}`;
+            if (caughtEl) caughtEl.textContent = arcade.caughtCount.toLocaleString();
+            if (bestEl) bestEl.textContent = progress.bestScore.toLocaleString();
+
+            const { current, next, pct } = getCurrentRankInfo();
+            if (rankEl) rankEl.textContent = state.lang === 'zh' ? current.nameZh : current.nameEn;
+            if (wealthEl) {
+                wealthEl.textContent = next
+                    ? `${progress.totalWealth.toLocaleString()} / ${next.min.toLocaleString()}`
+                    : `${progress.totalWealth.toLocaleString()} MAX`;
+            }
+            if (progressEl) progressEl.style.width = `${pct.toFixed(1)}%`;
+
+            if (unlockBox && unlockList) {
+                if (newlyUnlocked.length > 0) {
+                    unlockBox.classList.remove('hidden');
+                    const equipTxt = i18n[state.lang].arcadeEquipNow;
+                    unlockList.innerHTML = newlyUnlocked.map((def) => {
+                        const name = state.lang === 'zh' ? def.nameZh : def.nameEn;
+                        return `
+                            <div class="w-full flex items-center justify-between gap-2 bg-red-950/80 rounded-xl px-2.5 py-1.5 border border-amber-300/50">
+                                <span class="text-xs font-bold text-amber-200 truncate">${def.icon} ${name}</span>
+                                <button type="button" onclick="equipSecretItem('${def.tab}', '${def.id}')"
+                                    class="px-2.5 py-1 rounded-lg bg-amber-400 hover:bg-amber-300 active:scale-95 transition text-red-950 text-[11px] font-extrabold whitespace-nowrap">
+                                    ✨ ${equipTxt}
+                                </button>
+                            </div>
+                        `;
+                    }).join('');
+                } else {
+                    unlockBox.classList.add('hidden');
+                    unlockList.innerHTML = '';
+                }
+            }
+
+            if (resultOverlay) resultOverlay.classList.remove('hidden');
+        }
+
+        function applyArcadeScoreBanner() {
+            const score = arcade.lastRoundScore || progress.bestScore;
+            const { current } = getCurrentRankInfo();
+            customBannerGreeting = {
+                en: `🏆 ${score} pts • ${current.nameEn}`,
+                zh: `🏆 抢元宝 ${score} 分 • ${current.nameZh}`
+            };
+            const greetingEl = document.getElementById('greeting-display');
+            if (greetingEl) greetingEl.textContent = getCurrentSceneGreeting();
+            playChime(880, 0.22, 0.12);
+            closeArcadeModal();
+            spawnFireworks(2);
+            showToast('🏆', i18n[state.lang].arcadeBragToast);
+        }
+
         // --- Initialize App ---
         function initApp() {
+            loadProgress();
             if ('speechSynthesis' in window) {
                 window.speechSynthesis.getVoices();
                 window.speechSynthesis.onvoiceschanged = () => window.speechSynthesis.getVoices();
@@ -3606,9 +5140,10 @@
                 }
             }
 
-            // Pause background jazz music when mobile tab/app is hidden; resume when active
+            // Pause background jazz music & arcade game when mobile tab/app is hidden; resume music when active
             document.addEventListener('visibilitychange', () => {
                 if (document.hidden) {
+                    if (arcade.running) closeArcadeModal();
                     stopJazzMusicLoop();
                     if (audioCtx && audioCtx.state === 'running') {
                         audioCtx.suspend().catch(() => { });
@@ -3630,6 +5165,7 @@
                 if (e.key === 'Escape') {
                     closeLuckySpin();
                     closeCardPreview();
+                    closeArcadeModal();
                 }
             });
         }

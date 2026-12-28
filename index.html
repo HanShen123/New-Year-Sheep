@@ -1212,24 +1212,38 @@
                         </div>
                     </div>
 
+                    <!-- Difficulty Mode Selector (Challenge vs Hell 1.5x) -->
+                    <div class="w-full grid grid-cols-2 gap-1.5">
+                        <button type="button" id="diff-btn-hard" onclick="setArcadeDifficulty('hard')"
+                            class="min-h-[38px] py-1.5 px-2.5 rounded-xl bg-amber-400 text-red-950 border-2 border-white font-extrabold text-xs shadow-md transition active:scale-95">
+                            🔥 <span id="diff-hard-label">挑战模式</span>
+                        </button>
+                        <button type="button" id="diff-btn-hell" onclick="setArcadeDifficulty('hell')"
+                            class="min-h-[38px] py-1.5 px-2.5 rounded-xl bg-red-950/85 text-rose-200 border border-rose-400/50 hover:bg-red-900 font-extrabold text-xs transition active:scale-95">
+                            👹 <span id="diff-hell-label">炼狱 ×1.5</span>
+                        </button>
+                    </div>
+
                     <!-- Compact Item Legend -->
                     <div id="arcade-legend"
                         class="w-full rounded-2xl bg-red-950/70 border border-amber-500/25 px-3 py-2 text-[11px] text-amber-100/90 grid grid-cols-2 gap-x-2 gap-y-1 text-left">
                         <span id="leg-ingot">🪙 元宝 +10 叠连击</span>
-                        <span id="leg-hongbao">🧧 红包 +50 暴击</span>
+                        <span id="leg-hongbao">🧧 红包 +50 漏扣连击</span>
                         <span id="leg-orange">🍊 大吉 +25 充狂热</span>
-                        <span id="leg-star">⭐ 金星 5秒狂热x2</span>
+                        <span id="leg-star">⭐ 金星 4.2s狂热x2</span>
                         <span id="leg-clock">⏰ 金钟 冲刺+3秒</span>
-                        <span id="leg-bomb" class="text-rose-300 font-semibold">🧨 鞭炮 躲开! -30</span>
+                        <span id="leg-bomb" class="text-rose-300 font-semibold">🧨 鞭炮 -50/眩晕</span>
+                        <span id="leg-mega-bomb" class="col-span-2 text-rose-300 font-bold">💣 蛇形大爆竹 -100 • 扣50%狂热!</span>
                     </div>
 
                     <!-- Secret Unlocks & Achievements Mini Bar -->
                     <div class="w-full rounded-2xl bg-red-950/65 border border-amber-400/25 px-3 py-2 text-left">
                         <div class="flex items-center justify-between mb-1">
                             <span id="arcade-ach-title" class="text-[11px] font-bold text-amber-300">🏅 新春成就 & 隐藏款</span>
-                            <span id="arcade-unlock-count" class="text-[10px] font-bold text-amber-200/85">0/4 隐藏款</span>
+                            <span id="arcade-unlock-count" class="text-[10px] font-bold text-amber-200/85">0/10 隐藏款</span>
                         </div>
-                        <div id="arcade-achievements-row" class="flex flex-wrap gap-1"></div>
+                        <div id="arcade-achievements-row" class="flex flex-wrap gap-1 mb-1.5"></div>
+                        <div id="arcade-secrets-list" class="max-h-[82px] overflow-y-auto scroll-touch space-y-1 pr-0.5"></div>
                     </div>
 
                     <!-- Start Button -->
@@ -1359,6 +1373,7 @@
                 kittyGreet: '🎀 Meow~ Stay Cute & Lucky!',
                 cuteCatGreet: '🐱 Purr~ Fortune Coming!',
                 cutePigGreet: '🐷 Oink~ Rich & Happy 2027!',
+                miniLionGreet: '🦁 Dong Dong Qiang! Huat Ah!',
                 spinTitle: '🎡 Lucky Blessing Spin',
                 spinSub: 'Spin the wheel for your 2027 fortune!',
                 spinHub: 'SPIN',
@@ -1402,11 +1417,15 @@
                 arcadeRushBanner: '⚡ FINAL RUSH! GOLDEN RAIN!',
                 arcadeBragToast: 'High score set on your greeting banner! 🏆',
                 legIngot: '🪙 Ingot +10 Combo',
-                legHongbao: '🧧 Packet +50 Big',
+                legHongbao: '🧧 Packet +50 Miss=-3',
                 legOrange: '🍊 Orange +25 Fever',
-                legStar: '⭐ Star 5s Fever x2',
+                legStar: '⭐ Star 4.2s Fever x2',
                 legClock: '⏰ Clock +3s Bonus',
-                legBomb: '🧨 Cracker Dodge! -30',
+                legBomb: '🧨 Cracker -50/Stun',
+                legMegaBomb: '💣 Zigzag Mega Bomb -100 & -50% Fever!',
+                diffHard: 'Challenge',
+                diffHell: 'Hell Mode ×1.5',
+                arcadeMissedPacket: '💨 Missed!',
                 treasureBowlMsg: '🏆 Overflowing Treasure Bowl! +RM 888',
                 secretLockedPrefix: '🔒 Play 30s Rush to unlock: ',
                 blessings: [
@@ -1455,6 +1474,7 @@
                 kittyGreet: '🎀 喵~ 甜甜蜜蜜好运来！',
                 cuteCatGreet: '🐱 喵~ 招财进宝旺旺来！',
                 cutePigGreet: '🐷 哼哼~ 诸事顺利发大财！',
+                miniLionGreet: '🦁 咚咚锵！醒狮报喜发大财！',
                 spinTitle: '🎡 新春幸运大转盘',
                 spinSub: '转动转盘，抽取你的 2027 羊年专属祝福！',
                 spinHub: '抽奖',
@@ -1498,11 +1518,15 @@
                 arcadeRushBanner: '⚡ 最后冲刺！黄金元宝雨来袭！',
                 arcadeBragToast: '已将高分战绩设为顶部贺词！🏆',
                 legIngot: '🪙 元宝 +10 叠连击',
-                legHongbao: '🧧 红包 +50 暴击',
+                legHongbao: '🧧 红包 +50 漏扣连击',
                 legOrange: '🍊 大吉 +25 充狂热',
-                legStar: '⭐ 金星 5秒狂热x2',
+                legStar: '⭐ 金星 4.2s狂热x2',
                 legClock: '⏰ 金钟 冲刺+3秒',
-                legBomb: '🧨 鞭炮 躲开! -30',
+                legBomb: '🧨 鞭炮 -50/眩晕',
+                legMegaBomb: '💣 蛇形大爆竹 -100 • 扣50%狂热!',
+                diffHard: '挑战模式',
+                diffHell: '炼狱 ×1.5',
+                arcadeMissedPacket: '💨 漏红包!',
                 treasureBowlMsg: '🏆 聚宝金盆爆财气！RM 888',
                 secretLockedPrefix: '🔒 玩「抢元宝」解锁：',
                 blessings: [
@@ -1645,11 +1669,17 @@
                 { id: 'blossoms', name: 'Blossoms', nameZh: '迎春梅花', icon: '🌸' },
                 { id: 'stars', name: 'Night Sky', nameZh: '星月夜空', icon: '🌙' },
                 { id: 'ingots', name: 'Ingots', nameZh: '金元宝', icon: '💰' },
-                { id: 'koi_aura', name: 'Lucky Koi', nameZh: '锦鲤光环', icon: '🐟', secret: true, unlockKey: 'koi_aura' }
+                { id: 'koi_aura', name: 'Lucky Koi', nameZh: '锦鲤光环', icon: '🐟', secret: true, unlockKey: 'koi_aura' },
+                { id: 'lucky_knots', name: 'CNY Knots', nameZh: '祥瑞中国结', icon: '🏮', secret: true, unlockKey: 'lucky_knots' },
+                { id: 'neon_fireworks', name: 'Fireworks', nameZh: '霓虹烟花海', icon: '🎆', secret: true, unlockKey: 'neon_fireworks' },
+                { id: 'money_tree', name: 'Money Tree', nameZh: '黄金摇钱树', icon: '🌳', secret: true, unlockKey: 'money_tree' },
+                { id: 'golden_dragon', name: 'Gold Dragon', nameZh: '金龙盘柱', icon: '🐉', secret: true, unlockKey: 'golden_dragon' },
+                { id: 'mini_lion', name: 'Mini Lion', nameZh: '小醒狮伙伴', icon: '🦁', secret: true, unlockKey: 'mini_lion' },
+                { id: 'divine_halo', name: 'Divine Halo', nameZh: '财神光轮', icon: '👑', secret: true, unlockKey: 'divine_halo' }
             ]
         };
 
-        // --- Persistent Progress, Wealth Ranks, Achievements & 4 Secret Rare Unlocks ---
+        // --- Persistent Progress, Wealth Ranks, Achievements & 10 Secret Rare Unlocks ---
         const STORAGE_KEY = 'luckySheepStudio_v1';
         const progress = {
             bestScore: 0,
@@ -1657,6 +1687,8 @@
             gamesPlayed: 0,
             maxCombo: 0,
             feverCount: 0,
+            perfectRounds: 0,
+            bestHellScore: 0,
             unlockedIds: []
         };
 
@@ -1674,33 +1706,81 @@
                 key: 'rainbow', tab: 'wool', id: 'rainbow', icon: '🌈',
                 nameZh: '彩虹流光毛色', nameEn: 'Rainbow Wool',
                 hintZh: '完成 1 局抢元宝挑战', hintEn: 'Finish 1 Rush game',
+                progressText: (p) => `${Math.min(1, p.gamesPlayed)}/1`,
                 check: (p) => p.gamesPlayed >= 1
             },
             {
                 key: 'koi_aura', tab: 'decor', id: 'koi_aura', icon: '🐟',
                 nameZh: '招财锦鲤光环', nameEn: 'Lucky Koi Aura',
                 hintZh: '单局达成 10 连击', hintEn: 'Reach 10x Combo in 1 round',
+                progressText: (p) => `${Math.min(10, p.maxCombo)}/10`,
                 check: (p) => p.maxCombo >= 10
+            },
+            {
+                key: 'lucky_knots', tab: 'decor', id: 'lucky_knots', icon: '🏮',
+                nameZh: '祥瑞中国结', nameEn: 'Lucky CNY Knots',
+                hintZh: '单局零碰鞭炮且 ≥400 分', hintEn: '0 bombs hit & 400+ score',
+                progressText: (p) => `${Math.min(1, p.perfectRounds)}/1`,
+                check: (p) => p.perfectRounds >= 1
             },
             {
                 key: 'celestial', tab: 'outfits', id: 'celestial', icon: '👑',
                 nameZh: '玉皇至尊金袍', nameEn: 'Celestial Gold Robe',
                 hintZh: '单局得分达到 600', hintEn: 'Score 600+ in 1 round',
+                progressText: (p) => `${Math.min(600, p.bestScore)}/600`,
                 check: (p) => p.bestScore >= 600
+            },
+            {
+                key: 'neon_fireworks', tab: 'decor', id: 'neon_fireworks', icon: '🎆',
+                nameZh: '霓虹烟花海', nameEn: 'Neon Fireworks Sky',
+                hintZh: '累计触发 3 次财神狂热', hintEn: 'Trigger Fever Time 3 times',
+                progressText: (p) => `${Math.min(3, p.feverCount)}/3`,
+                check: (p) => p.feverCount >= 3
+            },
+            {
+                key: 'money_tree', tab: 'decor', id: 'money_tree', icon: '🌳',
+                nameZh: '黄金摇钱树', nameEn: 'Golden Money Trees',
+                hintZh: '累计完成 5 局抢元宝', hintEn: 'Finish 5 Rush games',
+                progressText: (p) => `${Math.min(5, p.gamesPlayed)}/5`,
+                check: (p) => p.gamesPlayed >= 5
+            },
+            {
+                key: 'golden_dragon', tab: 'decor', id: 'golden_dragon', icon: '🐉',
+                nameZh: '金龙盘柱', nameEn: 'Golden Dragon Crest',
+                hintZh: '单局达成 15 连击', hintEn: 'Reach 15x Combo in 1 round',
+                progressText: (p) => `${Math.min(15, p.maxCombo)}/15`,
+                check: (p) => p.maxCombo >= 15
             },
             {
                 key: 'treasure_bowl', tab: 'props', id: 'treasure_bowl', icon: '🏆',
                 nameZh: '聚宝金盆', nameEn: 'Gold Treasure Bowl',
                 hintZh: '累计财气达到 2,000', hintEn: 'Reach 2,000 Total Fortune',
+                progressText: (p) => `${Math.min(2000, p.totalWealth)}/2000`,
                 check: (p) => p.totalWealth >= 2000
+            },
+            {
+                key: 'mini_lion', tab: 'decor', id: 'mini_lion', icon: '🦁',
+                nameZh: '小醒狮伙伴', nameEn: 'Mini Lion Dancer',
+                hintZh: '单局得分达到 1,200', hintEn: 'Score 1,200+ in 1 round',
+                progressText: (p) => `${Math.min(1200, p.bestScore)}/1200`,
+                check: (p) => p.bestScore >= 1200
+            },
+            {
+                key: 'divine_halo', tab: 'decor', id: 'divine_halo', icon: '👑',
+                nameZh: '财神神殿光轮', nameEn: 'Divine Fortune Halo',
+                hintZh: '炼狱 1,500 分或累计财气 8,000', hintEn: '1,500 Hell Score or 8,000 Fortune',
+                progressText: (p) => p.bestHellScore >= 1500 ? '1500/1500' : `${Math.min(8000, p.totalWealth)}/8000`,
+                check: (p) => p.bestHellScore >= 1500 || p.totalWealth >= 8000
             }
         ];
 
         const achievementDefs = [
             { id: 'first_play', icon: '🧧', nameZh: '开门红', nameEn: 'First Rush', check: (p) => p.gamesPlayed >= 1 },
+            { id: 'perfect_dodge', icon: '🛡️', nameZh: '零伤闪避', nameEn: 'Untouchable', check: (p) => p.perfectRounds >= 1 },
             { id: 'combo_10', icon: '🔥', nameZh: '连击达人', nameEn: '10x Combo', check: (p) => p.maxCombo >= 10 },
             { id: 'fever_1', icon: '⚡', nameZh: '财神附体', nameEn: 'Fever Time', check: (p) => p.feverCount >= 1 },
             { id: 'score_1000', icon: '💰', nameZh: '元宝大亨', nameEn: '1,000+ Club', check: (p) => p.bestScore >= 1000 },
+            { id: 'hell_master', icon: '👹', nameZh: '炼狱征服', nameEn: 'Hell Master', check: (p) => p.bestHellScore >= 1500 },
             { id: 'all_secrets', icon: '🏆', nameZh: '满载而归', nameEn: 'All Secrets', check: (p) => p.unlockedIds.length >= secretItemDefs.length }
         ];
 
@@ -1715,6 +1795,8 @@
                     progress.gamesPlayed = Number(parsed.gamesPlayed) || 0;
                     progress.maxCombo = Number(parsed.maxCombo) || 0;
                     progress.feverCount = Number(parsed.feverCount) || 0;
+                    progress.perfectRounds = Number(parsed.perfectRounds) || 0;
+                    progress.bestHellScore = Number(parsed.bestHellScore) || 0;
                     progress.unlockedIds = Array.isArray(parsed.unlockedIds) ? [...new Set(parsed.unlockedIds)] : [];
                 }
             } catch (e) { }
@@ -2488,6 +2570,9 @@
             setText('leg-star', t.legStar);
             setText('leg-clock', t.legClock);
             setText('leg-bomb', t.legBomb);
+            setText('leg-mega-bomb', t.legMegaBomb);
+            setText('diff-hard-label', t.diffHard);
+            setText('diff-hell-label', t.diffHell);
             if (typeof updateArcadeStartUI === 'function') updateArcadeStartUI();
 
             Object.keys(t.tabs).forEach((key) => {
@@ -2702,9 +2787,10 @@
             if (itemObj && !isItemUnlocked(itemObj)) {
                 const def = secretItemDefs.find(d => d.key === (itemObj.unlockKey || itemObj.id));
                 const hint = def ? (state.lang === 'zh' ? def.hintZh : def.hintEn) : '';
+                const prog = def && typeof def.progressText === 'function' ? ` (${def.progressText(progress)})` : '';
                 triggerHaptic(18);
                 playChime(330, 0.16, 0.08);
-                showToast('🔒', `${i18n[state.lang].secretLockedPrefix}${hint}`);
+                showToast('🔒', `${i18n[state.lang].secretLockedPrefix}${hint}${prog}`);
                 return;
             }
             if (tab === 'outfits') {
@@ -2951,6 +3037,98 @@
                         <circle cx="-116" cy="40" r="4" fill="#fef08a" opacity="0.85"/>
                     </g>
                 `;
+            }
+
+            // Secret Rare: Divine Fortune Halo
+            if (state.decor.includes('divine_halo')) {
+                let rays = '';
+                for (let rIdx = 0; rIdx < 16; rIdx++) {
+                    const deg = rIdx * 22.5;
+                    rays += `<polygon points="-6,-92 6,-92 0,-156" fill="#fde047" opacity="${rIdx % 2 === 0 ? '0.45' : '0.24'}" transform="rotate(${deg})"/>`;
+                }
+                html += `
+                    <g transform="translate(200, 232)">
+                        ${rays}
+                        <circle cx="0" cy="0" r="142" fill="none" stroke="#fef08a" stroke-width="3" stroke-dasharray="10 6" opacity="0.85"/>
+                        <circle cx="0" cy="0" r="128" fill="none" stroke="#facc15" stroke-width="2" opacity="0.7"/>
+                        <circle cx="0" cy="-142" r="7" fill="#fef08a" stroke="#b45309" stroke-width="1.5"/>
+                        <circle cx="142" cy="0" r="7" fill="#fef08a" stroke="#b45309" stroke-width="1.5"/>
+                        <circle cx="0" cy="142" r="7" fill="#fef08a" stroke="#b45309" stroke-width="1.5"/>
+                        <circle cx="-142" cy="0" r="7" fill="#fef08a" stroke="#b45309" stroke-width="1.5"/>
+                    </g>
+                `;
+            }
+
+            // Secret Rare: Neon Fireworks Sky
+            if (state.decor.includes('neon_fireworks')) {
+                const bursts = [
+                    { cx: 88, cy: 110, r: 34, c: '#fde047', c2: '#fb7185' },
+                    { cx: 314, cy: 116, r: 32, c: '#38bdf8', c2: '#fef08a' },
+                    { cx: 200, cy: 86, r: 24, c: '#34d399', c2: '#fde047' }
+                ];
+                html += `<g opacity="0.9">`;
+                bursts.forEach((b) => {
+                    for (let s = 0; s < 10; s++) {
+                        const a = (s * Math.PI * 2) / 10;
+                        const x1 = (b.cx + Math.cos(a) * (b.r * 0.35)).toFixed(1);
+                        const y1 = (b.cy + Math.sin(a) * (b.r * 0.35)).toFixed(1);
+                        const x2 = (b.cx + Math.cos(a) * b.r).toFixed(1);
+                        const y2 = (b.cy + Math.sin(a) * b.r).toFixed(1);
+                        html += `<line x1="${x1}" y1="${y1}" x2="${x2}" y2="${y2}" stroke="${s % 2 === 0 ? b.c : b.c2}" stroke-width="2.4" stroke-linecap="round"/>`;
+                        html += `<circle cx="${x2}" cy="${y2}" r="2.2" fill="#ffffff"/>`;
+                    }
+                    html += `<circle cx="${b.cx}" cy="${b.cy}" r="4.5" fill="#fef08a"/>`;
+                });
+                html += `</g>`;
+            }
+
+            // Secret Rare: Lucky Chinese Knots
+            if (state.decor.includes('lucky_knots')) {
+                const drawKnot = (kx, ky) => `
+                    <g transform="translate(${kx}, ${ky})">
+                        <line x1="0" y1="-22" x2="0" y2="0" stroke="#fde047" stroke-width="2.5"/>
+                        <rect x="-11" y="0" width="22" height="22" rx="4" transform="rotate(45 0 11)" fill="#dc2626" stroke="#fde047" stroke-width="2.2"/>
+                        <circle cx="0" cy="11" r="4.5" fill="#facc15"/>
+                        <path d="M -5 28 L -9 54 M 0 28 L 0 58 M 5 28 L 9 54" stroke="#ef4444" stroke-width="2.4" stroke-linecap="round"/>
+                        <rect x="-6" y="24" width="12" height="5" rx="2" fill="#facc15"/>
+                    </g>
+                `;
+                html += `<g opacity="0.95">${drawKnot(64, 96)}${drawKnot(336, 96)}</g>`;
+            }
+
+            // Secret Rare: Golden Dragon Crest
+            if (state.decor.includes('golden_dragon')) {
+                html += `
+                    <g opacity="0.88">
+                        <!-- Flowing Golden Dragon Arch -->
+                        <path d="M 52 152 Q 86 92 154 102 Q 200 108 246 102 Q 314 92 348 152" fill="none" stroke="#facc15" stroke-width="10" stroke-linecap="round"/>
+                        <path d="M 52 152 Q 86 92 154 102 Q 200 108 246 102 Q 314 92 348 152" fill="none" stroke="#b45309" stroke-width="3" stroke-dasharray="6 6" stroke-linecap="round"/>
+                        <!-- Glowing Dragon Pearl at Center -->
+                        <circle cx="200" cy="105" r="13" fill="#dc2626" stroke="#fef08a" stroke-width="3"/>
+                        <circle cx="196" cy="101" r="4" fill="#fef08a" opacity="0.9"/>
+                        <!-- Stylized Dragon Head Left & Tail Right -->
+                        <circle cx="54" cy="154" r="11" fill="#f59e0b" stroke="#fef08a" stroke-width="2.2"/>
+                        <circle cx="51" cy="152" r="2.2" fill="#18181b"/>
+                        <path d="M 46 144 L 38 134 M 54 143 L 50 132" stroke="#fde047" stroke-width="2.2" stroke-linecap="round"/>
+                        <path d="M 346 152 Q 362 162 352 178 Q 344 166 336 174" fill="#fde047" stroke="#b45309" stroke-width="1.5"/>
+                    </g>
+                `;
+            }
+
+            // Secret Rare: Golden Money Trees
+            if (state.decor.includes('money_tree')) {
+                const drawTree = (tx, ty) => `
+                    <g transform="translate(${tx}, ${ty})">
+                        <path d="M -16 34 L 16 34 L 12 50 L -12 50 Z" fill="#991b1b" stroke="#facc15" stroke-width="2"/>
+                        <path d="M 0 34 Q -2 16 0 4 M 0 22 Q -14 14 -18 4 M 0 20 Q 14 12 18 2" fill="none" stroke="#b45309" stroke-width="4.5" stroke-linecap="round"/>
+                        <circle cx="0" cy="-2" r="14" fill="#f59e0b" stroke="#fef08a" stroke-width="2"/>
+                        <circle cx="-16" cy="4" r="11" fill="#facc15" stroke="#fef08a" stroke-width="1.8"/>
+                        <circle cx="16" cy="4" r="11" fill="#facc15" stroke="#fef08a" stroke-width="1.8"/>
+                        <circle cx="0" cy="-2" r="4" fill="#fef08a"/><rect x="-2" y="-4" width="4" height="4" fill="#991b1b"/>
+                        <circle cx="-16" cy="4" r="3.5" fill="#fef08a"/><circle cx="16" cy="4" r="3.5" fill="#fef08a"/>
+                    </g>
+                `;
+                html += `<g opacity="0.94">${drawTree(56, 368)}${drawTree(344, 368)}</g>`;
             }
 
             svg.innerHTML = html;
@@ -3421,6 +3599,28 @@
                 `;
             }
 
+            if (state.decor.includes('mini_lion')) {
+                compHtml += `
+                    <g data-interactive-child="true" onclick="petCompanion(event, 'mini_lion')" class="cursor-pointer" transform="translate(114, 232) scale(0.76)">
+                        <rect x="-8" y="-8" width="110" height="104" rx="16" fill="transparent"/>
+                        <ellipse cx="47" cy="86" rx="30" ry="6" fill="rgba(0,0,0,0.22)"/>
+                        <!-- Lion Costume Body -->
+                        <rect x="26" y="54" width="42" height="28" rx="12" fill="#dc2626" stroke="#fde047" stroke-width="2.5"/>
+                        <path d="M 24 78 Q 34 86 47 78 Q 60 86 70 78" fill="none" stroke="#ffffff" stroke-width="6" stroke-linecap="round"/>
+                        <!-- Festive Lion Head -->
+                        <ellipse cx="47" cy="36" rx="28" ry="24" fill="#ef4444" stroke="#facc15" stroke-width="3"/>
+                        <circle cx="24" cy="18" r="9" fill="#fde047" stroke="#b91c1c" stroke-width="2"/>
+                        <circle cx="70" cy="18" r="9" fill="#fde047" stroke="#b91c1c" stroke-width="2"/>
+                        <circle cx="47" cy="10" r="7" fill="#ffffff" stroke="#facc15" stroke-width="2"/>
+                        <!-- Expressive Eyes & Pom-Pom Nose -->
+                        <circle cx="36" cy="34" r="6.5" fill="#ffffff"/><circle cx="36" cy="34" r="3.2" fill="#18181b"/>
+                        <circle cx="58" cy="34" r="6.5" fill="#ffffff"/><circle cx="58" cy="34" r="3.2" fill="#18181b"/>
+                        <ellipse cx="47" cy="43" rx="6" ry="4" fill="#facc15" stroke="#b45309" stroke-width="1.5"/>
+                        <path d="M 24 52 Q 35 60 47 52 Q 59 60 70 52" fill="none" stroke="#ffffff" stroke-width="5.5" stroke-linecap="round"/>
+                    </g>
+                `;
+            }
+
             if (compEl) compEl.innerHTML = compHtml;
         }
 
@@ -3803,7 +4003,7 @@
             });
         }
 
-        // --- Interactive Companion Tap (Baby Sheep, Hello Kitty, Cute Cat, Cute Pig) ---
+        // --- Interactive Companion Tap (Baby Sheep, Hello Kitty, Cute Cat, Cute Pig, Mini Lion) ---
         function petCompanion(event, type) {
             if (event) event.stopPropagation();
 
@@ -3812,11 +4012,16 @@
                 baby_sheep: { notes: [880, 1046.5], msg: t.babySheepGreet },
                 kitty: { notes: [987.77, 1174.66], msg: t.kittyGreet },
                 cute_cat: { notes: [783.99, 987.77], msg: t.cuteCatGreet },
-                cute_pig: { notes: [523.25, 659.25], msg: t.cutePigGreet }
+                cute_pig: { notes: [523.25, 659.25], msg: t.cutePigGreet },
+                mini_lion: { notes: [659.25, 880], msg: t.miniLionGreet, drum: true }
             };
             const cfg = companionConfig[type] || companionConfig.baby_sheep;
 
-            triggerHaptic(10);
+            triggerHaptic(cfg.drum ? [16, 25, 16] : 10);
+            if (cfg.drum) {
+                playLionDrum(0, 130);
+                playLionDrum(0.16, 150);
+            }
             playChime(cfg.notes[0], 0.18, 0.12);
             setTimeout(() => playChime(cfg.notes[1], 0.22, 0.12), 110);
 
@@ -3846,7 +4051,7 @@
             state.prop = Math.random() < 0.45 ? 'hongbao' : pick(unlockedProps);
             state.scene = pick(catalog.scene);
             customBannerGreeting = null;
-            const companionIds = ['baby_sheep', 'kitty', 'cute_cat', 'cute_pig'];
+            const companionIds = ['baby_sheep', 'kitty', 'cute_cat', 'cute_pig', 'mini_lion'];
             const selectedCompanions = state.decor.filter(id => companionIds.includes(id));
             const randomBgDecor = catalog.decor
                 .filter(d => !companionIds.includes(d.id) && isItemUnlocked(d) && Math.random() < 0.55)
@@ -4282,6 +4487,7 @@
         const arcade = {
             open: false,
             running: false,
+            difficulty: 'hard',
             rafId: null,
             lastTime: 0,
             width: 360,
@@ -4292,6 +4498,7 @@
             combo: 0,
             maxCombo: 0,
             caughtCount: 0,
+            bombsHit: 0,
             feverGauge: 0,
             feverTimer: 0,
             feverTriggeredCount: 0,
@@ -4308,6 +4515,7 @@
                 tilt: 0,
                 bounce: 0,
                 hurtFlash: 0,
+                stunTimer: 0,
                 w: 88,
                 h: 94
             },
@@ -4317,6 +4525,26 @@
             floatTexts: [],
             lastRoundScore: 0
         };
+
+        function setArcadeDifficulty(mode) {
+            arcade.difficulty = mode === 'hell' ? 'hell' : 'hard';
+            triggerHaptic(10);
+            playChime(arcade.difficulty === 'hell' ? 783.99 : 587.33, 0.14, 0.08);
+            updateArcadeDifficultyUI();
+        }
+
+        function updateArcadeDifficultyUI() {
+            const hardBtn = document.getElementById('diff-btn-hard');
+            const hellBtn = document.getElementById('diff-btn-hell');
+            if (!hardBtn || !hellBtn) return;
+            const isHell = arcade.difficulty === 'hell';
+            hardBtn.className = isHell
+                ? 'min-h-[38px] py-1.5 px-2.5 rounded-xl bg-red-950/85 text-amber-200 border border-amber-400/35 hover:bg-red-900 font-extrabold text-xs transition active:scale-95'
+                : 'min-h-[38px] py-1.5 px-2.5 rounded-xl bg-amber-400 text-red-950 border-2 border-white font-extrabold text-xs shadow-md transition active:scale-95';
+            hellBtn.className = isHell
+                ? 'min-h-[38px] py-1.5 px-2.5 rounded-xl bg-gradient-to-r from-rose-600 to-orange-500 text-white border-2 border-yellow-300 font-extrabold text-xs shadow-lg transition active:scale-95'
+                : 'min-h-[38px] py-1.5 px-2.5 rounded-xl bg-red-950/85 text-rose-200 border border-rose-400/50 hover:bg-red-900 font-extrabold text-xs transition active:scale-95';
+        }
 
         let arcadeControlsBound = false;
 
@@ -4390,6 +4618,26 @@
                         }">${ach.icon} ${name}</span>`;
                 }).join('');
             }
+
+            const secretsList = document.getElementById('arcade-secrets-list');
+            if (secretsList) {
+                secretsList.innerHTML = secretItemDefs.map((def) => {
+                    const unlocked = progress.unlockedIds.includes(def.key);
+                    const name = state.lang === 'zh' ? def.nameZh : def.nameEn;
+                    const hint = state.lang === 'zh' ? def.hintZh : def.hintEn;
+                    const prog = typeof def.progressText === 'function' ? def.progressText(progress) : '';
+                    return `
+                        <div class="flex items-center justify-between gap-2 px-2 py-1 rounded-lg text-[10px] ${unlocked ? 'bg-amber-400/15 text-amber-200' : 'bg-red-950/75 text-amber-100/70'}">
+                            <span class="truncate font-semibold">${unlocked ? '✅' : '🔒'} ${def.icon} ${name}</span>
+                            ${unlocked
+                                ? `<button type="button" onclick="equipSecretItem('${def.tab}', '${def.id}')" class="px-1.5 py-0.5 rounded bg-amber-400 text-red-950 font-extrabold text-[9px] shrink-0 active:scale-95">${t.arcadeEquipNow}</button>`
+                                : `<span class="text-[9px] text-amber-200/65 shrink-0">${hint} (${prog})</span>`
+                            }
+                        </div>
+                    `;
+                }).join('');
+            }
+            updateArcadeDifficultyUI();
         }
 
         function resizeArcadeCanvas() {
@@ -4448,7 +4696,7 @@
             }
             if (feverBar) {
                 const pct = arcade.feverTimer > 0
-                    ? Math.min(100, (arcade.feverTimer / 5.0) * 100)
+                    ? Math.min(100, (arcade.feverTimer / 4.2) * 100)
                     : Math.min(100, arcade.feverGauge);
                 feverBar.style.width = `${pct.toFixed(1)}%`;
             }
@@ -4583,6 +4831,7 @@
             arcade.combo = 0;
             arcade.maxCombo = 0;
             arcade.caughtCount = 0;
+            arcade.bombsHit = 0;
             arcade.feverGauge = 0;
             arcade.feverTimer = 0;
             arcade.feverTriggeredCount = 0;
@@ -4600,6 +4849,7 @@
             arcade.player.tilt = 0;
             arcade.player.bounce = 0;
             arcade.player.hurtFlash = 0;
+            arcade.player.stunTimer = 0;
             arcade.lastTime = performance.now();
 
             updateArcadeHUD();
@@ -4613,19 +4863,21 @@
         }
 
         function triggerArcadeFever() {
-            arcade.feverTimer = 5.0;
+            arcade.feverTimer = 4.2;
             arcade.feverGauge = 100;
             arcade.feverTriggeredCount += 1;
+            arcade.player.stunTimer = 0;
             arcade.shakeTimer = 0.28;
             triggerHaptic([20, 35, 25]);
             playBrassGong(0);
             playYuanbaoBurstSound();
             showArcadeBanner(i18n[state.lang].arcadeFeverBanner, 2.2);
 
-            // Convert all falling bombs into bonus gold ingots!
+            // Convert all falling bombs & mega-bombs into bonus gold ingots!
             arcade.items.forEach((it) => {
-                if (it.type === 'bomb') {
+                if (it.type === 'bomb' || it.type === 'mega_bomb') {
                     it.type = 'ingot';
+                    it.waveAmp = 0;
                     spawnArcadeParticles(it.x, it.y, '#fde047', 6);
                 }
             });
@@ -4652,44 +4904,78 @@
             const elapsed = 30 - arcade.timeLeft;
             const isFever = arcade.feverTimer > 0;
             const isRush = arcade.timeLeft <= 8.0;
+            const isHell = arcade.difficulty === 'hell';
             const r = Math.random();
 
             let type = 'ingot';
             if (isFever) {
                 if (r < 0.36) type = 'hongbao';
-                else if (r < 0.52) type = 'orange';
+                else if (r < 0.50) type = 'orange';
                 else type = 'ingot';
             } else {
-                const bombChance = isRush ? 0.13 : (elapsed > 10 ? 0.21 : 0.13);
-                if (arcade.timeLeft <= 14 && arcade.clocksSpawned < 2 && r < 0.045) {
+                const megaChance = isHell ? (isRush ? 0.14 : 0.12) : (elapsed > 8 ? (isRush ? 0.10 : 0.085) : 0);
+                const bombChance = isHell
+                    ? (isRush ? 0.22 : 0.26)
+                    : (isRush ? 0.17 : (elapsed > 10 ? 0.24 : 0.19));
+
+                if (arcade.timeLeft <= 13 && arcade.clocksSpawned < 2 && r < 0.04) {
                     type = 'clock';
                     arcade.clocksSpawned += 1;
-                } else if (r < bombChance) {
+                } else if (r < megaChance) {
+                    type = 'mega_bomb';
+                } else if (r < megaChance + bombChance) {
                     type = 'bomb';
-                } else if (r < bombChance + 0.045 && elapsed > 6) {
+                } else if (r < megaChance + bombChance + 0.038 && elapsed > 6) {
                     type = 'star';
-                } else if (r < bombChance + 0.22) {
+                } else if (r < megaChance + bombChance + 0.20) {
                     type = 'hongbao';
-                } else if (r < bombChance + 0.38) {
+                } else if (r < megaChance + bombChance + 0.34) {
                     type = 'orange';
                 } else {
                     type = 'ingot';
                 }
             }
 
-            const speedBoost = 1 + Math.min(0.65, elapsed * 0.02) + (isFever ? 0.22 : 0) + (isRush ? 0.18 : 0);
-            const baseSpeed = type === 'hongbao' ? 230 : (type === 'bomb' ? 215 : (type === 'star' ? 245 : 195));
+            const speedBoost = (1 + Math.min(1.0, elapsed * 0.032) + (isFever ? 0.26 : 0) + (isRush ? 0.22 : 0)) * (isHell ? 1.24 : 1.0);
+            const baseSpeed = type === 'hongbao' ? 265 : (type === 'mega_bomb' ? 235 : (type === 'bomb' ? 255 : (type === 'star' ? 280 : 230)));
+            const gravity = (isHell ? 185 : 125) * (type === 'mega_bomb' ? 0.85 : 1);
             const margin = 28;
+            const spawnX = margin + Math.random() * Math.max(40, arcade.width - margin * 2);
+
             arcade.items.push({
                 type,
-                x: margin + Math.random() * Math.max(40, arcade.width - margin * 2),
-                y: -28,
-                vy: (baseSpeed + Math.random() * 65) * speedBoost,
-                vx: (Math.random() - 0.5) * (isRush ? 45 : 22),
-                rot: (Math.random() - 0.5) * 0.4,
-                vrot: (Math.random() - 0.5) * 2.4,
-                radius: type === 'hongbao' ? 24 : (type === 'bomb' ? 21 : 22)
+                x: spawnX,
+                y: -30,
+                vy: (baseSpeed + Math.random() * 85) * speedBoost,
+                vx: (Math.random() - 0.5) * (isHell ? 95 : (isRush ? 68 : 40)),
+                gravity,
+                waveAmp: type === 'mega_bomb' ? (isHell ? 145 : 110) : 0,
+                waveFreq: type === 'mega_bomb' ? (isHell ? 5.6 : 4.5) : 0,
+                age: Math.random() * Math.PI * 2,
+                rot: (Math.random() - 0.5) * 0.45,
+                vrot: (Math.random() - 0.5) * 3.0,
+                radius: type === 'mega_bomb' ? 26 : (type === 'hongbao' ? 23 : (type === 'bomb' ? 21 : 21))
             });
+
+            // Bait formation: occasionally flank a Red Packet with a nearby Firecracker
+            if (!isFever && type === 'hongbao' && elapsed > 6 && Math.random() < (isHell ? 0.5 : 0.34)) {
+                const offset = (Math.random() < 0.5 ? -1 : 1) * (58 + Math.random() * 26);
+                const flankX = Math.min(arcade.width - margin, Math.max(margin, spawnX + offset));
+                arcade.items.push({
+                    type: 'bomb',
+                    x: flankX,
+                    y: -52,
+                    vy: (245 + Math.random() * 60) * speedBoost,
+                    vx: 0,
+                    gravity,
+                    waveAmp: 0,
+                    waveFreq: 0,
+                    age: 0,
+                    rot: 0,
+                    vrot: (Math.random() - 0.5) * 2.5,
+                    radius: 21
+                });
+            }
         }
 
         function arcadeLoop(now) {
@@ -4747,34 +5033,43 @@
             if (arcade.keys.left) arcade.player.targetX = Math.max(pad, arcade.player.targetX - keySpeed * dt);
             if (arcade.keys.right) arcade.player.targetX = Math.min(arcade.width - pad, arcade.player.targetX + keySpeed * dt);
 
-            // Smooth sheep follow & tilt
+            // Smooth sheep follow & tilt (slower while dizzy-stunned)
+            if (arcade.player.stunTimer > 0) arcade.player.stunTimer = Math.max(0, arcade.player.stunTimer - dt);
+            const followRate = arcade.player.stunTimer > 0 ? 5.5 : 19;
             const dx = arcade.player.targetX - arcade.player.x;
-            arcade.player.x += dx * Math.min(1, dt * 18);
-            const targetTilt = Math.max(-0.24, Math.min(0.24, dx * 0.008));
+            arcade.player.x += dx * Math.min(1, dt * followRate);
+            const dizzyWobble = arcade.player.stunTimer > 0 ? Math.sin(performance.now() * 0.03) * 0.2 : 0;
+            const targetTilt = Math.max(-0.24, Math.min(0.24, dx * 0.008)) + dizzyWobble;
             arcade.player.tilt += (targetTilt - arcade.player.tilt) * Math.min(1, dt * 14);
             if (arcade.player.bounce > 0) arcade.player.bounce = Math.max(0, arcade.player.bounce - dt * 5.2);
             if (arcade.player.hurtFlash > 0) arcade.player.hurtFlash = Math.max(0, arcade.player.hurtFlash - dt * 3.5);
 
-            // Dynamic spawn interval
+            // Dynamic spawn interval (faster & denser in Challenge and Hell Mode)
             const elapsed = 30 - arcade.timeLeft;
+            const isHell = arcade.difficulty === 'hell';
             const spawnInterval = arcade.feverTimer > 0
-                ? 0.21
-                : (arcade.timeLeft <= 8.0 ? 0.24 : Math.max(0.32, 0.52 - elapsed * 0.01));
+                ? (isHell ? 0.17 : 0.19)
+                : (arcade.timeLeft <= 8.0
+                    ? (isHell ? 0.18 : 0.21)
+                    : Math.max(isHell ? 0.21 : 0.26, (isHell ? 0.36 : 0.44) - elapsed * 0.009));
             arcade.spawnAcc += dt;
             while (arcade.spawnAcc >= spawnInterval) {
                 arcade.spawnAcc -= spawnInterval;
                 spawnArcadeItem();
             }
 
-            // Player hitbox
+            // Tighter, skill-based player hitbox
             const playerY = arcade.height - arcade.player.h * 0.56 - 10;
-            const hitRx = arcade.player.w * 0.44;
-            const hitRy = arcade.player.h * 0.40;
+            const hitRx = arcade.player.w * 0.38;
+            const hitRy = arcade.player.h * 0.35;
 
             // Update falling items & check collisions
             for (let i = arcade.items.length - 1; i >= 0; i--) {
                 const it = arcade.items[i];
-                it.x += it.vx * dt;
+                it.age = (it.age || 0) + dt;
+                it.vy += (it.gravity || 0) * dt;
+                const waveDx = it.waveAmp ? Math.cos(it.age * it.waveFreq) * it.waveAmp * dt : 0;
+                it.x += it.vx * dt + waveDx;
                 it.y += it.vy * dt;
                 it.rot += it.vrot * dt;
 
@@ -4783,13 +5078,27 @@
 
                 const distX = Math.abs(it.x - arcade.player.x);
                 const distY = Math.abs(it.y - playerY);
-                if (distX < hitRx + it.radius * 0.65 && distY < hitRy + it.radius * 0.65) {
+                if (distX < hitRx + it.radius * 0.62 && distY < hitRy + it.radius * 0.62) {
                     handleArcadeCatch(it);
                     arcade.items.splice(i, 1);
                     continue;
                 }
 
                 if (it.y > arcade.height + 40) {
+                    // Missed Red Packet penalty (outside Fever): trims combo by 3 to reward active dodging
+                    if (it.type === 'hongbao' && arcade.feverTimer <= 0 && arcade.combo > 0) {
+                        arcade.combo = Math.max(0, arcade.combo - 3);
+                        arcade.floatTexts.push({
+                            x: Math.min(arcade.width - 42, Math.max(42, it.x)),
+                            y: arcade.height - 28,
+                            vy: -42,
+                            text: i18n[state.lang].arcadeMissedPacket,
+                            color: '#fda4af',
+                            size: 13,
+                            life: 0.65,
+                            maxLife: 0.65
+                        });
+                    }
                     arcade.items.splice(i, 1);
                 }
             }
@@ -4816,23 +5125,29 @@
         }
 
         function handleArcadeCatch(it) {
-            if (it.type === 'bomb') {
-                arcade.score = Math.max(0, arcade.score - 30);
+            if (it.type === 'bomb' || it.type === 'mega_bomb') {
+                const isMega = it.type === 'mega_bomb';
+                const penalty = isMega ? 100 : 50;
+                arcade.bombsHit += 1;
+                arcade.score = Math.max(0, arcade.score - penalty);
                 arcade.combo = 0;
+                arcade.feverGauge = Math.max(0, arcade.feverGauge - (isMega ? 50 : 25));
                 arcade.player.hurtFlash = 1.0;
-                arcade.shakeTimer = 0.3;
-                triggerHaptic([35, 30, 35]);
+                arcade.player.stunTimer = isMega ? 0.65 : 0.4;
+                arcade.shakeTimer = isMega ? 0.45 : 0.32;
+                triggerHaptic(isMega ? [45, 30, 45, 30, 45] : [35, 30, 35]);
                 playBombBoomSound();
-                spawnArcadeParticles(it.x, it.y, '#fb7185', 14);
+                if (isMega) setTimeout(playBombBoomSound, 85);
+                spawnArcadeParticles(it.x, it.y, isMega ? '#ef4444' : '#fb7185', isMega ? 22 : 14);
                 arcade.floatTexts.push({
                     x: it.x,
                     y: it.y - 10,
                     vy: -65,
-                    text: '💥 -30',
+                    text: isMega ? '💣 -100!' : '💥 -50',
                     color: '#fda4af',
-                    size: 18,
-                    life: 0.85,
-                    maxLife: 0.85
+                    size: isMega ? 22 : 18,
+                    life: 0.9,
+                    maxLife: 0.9
                 });
                 return;
             }
@@ -4844,6 +5159,7 @@
 
             const isFever = arcade.feverTimer > 0;
             const mult = getComboMultiplier(arcade.combo, isFever);
+            const diffBonus = arcade.difficulty === 'hell' ? 1.5 : 1.0;
 
             let basePts = 10;
             let color = '#fde047';
@@ -4852,15 +5168,15 @@
             if (it.type === 'ingot') {
                 basePts = 10;
                 color = '#fde047';
-                if (!isFever) arcade.feverGauge = Math.min(100, arcade.feverGauge + 7);
+                if (!isFever) arcade.feverGauge = Math.min(100, arcade.feverGauge + 5);
             } else if (it.type === 'hongbao') {
                 basePts = 50;
                 color = '#fb7185';
-                if (!isFever) arcade.feverGauge = Math.min(100, arcade.feverGauge + 14);
+                if (!isFever) arcade.feverGauge = Math.min(100, arcade.feverGauge + 11);
             } else if (it.type === 'orange') {
                 basePts = 25;
                 color = '#fb923c';
-                if (!isFever) arcade.feverGauge = Math.min(100, arcade.feverGauge + 22);
+                if (!isFever) arcade.feverGauge = Math.min(100, arcade.feverGauge + 16);
             } else if (it.type === 'star') {
                 basePts = 40;
                 color = '#fef08a';
@@ -4872,7 +5188,7 @@
                 label = '⏰ +3s!';
             }
 
-            const earned = basePts * mult;
+            const earned = Math.round(basePts * mult * diffBonus);
             arcade.score += earned;
 
             triggerHaptic(it.type === 'hongbao' ? 16 : 8);
@@ -5026,6 +5342,50 @@
                 ctx.beginPath();
                 ctx.arc(12, -20, 4.5, 0, Math.PI * 2);
                 ctx.fill();
+            } else if (it.type === 'mega_bomb') {
+                // Pulsing danger halo
+                ctx.fillStyle = 'rgba(239, 68, 68, 0.36)';
+                ctx.beginPath();
+                ctx.arc(0, 2, 29, 0, Math.PI * 2);
+                ctx.fill();
+
+                // Triple dynamite firecracker bundle
+                [-11, 0, 11].forEach((ox) => {
+                    ctx.fillStyle = ox === 0 ? '#991b1b' : '#18181b';
+                    ctx.strokeStyle = '#fb7185';
+                    ctx.lineWidth = 2;
+                    ctx.beginPath();
+                    if (typeof ctx.roundRect === 'function') ctx.roundRect(ox - 6, -15, 12, 34, 4);
+                    else ctx.rect(ox - 6, -15, 12, 34);
+                    ctx.fill();
+                    ctx.stroke();
+                });
+
+                // Gold binding strap + danger skull/bang icon
+                ctx.fillStyle = '#facc15';
+                ctx.fillRect(-17, -4, 34, 9);
+                ctx.fillStyle = '#7f1d1d';
+                ctx.font = '900 10px Fredoka, sans-serif';
+                ctx.textAlign = 'center';
+                ctx.textBaseline = 'middle';
+                ctx.fillText('!!', 0, 1);
+
+                // Sizzling double spark fuse
+                ctx.strokeStyle = '#fef08a';
+                ctx.lineWidth = 2.6;
+                ctx.beginPath();
+                ctx.moveTo(0, -15);
+                ctx.quadraticCurveTo(8, -26, 15, -22);
+                ctx.stroke();
+
+                ctx.fillStyle = '#fb923c';
+                ctx.beginPath();
+                ctx.arc(15, -22, 5.5, 0, Math.PI * 2);
+                ctx.fill();
+                ctx.fillStyle = '#fef08a';
+                ctx.beginPath();
+                ctx.arc(15, -22, 2.5, 0, Math.PI * 2);
+                ctx.fill();
             }
 
             ctx.restore();
@@ -5110,6 +5470,16 @@
                 ctx.arc(0, 0, arcade.player.w * 0.38, 0, Math.PI * 2);
                 ctx.fill();
             }
+            if (arcade.player.stunTimer > 0) {
+                const tSpin = performance.now() * 0.012;
+                ctx.fillStyle = '#fef08a';
+                for (let d = 0; d < 3; d++) {
+                    const da = tSpin + (d * Math.PI * 2) / 3;
+                    ctx.beginPath();
+                    ctx.arc(Math.cos(da) * 26, -arcade.player.h * 0.44 + Math.sin(da) * 7, 4, 0, Math.PI * 2);
+                    ctx.fill();
+                }
+            }
             ctx.restore();
 
             // 3. Draw Falling Items
@@ -5154,6 +5524,10 @@
             if (arcade.score > progress.bestScore) progress.bestScore = arcade.score;
             if (arcade.maxCombo > progress.maxCombo) progress.maxCombo = arcade.maxCombo;
             progress.feverCount += arcade.feverTriggeredCount;
+            if (arcade.bombsHit === 0 && arcade.score >= 400) progress.perfectRounds += 1;
+            if (arcade.difficulty === 'hell' && arcade.score > progress.bestHellScore) {
+                progress.bestHellScore = arcade.score;
+            }
 
             const newlyUnlocked = evaluateUnlocks();
             updateArcadeStartUI();

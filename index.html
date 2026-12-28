@@ -1240,7 +1240,7 @@
                     <div class="w-full rounded-2xl bg-red-950/65 border border-amber-400/25 px-3 py-2 text-left">
                         <div class="flex items-center justify-between mb-1">
                             <span id="arcade-ach-title" class="text-[11px] font-bold text-amber-300">🏅 新春成就 & 隐藏款</span>
-                            <span id="arcade-unlock-count" class="text-[10px] font-bold text-amber-200/85">0/10 隐藏款</span>
+                            <span id="arcade-unlock-count" class="text-[10px] font-bold text-amber-200/85">0/13 隐藏款</span>
                         </div>
                         <div id="arcade-achievements-row" class="flex flex-wrap gap-1 mb-1.5"></div>
                         <div id="arcade-secrets-list" class="max-h-[82px] overflow-y-auto scroll-touch space-y-1 pr-0.5"></div>
@@ -1373,7 +1373,6 @@
                 kittyGreet: '🎀 Meow~ Stay Cute & Lucky!',
                 cuteCatGreet: '🐱 Purr~ Fortune Coming!',
                 cutePigGreet: '🐷 Oink~ Rich & Happy 2027!',
-                miniLionGreet: '🦁 Dong Dong Qiang! Huat Ah!',
                 spinTitle: '🎡 Lucky Blessing Spin',
                 spinSub: 'Spin the wheel for your 2027 fortune!',
                 spinHub: 'SPIN',
@@ -1427,6 +1426,7 @@
                 diffHell: 'Hell Mode ×1.5',
                 arcadeMissedPacket: '💨 Missed!',
                 treasureBowlMsg: '🏆 Overflowing Treasure Bowl! +RM 888',
+                ruyiWandMsg: '🪄 All Wishes Granted! +RM 888',
                 secretLockedPrefix: '🔒 Play 30s Rush to unlock: ',
                 blessings: [
                     '🧧 Gong Xi Fa Cai!',
@@ -1474,7 +1474,6 @@
                 kittyGreet: '🎀 喵~ 甜甜蜜蜜好运来！',
                 cuteCatGreet: '🐱 喵~ 招财进宝旺旺来！',
                 cutePigGreet: '🐷 哼哼~ 诸事顺利发大财！',
-                miniLionGreet: '🦁 咚咚锵！醒狮报喜发大财！',
                 spinTitle: '🎡 新春幸运大转盘',
                 spinSub: '转动转盘，抽取你的 2027 羊年专属祝福！',
                 spinHub: '抽奖',
@@ -1528,6 +1527,7 @@
                 diffHell: '炼狱 ×1.5',
                 arcadeMissedPacket: '💨 漏红包!',
                 treasureBowlMsg: '🏆 聚宝金盆爆财气！RM 888',
+                ruyiWandMsg: '🪄 黄金如意神光！万事如意！',
                 secretLockedPrefix: '🔒 玩「抢元宝」解锁：',
                 blessings: [
                     '🧧 恭喜发财，红包拿来！',
@@ -1555,6 +1555,8 @@
                 { id: 'scarf', name: 'Lucky Scarf', nameZh: '招财围巾', icon: '🧣' },
                 { id: 'sweater', name: 'CNY Knit', nameZh: '新春毛衣', icon: '🧶' },
                 { id: 'celestial', name: 'Celestial', nameZh: '玉皇金袍', icon: '👑', secret: true, unlockKey: 'celestial' },
+                { id: 'dragon_armor', name: 'Dragon Armor', nameZh: '金龙战袍', icon: '🐉', secret: true, unlockKey: 'dragon_armor' },
+                { id: 'starlight_robe', name: 'Starlight', nameZh: '星河霓裳', icon: '🌌', secret: true, unlockKey: 'starlight_robe' },
                 { id: 'none', name: 'Natural', nameZh: '原味羊毛', icon: '🐑' }
             ],
             hats: [
@@ -1565,6 +1567,8 @@
                 { id: 'bow', name: 'Lucky Bow', nameZh: '蝴蝶结', icon: '🎀' },
                 { id: 'glasses', name: 'Shades', nameZh: '酷墨镜', icon: '🕶️', type: 'eyewear' },
                 { id: 'round_glasses', name: 'Gold Specs', nameZh: '金丝镜', icon: '👓', type: 'eyewear' },
+                { id: 'dragon_crown', name: 'Dragon Crown', nameZh: '金龙王冠', icon: '🐲', secret: true, unlockKey: 'dragon_crown' },
+                { id: 'gold_shades', name: 'Gold Shades', nameZh: '土豪金墨镜', icon: '🕶️', type: 'eyewear', secret: true, unlockKey: 'gold_shades' },
                 { id: 'none', name: 'None', nameZh: '无头饰', icon: '✨' }
             ],
             emotions: [
@@ -1575,7 +1579,9 @@
                 { id: 'love', name: 'In Love', nameZh: '爱心眼', icon: '😍' },
                 { id: 'rich', name: 'Rich', nameZh: '财迷眼', icon: '🤑' },
                 { id: 'sleepy', name: 'Sleepy', nameZh: '困倦', icon: '😴' },
-                { id: 'cheeky', name: 'Cheeky', nameZh: '调皮', icon: '😜' }
+                { id: 'cheeky', name: 'Cheeky', nameZh: '调皮', icon: '😜' },
+                { id: 'fever_eyes', name: 'Fever Fire', nameZh: '狂热燃眼', icon: '🔥', secret: true, unlockKey: 'fever_eyes' },
+                { id: 'diamond_eyes', name: 'Diamond', nameZh: '钻石星眸', icon: '💎', secret: true, unlockKey: 'diamond_eyes' }
             ],
             props: [
                 { id: 'hongbao', name: 'Red Packet', nameZh: '招财红包', icon: '🧧' },
@@ -1585,6 +1591,7 @@
                 { id: 'scroll', name: 'Scroll', nameZh: '大吉卷轴', icon: '📜' },
                 { id: 'fan', name: 'Lucky Fan', nameZh: '团扇', icon: '🪭' },
                 { id: 'treasure_bowl', name: 'Treasure', nameZh: '聚宝金盆', icon: '🏆', secret: true, unlockKey: 'treasure_bowl' },
+                { id: 'jade_ruyi', name: 'Gold Ruyi', nameZh: '黄金如意杖', icon: '🪄', secret: true, unlockKey: 'jade_ruyi' },
                 { id: 'none', name: 'None', nameZh: '无道具', icon: '✨' }
             ],
             wool: [
@@ -1654,6 +1661,22 @@
                     colors: ['#eab308', '#f59e0b', '#c2410c'],
                     greetingEn: '招财进宝 • Overflowing Wealth',
                     greetingZh: '招财进宝 • 财源广进'
+                },
+                {
+                    id: 'heaven_palace', name: 'Sky Palace', nameZh: '天宫金阙', icon: '🏯',
+                    classes: 'from-violet-900 via-rose-700 to-amber-500',
+                    colors: ['#4c1d95', '#be123c', '#f59e0b'],
+                    greetingEn: '天宫赐福 • Celestial Prosperity',
+                    greetingZh: '天宫赐福 • 金玉满堂',
+                    secret: true, unlockKey: 'heaven_palace'
+                },
+                {
+                    id: 'aurora_night', name: 'Aurora Luck', nameZh: '极光财神夜', icon: '🌌',
+                    classes: 'from-slate-950 via-emerald-800 to-indigo-900',
+                    colors: ['#020617', '#065f46', '#312e81'],
+                    greetingEn: '极光献瑞 • Cosmic Jackpot 2027',
+                    greetingZh: '极光献瑞 • 鸿运滔天',
+                    secret: true, unlockKey: 'aurora_night'
                 }
             ],
             decor: [
@@ -1669,17 +1692,11 @@
                 { id: 'blossoms', name: 'Blossoms', nameZh: '迎春梅花', icon: '🌸' },
                 { id: 'stars', name: 'Night Sky', nameZh: '星月夜空', icon: '🌙' },
                 { id: 'ingots', name: 'Ingots', nameZh: '金元宝', icon: '💰' },
-                { id: 'koi_aura', name: 'Lucky Koi', nameZh: '锦鲤光环', icon: '🐟', secret: true, unlockKey: 'koi_aura' },
-                { id: 'lucky_knots', name: 'CNY Knots', nameZh: '祥瑞中国结', icon: '🏮', secret: true, unlockKey: 'lucky_knots' },
-                { id: 'neon_fireworks', name: 'Fireworks', nameZh: '霓虹烟花海', icon: '🎆', secret: true, unlockKey: 'neon_fireworks' },
-                { id: 'money_tree', name: 'Money Tree', nameZh: '黄金摇钱树', icon: '🌳', secret: true, unlockKey: 'money_tree' },
-                { id: 'golden_dragon', name: 'Gold Dragon', nameZh: '金龙盘柱', icon: '🐉', secret: true, unlockKey: 'golden_dragon' },
-                { id: 'mini_lion', name: 'Mini Lion', nameZh: '小醒狮伙伴', icon: '🦁', secret: true, unlockKey: 'mini_lion' },
-                { id: 'divine_halo', name: 'Divine Halo', nameZh: '财神光轮', icon: '👑', secret: true, unlockKey: 'divine_halo' }
+                { id: 'koi_aura', name: 'Lucky Koi', nameZh: '锦鲤光环', icon: '🐟', secret: true, unlockKey: 'koi_aura' }
             ]
         };
 
-        // --- Persistent Progress, Wealth Ranks, Achievements & 10 Secret Rare Unlocks ---
+        // --- Persistent Progress, Wealth Ranks, Achievements & 13 Secret Rare Unlocks ---
         const STORAGE_KEY = 'luckySheepStudio_v1';
         const progress = {
             bestScore: 0,
@@ -1717,8 +1734,8 @@
                 check: (p) => p.maxCombo >= 10
             },
             {
-                key: 'lucky_knots', tab: 'decor', id: 'lucky_knots', icon: '🏮',
-                nameZh: '祥瑞中国结', nameEn: 'Lucky CNY Knots',
+                key: 'dragon_crown', tab: 'hats', id: 'dragon_crown', icon: '🐲',
+                nameZh: '金龙王冠', nameEn: 'Dragon Crown',
                 hintZh: '单局零碰鞭炮且 ≥400 分', hintEn: '0 bombs hit & 400+ score',
                 progressText: (p) => `${Math.min(1, p.perfectRounds)}/1`,
                 check: (p) => p.perfectRounds >= 1
@@ -1731,22 +1748,36 @@
                 check: (p) => p.bestScore >= 600
             },
             {
-                key: 'neon_fireworks', tab: 'decor', id: 'neon_fireworks', icon: '🎆',
-                nameZh: '霓虹烟花海', nameEn: 'Neon Fireworks Sky',
+                key: 'gold_shades', tab: 'hats', id: 'gold_shades', itemType: 'eyewear', icon: '🕶️',
+                nameZh: '土豪金墨镜', nameEn: 'Gold Shades',
+                hintZh: '累计触发 2 次财神狂热', hintEn: 'Trigger Fever Time 2 times',
+                progressText: (p) => `${Math.min(2, p.feverCount)}/2`,
+                check: (p) => p.feverCount >= 2
+            },
+            {
+                key: 'fever_eyes', tab: 'emotions', id: 'fever_eyes', icon: '🔥',
+                nameZh: '狂热燃眼', nameEn: 'Fever Fire Eyes',
                 hintZh: '累计触发 3 次财神狂热', hintEn: 'Trigger Fever Time 3 times',
                 progressText: (p) => `${Math.min(3, p.feverCount)}/3`,
                 check: (p) => p.feverCount >= 3
             },
             {
-                key: 'money_tree', tab: 'decor', id: 'money_tree', icon: '🌳',
-                nameZh: '黄金摇钱树', nameEn: 'Golden Money Trees',
+                key: 'starlight_robe', tab: 'outfits', id: 'starlight_robe', icon: '🌌',
+                nameZh: '星河霓裳', nameEn: 'Starlight Hanfu',
                 hintZh: '累计完成 5 局抢元宝', hintEn: 'Finish 5 Rush games',
                 progressText: (p) => `${Math.min(5, p.gamesPlayed)}/5`,
                 check: (p) => p.gamesPlayed >= 5
             },
             {
-                key: 'golden_dragon', tab: 'decor', id: 'golden_dragon', icon: '🐉',
-                nameZh: '金龙盘柱', nameEn: 'Golden Dragon Crest',
+                key: 'diamond_eyes', tab: 'emotions', id: 'diamond_eyes', icon: '💎',
+                nameZh: '钻石星眸', nameEn: 'Diamond Eyes',
+                hintZh: '单局得分达到 1,000', hintEn: 'Score 1,000+ in 1 round',
+                progressText: (p) => `${Math.min(1000, p.bestScore)}/1000`,
+                check: (p) => p.bestScore >= 1000
+            },
+            {
+                key: 'dragon_armor', tab: 'outfits', id: 'dragon_armor', icon: '🐉',
+                nameZh: '金龙战袍', nameEn: 'Dragon Battle Robe',
                 hintZh: '单局达成 15 连击', hintEn: 'Reach 15x Combo in 1 round',
                 progressText: (p) => `${Math.min(15, p.maxCombo)}/15`,
                 check: (p) => p.maxCombo >= 15
@@ -1759,15 +1790,22 @@
                 check: (p) => p.totalWealth >= 2000
             },
             {
-                key: 'mini_lion', tab: 'decor', id: 'mini_lion', icon: '🦁',
-                nameZh: '小醒狮伙伴', nameEn: 'Mini Lion Dancer',
+                key: 'jade_ruyi', tab: 'props', id: 'jade_ruyi', icon: '🪄',
+                nameZh: '黄金如意杖', nameEn: 'Golden Ruyi Scepter',
                 hintZh: '单局得分达到 1,200', hintEn: 'Score 1,200+ in 1 round',
                 progressText: (p) => `${Math.min(1200, p.bestScore)}/1200`,
                 check: (p) => p.bestScore >= 1200
             },
             {
-                key: 'divine_halo', tab: 'decor', id: 'divine_halo', icon: '👑',
-                nameZh: '财神神殿光轮', nameEn: 'Divine Fortune Halo',
+                key: 'heaven_palace', tab: 'scene', id: 'heaven_palace', icon: '🏯',
+                nameZh: '天宫金阙场景', nameEn: 'Sky Palace Scene',
+                hintZh: '累计财气达到 4,000', hintEn: 'Reach 4,000 Total Fortune',
+                progressText: (p) => `${Math.min(4000, p.totalWealth)}/4000`,
+                check: (p) => p.totalWealth >= 4000
+            },
+            {
+                key: 'aurora_night', tab: 'scene', id: 'aurora_night', icon: '🌌',
+                nameZh: '极光财神夜场景', nameEn: 'Aurora Fortune Scene',
                 hintZh: '炼狱 1,500 分或累计财气 8,000', hintEn: '1,500 Hell Score or 8,000 Fortune',
                 progressText: (p) => p.bestHellScore >= 1500 ? '1500/1500' : `${Math.min(8000, p.totalWealth)}/8000`,
                 check: (p) => p.bestHellScore >= 1500 || p.totalWealth >= 8000
@@ -1797,7 +1835,12 @@
                     progress.feverCount = Number(parsed.feverCount) || 0;
                     progress.perfectRounds = Number(parsed.perfectRounds) || 0;
                     progress.bestHellScore = Number(parsed.bestHellScore) || 0;
-                    progress.unlockedIds = Array.isArray(parsed.unlockedIds) ? [...new Set(parsed.unlockedIds)] : [];
+                    const validSecretKeys = new Set(secretItemDefs.map(d => d.key));
+                    progress.unlockedIds = Array.isArray(parsed.unlockedIds)
+                        ? [...new Set(parsed.unlockedIds.filter(k => validSecretKeys.has(k)))]
+                        : [];
+                    // Re-evaluate against existing stats so previously earned milestones unlock matching new items cleanly
+                    evaluateUnlocks();
                 }
             } catch (e) { }
         }
@@ -1855,12 +1898,19 @@
             }
         }
 
-        function equipSecretItem(tab, id) {
+        function equipSecretItem(tab, id, itemType = '') {
             closeArcadeModal();
             if (tab === 'wool') state.wool = id;
             else if (tab === 'outfits') state.outfit = id;
+            else if (tab === 'hats') {
+                if (itemType === 'eyewear') state.eyewear = id;
+                else state.hat = id;
+            } else if (tab === 'emotions') state.emotion = id;
             else if (tab === 'props') state.prop = id;
-            else if (tab === 'decor' && !state.decor.includes(id)) state.decor.push(id);
+            else if (tab === 'scene') {
+                state.scene = id;
+                customBannerGreeting = null;
+            } else if (tab === 'decor' && !state.decor.includes(id)) state.decor.push(id);
             playChime(880, 0.22, 0.12);
             renderSheep();
             renderSceneDecorations();
@@ -3039,98 +3089,6 @@
                 `;
             }
 
-            // Secret Rare: Divine Fortune Halo
-            if (state.decor.includes('divine_halo')) {
-                let rays = '';
-                for (let rIdx = 0; rIdx < 16; rIdx++) {
-                    const deg = rIdx * 22.5;
-                    rays += `<polygon points="-6,-92 6,-92 0,-156" fill="#fde047" opacity="${rIdx % 2 === 0 ? '0.45' : '0.24'}" transform="rotate(${deg})"/>`;
-                }
-                html += `
-                    <g transform="translate(200, 232)">
-                        ${rays}
-                        <circle cx="0" cy="0" r="142" fill="none" stroke="#fef08a" stroke-width="3" stroke-dasharray="10 6" opacity="0.85"/>
-                        <circle cx="0" cy="0" r="128" fill="none" stroke="#facc15" stroke-width="2" opacity="0.7"/>
-                        <circle cx="0" cy="-142" r="7" fill="#fef08a" stroke="#b45309" stroke-width="1.5"/>
-                        <circle cx="142" cy="0" r="7" fill="#fef08a" stroke="#b45309" stroke-width="1.5"/>
-                        <circle cx="0" cy="142" r="7" fill="#fef08a" stroke="#b45309" stroke-width="1.5"/>
-                        <circle cx="-142" cy="0" r="7" fill="#fef08a" stroke="#b45309" stroke-width="1.5"/>
-                    </g>
-                `;
-            }
-
-            // Secret Rare: Neon Fireworks Sky
-            if (state.decor.includes('neon_fireworks')) {
-                const bursts = [
-                    { cx: 88, cy: 110, r: 34, c: '#fde047', c2: '#fb7185' },
-                    { cx: 314, cy: 116, r: 32, c: '#38bdf8', c2: '#fef08a' },
-                    { cx: 200, cy: 86, r: 24, c: '#34d399', c2: '#fde047' }
-                ];
-                html += `<g opacity="0.9">`;
-                bursts.forEach((b) => {
-                    for (let s = 0; s < 10; s++) {
-                        const a = (s * Math.PI * 2) / 10;
-                        const x1 = (b.cx + Math.cos(a) * (b.r * 0.35)).toFixed(1);
-                        const y1 = (b.cy + Math.sin(a) * (b.r * 0.35)).toFixed(1);
-                        const x2 = (b.cx + Math.cos(a) * b.r).toFixed(1);
-                        const y2 = (b.cy + Math.sin(a) * b.r).toFixed(1);
-                        html += `<line x1="${x1}" y1="${y1}" x2="${x2}" y2="${y2}" stroke="${s % 2 === 0 ? b.c : b.c2}" stroke-width="2.4" stroke-linecap="round"/>`;
-                        html += `<circle cx="${x2}" cy="${y2}" r="2.2" fill="#ffffff"/>`;
-                    }
-                    html += `<circle cx="${b.cx}" cy="${b.cy}" r="4.5" fill="#fef08a"/>`;
-                });
-                html += `</g>`;
-            }
-
-            // Secret Rare: Lucky Chinese Knots
-            if (state.decor.includes('lucky_knots')) {
-                const drawKnot = (kx, ky) => `
-                    <g transform="translate(${kx}, ${ky})">
-                        <line x1="0" y1="-22" x2="0" y2="0" stroke="#fde047" stroke-width="2.5"/>
-                        <rect x="-11" y="0" width="22" height="22" rx="4" transform="rotate(45 0 11)" fill="#dc2626" stroke="#fde047" stroke-width="2.2"/>
-                        <circle cx="0" cy="11" r="4.5" fill="#facc15"/>
-                        <path d="M -5 28 L -9 54 M 0 28 L 0 58 M 5 28 L 9 54" stroke="#ef4444" stroke-width="2.4" stroke-linecap="round"/>
-                        <rect x="-6" y="24" width="12" height="5" rx="2" fill="#facc15"/>
-                    </g>
-                `;
-                html += `<g opacity="0.95">${drawKnot(64, 96)}${drawKnot(336, 96)}</g>`;
-            }
-
-            // Secret Rare: Golden Dragon Crest
-            if (state.decor.includes('golden_dragon')) {
-                html += `
-                    <g opacity="0.88">
-                        <!-- Flowing Golden Dragon Arch -->
-                        <path d="M 52 152 Q 86 92 154 102 Q 200 108 246 102 Q 314 92 348 152" fill="none" stroke="#facc15" stroke-width="10" stroke-linecap="round"/>
-                        <path d="M 52 152 Q 86 92 154 102 Q 200 108 246 102 Q 314 92 348 152" fill="none" stroke="#b45309" stroke-width="3" stroke-dasharray="6 6" stroke-linecap="round"/>
-                        <!-- Glowing Dragon Pearl at Center -->
-                        <circle cx="200" cy="105" r="13" fill="#dc2626" stroke="#fef08a" stroke-width="3"/>
-                        <circle cx="196" cy="101" r="4" fill="#fef08a" opacity="0.9"/>
-                        <!-- Stylized Dragon Head Left & Tail Right -->
-                        <circle cx="54" cy="154" r="11" fill="#f59e0b" stroke="#fef08a" stroke-width="2.2"/>
-                        <circle cx="51" cy="152" r="2.2" fill="#18181b"/>
-                        <path d="M 46 144 L 38 134 M 54 143 L 50 132" stroke="#fde047" stroke-width="2.2" stroke-linecap="round"/>
-                        <path d="M 346 152 Q 362 162 352 178 Q 344 166 336 174" fill="#fde047" stroke="#b45309" stroke-width="1.5"/>
-                    </g>
-                `;
-            }
-
-            // Secret Rare: Golden Money Trees
-            if (state.decor.includes('money_tree')) {
-                const drawTree = (tx, ty) => `
-                    <g transform="translate(${tx}, ${ty})">
-                        <path d="M -16 34 L 16 34 L 12 50 L -12 50 Z" fill="#991b1b" stroke="#facc15" stroke-width="2"/>
-                        <path d="M 0 34 Q -2 16 0 4 M 0 22 Q -14 14 -18 4 M 0 20 Q 14 12 18 2" fill="none" stroke="#b45309" stroke-width="4.5" stroke-linecap="round"/>
-                        <circle cx="0" cy="-2" r="14" fill="#f59e0b" stroke="#fef08a" stroke-width="2"/>
-                        <circle cx="-16" cy="4" r="11" fill="#facc15" stroke="#fef08a" stroke-width="1.8"/>
-                        <circle cx="16" cy="4" r="11" fill="#facc15" stroke="#fef08a" stroke-width="1.8"/>
-                        <circle cx="0" cy="-2" r="4" fill="#fef08a"/><rect x="-2" y="-4" width="4" height="4" fill="#991b1b"/>
-                        <circle cx="-16" cy="4" r="3.5" fill="#fef08a"/><circle cx="16" cy="4" r="3.5" fill="#fef08a"/>
-                    </g>
-                `;
-                html += `<g opacity="0.94">${drawTree(56, 368)}${drawTree(344, 368)}</g>`;
-            }
-
             svg.innerHTML = html;
         }
 
@@ -3232,6 +3190,27 @@
                     <path d="M 140 138 Q 150 146 160 138" fill="none" stroke="${mouthStroke}" stroke-width="2.5" stroke-linecap="round"/>
                     <path d="M 146 141 Q 150 153 156 141 Z" fill="#fb7185" stroke="#e11d48" stroke-width="1.2"/>
                 `;
+            } else if (state.emotion === 'fever_eyes') {
+                eyesHtml = `
+                    <path d="M 132 106 Q 140 114 137 124 Q 132 128 127 124 Q 124 114 132 106 Z" fill="#f97316" stroke="#dc2626" stroke-width="1.5"/>
+                    <path d="M 132 113 Q 135 118 134 123 Q 132 125 130 123 Q 129 118 132 113 Z" fill="#fef08a"/>
+                    <path d="M 168 106 Q 176 114 173 124 Q 168 128 163 124 Q 160 114 168 106 Z" fill="#f97316" stroke="#dc2626" stroke-width="1.5"/>
+                    <path d="M 168 113 Q 171 118 170 123 Q 168 125 166 123 Q 165 118 168 113 Z" fill="#fef08a"/>
+                `;
+                mouthHtml = `
+                    <path d="M 137 137 Q 150 155 163 137 Z" fill="#f43f5e" stroke="${mouthStroke}" stroke-width="2.2" stroke-linejoin="round"/>
+                    <path d="M 143 139 L 157 139" stroke="#ffffff" stroke-width="2.5" stroke-linecap="round"/>
+                `;
+            } else if (state.emotion === 'diamond_eyes') {
+                eyesHtml = `
+                    <polygon points="132,108 141,118 132,128 123,118" fill="#38bdf8" stroke="#0284c7" stroke-width="1.6"/>
+                    <polygon points="132,112 136,118 132,124 128,118" fill="#e0f2fe"/>
+                    <circle cx="129" cy="114" r="1.8" fill="#ffffff"/>
+                    <polygon points="168,108 177,118 168,128 159,118" fill="#38bdf8" stroke="#0284c7" stroke-width="1.6"/>
+                    <polygon points="168,112 172,118 168,124 164,118" fill="#e0f2fe"/>
+                    <circle cx="165" cy="114" r="1.8" fill="#ffffff"/>
+                `;
+                mouthHtml = `<path d="M 139 138 Q 150 151 161 138" fill="none" stroke="${mouthStroke}" stroke-width="2.8" stroke-linecap="round"/>`;
             }
 
             if (eyesEl) eyesEl.innerHTML = eyesHtml;
@@ -3337,6 +3316,28 @@
                     <circle cx="150" cy="198" r="10" fill="#10b981" stroke="#fde047" stroke-width="1.5"/>
                     <text x="150" y="203" text-anchor="middle" font-size="13" font-weight="bold" fill="#fef08a" class="chinese-font">皇</text>
                 `;
+            } else if (state.outfit === 'dragon_armor') {
+                outfitHtml = `
+                    <path d="M 88 154 Q 150 174 212 154 L 222 236 Q 150 258 78 236 Z" fill="#b91c1c" stroke="#facc15" stroke-width="3.5"/>
+                    <!-- Golden Shoulder Pauldrons -->
+                    <ellipse cx="102" cy="166" rx="18" ry="11" transform="rotate(-18 102 166)" fill="#facc15" stroke="#92400e" stroke-width="2.5"/>
+                    <ellipse cx="198" cy="166" rx="18" ry="11" transform="rotate(18 198 166)" fill="#facc15" stroke="#92400e" stroke-width="2.5"/>
+                    <!-- Breastplate & Dragon Emblem -->
+                    <path d="M 112 168 L 188 168 L 182 224 Q 150 238 118 224 Z" fill="#eab308" stroke="#92400e" stroke-width="2.5"/>
+                    <rect x="98" y="204" width="104" height="12" rx="4" fill="#991b1b" stroke="#fef08a" stroke-width="2"/>
+                    <circle cx="150" cy="190" r="14" fill="#dc2626" stroke="#fef08a" stroke-width="2.5"/>
+                    <text x="150" y="196" text-anchor="middle" font-size="15" font-weight="bold" fill="#fde047" class="chinese-font">龙</text>
+                `;
+            } else if (state.outfit === 'starlight_robe') {
+                outfitHtml = `
+                    <path d="M 94 154 Q 150 172 206 154 L 218 234 Q 150 256 82 234 Z" fill="#4c1d95" stroke="#fde047" stroke-width="3"/>
+                    <path d="M 114 154 L 166 202 L 196 156" fill="none" stroke="#c084fc" stroke-width="6" stroke-linecap="round" stroke-linejoin="round"/>
+                    <rect x="96" y="196" width="108" height="11" rx="4" fill="#a855f7" stroke="#fef08a" stroke-width="1.8"/>
+                    <path d="M 142 207 L 132 238 M 158 207 L 168 238" stroke="#fde047" stroke-width="4" stroke-linecap="round"/>
+                    <circle cx="122" cy="182" r="2.5" fill="#fef08a"/><circle cx="176" cy="186" r="2.5" fill="#fef08a"/>
+                    <circle cx="124" cy="222" r="2.2" fill="#e9d5ff"/><circle cx="178" cy="224" r="2.2" fill="#e9d5ff"/>
+                    <path d="M 150 194 L 152.5 199 L 158 201 L 152.5 203 L 150 208 L 147.5 203 L 142 201 L 147.5 199 Z" fill="#fef08a"/>
+                `;
             }
             if (outfitEl) outfitEl.innerHTML = outfitHtml;
 
@@ -3381,6 +3382,15 @@
                     <path d="M 150 66 C 170 46 188 58 182 74 C 176 84 158 78 150 66 Z" fill="#f43f5e" stroke="#fef08a" stroke-width="2"/>
                     <circle cx="150" cy="66" r="8" fill="#facc15" stroke="#be123c" stroke-width="2"/>
                 `;
+            } else if (state.hat === 'dragon_crown') {
+                hatHtml = `
+                    <path d="M 106 78 L 112 42 L 130 58 L 150 30 L 170 58 L 188 42 L 194 78 Z" fill="#f59e0b" stroke="#92400e" stroke-width="2.5" stroke-linejoin="round"/>
+                    <path d="M 114 48 C 98 34, 96 22, 108 18 M 186 48 C 202 34, 204 22, 192 18" fill="none" stroke="#fde047" stroke-width="4.5" stroke-linecap="round"/>
+                    <rect x="106" y="72" width="88" height="9" rx="4" fill="#dc2626" stroke="#fef08a" stroke-width="2"/>
+                    <circle cx="150" cy="58" r="8" fill="#ef4444" stroke="#fef08a" stroke-width="2"/>
+                    <circle cx="148" cy="56" r="2.5" fill="#ffffff" opacity="0.8"/>
+                    <circle cx="126" cy="64" r="4" fill="#10b981"/><circle cx="174" cy="64" r="4" fill="#10b981"/>
+                `;
             }
             if (hatEl) hatEl.innerHTML = hatHtml;
 
@@ -3400,6 +3410,14 @@
                     <circle cx="132" cy="118" r="13" fill="rgba(255,255,255,0.22)" stroke="#f59e0b" stroke-width="2.8"/>
                     <circle cx="168" cy="118" r="13" fill="rgba(255,255,255,0.22)" stroke="#f59e0b" stroke-width="2.8"/>
                     <line x1="145" y1="118" x2="155" y2="118" stroke="#f59e0b" stroke-width="2.8"/>
+                `;
+            } else if (state.eyewear === 'gold_shades') {
+                eyeHtml = `
+                    <path d="M 111 107 L 147 107 L 144 126 Q 129 131 114 126 Z" fill="#f59e0b" stroke="#fef08a" stroke-width="2.8" stroke-linejoin="round"/>
+                    <path d="M 153 107 L 189 107 L 186 126 Q 171 131 156 126 Z" fill="#f59e0b" stroke="#fef08a" stroke-width="2.8" stroke-linejoin="round"/>
+                    <line x1="146" y1="113" x2="154" y2="113" stroke="#fef08a" stroke-width="3.2"/>
+                    <text x="129" y="122" text-anchor="middle" font-size="13" font-weight="900" fill="#7f1d1d">$</text>
+                    <text x="171" y="122" text-anchor="middle" font-size="13" font-weight="900" fill="#7f1d1d">$</text>
                 `;
             }
             if (eyeLayer) eyeLayer.innerHTML = eyeHtml;
@@ -3478,6 +3496,21 @@
                         <path d="M 4 22 Q 28 16 52 22 Q 54 48 28 50 Q 2 48 4 22 Z" fill="#f59e0b" stroke="#92400e" stroke-width="2.5"/>
                         <path d="M 10 26 Q 28 22 46 26" fill="none" stroke="#fef08a" stroke-width="2.5" stroke-linecap="round"/>
                         <text x="28" y="42" text-anchor="middle" font-size="14" font-weight="bold" fill="#991b1b" class="chinese-font">宝</text>
+                    </g>
+                `;
+            } else if (state.prop === 'jade_ruyi') {
+                propHtml = `
+                    <g data-interactive-child="true" onclick="triggerRuyiWand(event)" class="cursor-pointer" transform="translate(182, 152) rotate(12)">
+                        <rect x="-12" y="-12" width="68" height="106" rx="14" fill="transparent"/>
+                        <!-- Golden Scepter Handle -->
+                        <path d="M 22 24 C 14 48, 30 66, 20 88" fill="none" stroke="#facc15" stroke-width="9" stroke-linecap="round"/>
+                        <path d="M 22 24 C 14 48, 30 66, 20 88" fill="none" stroke="#b45309" stroke-width="2.5" stroke-linecap="round"/>
+                        <!-- Cloud Ruyi Head with Jade Gem -->
+                        <path d="M 8 24 C 2 8, 22 2, 26 12 C 30 2, 50 8, 42 24 C 36 34, 14 34, 8 24 Z" fill="#facc15" stroke="#b45309" stroke-width="2.5"/>
+                        <ellipse cx="25" cy="19" rx="9" ry="6.5" fill="#10b981" stroke="#fef08a" stroke-width="2"/>
+                        <circle cx="22" cy="17" r="2.2" fill="#d1fae5"/>
+                        <!-- Red Tassel -->
+                        <path d="M 20 88 L 15 100 M 20 88 L 20 102 M 20 88 L 25 100" stroke="#ef4444" stroke-width="2.2" stroke-linecap="round"/>
                     </g>
                 `;
             }
@@ -3595,28 +3628,6 @@
                         <!-- Lucky Red Collar -->
                         <path d="M 24 52 Q 40 58 56 52" fill="none" stroke="#dc2626" stroke-width="4.5" stroke-linecap="round"/>
                         <circle cx="40" cy="57" r="4.5" fill="#facc15" stroke="#b45309" stroke-width="1.5"/>
-                    </g>
-                `;
-            }
-
-            if (state.decor.includes('mini_lion')) {
-                compHtml += `
-                    <g data-interactive-child="true" onclick="petCompanion(event, 'mini_lion')" class="cursor-pointer" transform="translate(114, 232) scale(0.76)">
-                        <rect x="-8" y="-8" width="110" height="104" rx="16" fill="transparent"/>
-                        <ellipse cx="47" cy="86" rx="30" ry="6" fill="rgba(0,0,0,0.22)"/>
-                        <!-- Lion Costume Body -->
-                        <rect x="26" y="54" width="42" height="28" rx="12" fill="#dc2626" stroke="#fde047" stroke-width="2.5"/>
-                        <path d="M 24 78 Q 34 86 47 78 Q 60 86 70 78" fill="none" stroke="#ffffff" stroke-width="6" stroke-linecap="round"/>
-                        <!-- Festive Lion Head -->
-                        <ellipse cx="47" cy="36" rx="28" ry="24" fill="#ef4444" stroke="#facc15" stroke-width="3"/>
-                        <circle cx="24" cy="18" r="9" fill="#fde047" stroke="#b91c1c" stroke-width="2"/>
-                        <circle cx="70" cy="18" r="9" fill="#fde047" stroke="#b91c1c" stroke-width="2"/>
-                        <circle cx="47" cy="10" r="7" fill="#ffffff" stroke="#facc15" stroke-width="2"/>
-                        <!-- Expressive Eyes & Pom-Pom Nose -->
-                        <circle cx="36" cy="34" r="6.5" fill="#ffffff"/><circle cx="36" cy="34" r="3.2" fill="#18181b"/>
-                        <circle cx="58" cy="34" r="6.5" fill="#ffffff"/><circle cx="58" cy="34" r="3.2" fill="#18181b"/>
-                        <ellipse cx="47" cy="43" rx="6" ry="4" fill="#facc15" stroke="#b45309" stroke-width="1.5"/>
-                        <path d="M 24 52 Q 35 60 47 52 Q 59 60 70 52" fill="none" stroke="#ffffff" stroke-width="5.5" stroke-linecap="round"/>
                     </g>
                 `;
             }
@@ -3890,6 +3901,22 @@
             }
         }
 
+        function triggerRuyiWand(event) {
+            if (event) event.stopPropagation();
+            awardStudioWealth(25);
+            triggerHaptic([14, 24, 18]);
+            playYuanbaoBurstSound();
+            spawnFireworks(3);
+            const popups = document.getElementById('blessing-popups');
+            if (popups) {
+                const el = document.createElement('div');
+                el.className = 'absolute left-1/2 top-1/4 max-w-[92%] px-4 py-2 rounded-2xl bg-gradient-to-b from-emerald-400 to-teal-600 text-amber-100 font-extrabold text-xs sm:text-sm shadow-2xl border-2 border-amber-300 text-center z-50 blessing-float-anim';
+                el.textContent = i18n[state.lang].ruyiWandMsg;
+                popups.appendChild(el);
+                setTimeout(() => el.remove(), 1450);
+            }
+        }
+
         function triggerYuanbaoExplosion(isFirstBurst = true) {
             dismissHoldHint();
             if (isFirstBurst) awardStudioWealth(10);
@@ -4003,7 +4030,7 @@
             });
         }
 
-        // --- Interactive Companion Tap (Baby Sheep, Hello Kitty, Cute Cat, Cute Pig, Mini Lion) ---
+        // --- Interactive Companion Tap (Baby Sheep, Hello Kitty, Cute Cat, Cute Pig) ---
         function petCompanion(event, type) {
             if (event) event.stopPropagation();
 
@@ -4012,16 +4039,11 @@
                 baby_sheep: { notes: [880, 1046.5], msg: t.babySheepGreet },
                 kitty: { notes: [987.77, 1174.66], msg: t.kittyGreet },
                 cute_cat: { notes: [783.99, 987.77], msg: t.cuteCatGreet },
-                cute_pig: { notes: [523.25, 659.25], msg: t.cutePigGreet },
-                mini_lion: { notes: [659.25, 880], msg: t.miniLionGreet, drum: true }
+                cute_pig: { notes: [523.25, 659.25], msg: t.cutePigGreet }
             };
             const cfg = companionConfig[type] || companionConfig.baby_sheep;
 
-            triggerHaptic(cfg.drum ? [16, 25, 16] : 10);
-            if (cfg.drum) {
-                playLionDrum(0, 130);
-                playLionDrum(0.16, 150);
-            }
+            triggerHaptic(10);
             playChime(cfg.notes[0], 0.18, 0.12);
             setTimeout(() => playChime(cfg.notes[1], 0.22, 0.12), 110);
 
@@ -4041,17 +4063,19 @@
             const pick = (arr) => arr[Math.floor(Math.random() * arr.length)].id;
             const unlockedOutfits = catalog.outfits.filter(isItemUnlocked);
             const unlockedProps = catalog.props.filter(isItemUnlocked);
+            const unlockedEmotions = catalog.emotions.filter(isItemUnlocked);
+            const unlockedScenes = catalog.scene.filter(isItemUnlocked);
             const hatOnly = catalog.hats.filter(h => h.type !== 'eyewear' && isItemUnlocked(h));
             const eyeOnly = catalog.hats.filter(h => h.type === 'eyewear' && isItemUnlocked(h));
 
             state.outfit = pick(unlockedOutfits);
             state.hat = pick(hatOnly);
             state.eyewear = Math.random() < 0.35 ? pick(eyeOnly) : 'none';
-            state.emotion = pick(catalog.emotions);
+            state.emotion = pick(unlockedEmotions);
             state.prop = Math.random() < 0.45 ? 'hongbao' : pick(unlockedProps);
-            state.scene = pick(catalog.scene);
+            state.scene = pick(unlockedScenes);
             customBannerGreeting = null;
-            const companionIds = ['baby_sheep', 'kitty', 'cute_cat', 'cute_pig', 'mini_lion'];
+            const companionIds = ['baby_sheep', 'kitty', 'cute_cat', 'cute_pig'];
             const selectedCompanions = state.decor.filter(id => companionIds.includes(id));
             const randomBgDecor = catalog.decor
                 .filter(d => !companionIds.includes(d.id) && isItemUnlocked(d) && Math.random() < 0.55)
@@ -4630,7 +4654,7 @@
                         <div class="flex items-center justify-between gap-2 px-2 py-1 rounded-lg text-[10px] ${unlocked ? 'bg-amber-400/15 text-amber-200' : 'bg-red-950/75 text-amber-100/70'}">
                             <span class="truncate font-semibold">${unlocked ? '✅' : '🔒'} ${def.icon} ${name}</span>
                             ${unlocked
-                                ? `<button type="button" onclick="equipSecretItem('${def.tab}', '${def.id}')" class="px-1.5 py-0.5 rounded bg-amber-400 text-red-950 font-extrabold text-[9px] shrink-0 active:scale-95">${t.arcadeEquipNow}</button>`
+                                ? `<button type="button" onclick="equipSecretItem('${def.tab}', '${def.id}', '${def.itemType || ''}')" class="px-1.5 py-0.5 rounded bg-amber-400 text-red-950 font-extrabold text-[9px] shrink-0 active:scale-95">${t.arcadeEquipNow}</button>`
                                 : `<span class="text-[9px] text-amber-200/65 shrink-0">${hint} (${prog})</span>`
                             }
                         </div>
@@ -5584,7 +5608,7 @@
                         return `
                             <div class="w-full flex items-center justify-between gap-2 bg-red-950/80 rounded-xl px-2.5 py-1.5 border border-amber-300/50">
                                 <span class="text-xs font-bold text-amber-200 truncate">${def.icon} ${name}</span>
-                                <button type="button" onclick="equipSecretItem('${def.tab}', '${def.id}')"
+                                <button type="button" onclick="equipSecretItem('${def.tab}', '${def.id}', '${def.itemType || ''}')"
                                     class="px-2.5 py-1 rounded-lg bg-amber-400 hover:bg-amber-300 active:scale-95 transition text-red-950 text-[11px] font-extrabold whitespace-nowrap">
                                     ✨ ${equipTxt}
                                 </button>

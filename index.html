@@ -52,10 +52,6 @@
             }
         }
 
-        body.dock-mode-expanded .dock-options-grid {
-            max-height: min(42dvh, 260px);
-        }
-
         body.dock-mode-collapsed #quick-actions-bar,
         body.dock-mode-collapsed #options-section {
             display: none;
@@ -94,7 +90,7 @@
                 padding-top: 0.375rem;
             }
 
-            body:not(.dock-mode-expanded) .dock-options-grid {
+            .dock-options-grid {
                 max-height: 108px;
             }
         }
@@ -182,8 +178,7 @@
                 padding-bottom: 0;
             }
 
-            .dock-options-grid,
-            body.dock-mode-expanded .dock-options-grid {
+            .dock-options-grid {
                 max-height: none;
                 height: 100%;
             }
@@ -742,7 +737,7 @@
                 class="flex items-center gap-1.5 px-4 py-1 rounded-full bg-red-900/75 hover:bg-red-800/80 active:scale-95 transition border border-amber-400/30 text-[11px] font-semibold text-amber-200/95"
                 aria-label="Toggle wardrobe size">
                 <span class="w-7 h-1 rounded-full bg-amber-300/75"></span>
-                <span id="dock-mode-label">展开</span>
+                <span id="dock-mode-label">全屏看羊</span>
             </button>
         </div>
 
@@ -1009,7 +1004,7 @@
                 toastSaveErr: 'Could not save card. Try again!',
                 toastRandom: 'Lucky Style Randomized!',
                 toastLang: 'Switched to English',
-                toastRecStart: 'Shout "Heng Ong Huat!" (3s)',
+                toastRecStart: 'Shout "Heng! Ong! Huat!" (5s)',
                 toastRecSaved: 'Real Voice Saved! Tap Red Packet 🧧',
                 toastRecErr: 'Mic unavailable — using built-in voice',
                 toastMusicOn: 'CNY Jazz Music On 🎷',
@@ -1029,7 +1024,6 @@
                 spinApply: 'Use Banner',
                 toastBlessingApplied: 'Lucky blessing set on banner! ✨',
                 cardFooter: '2027 Year of the Sheep • Lucky Sheep Studio',
-                dockExpand: 'More',
                 dockFocus: 'Focus',
                 dockShow: 'Edit',
                 cardPreviewTitle: '🧧 Your Greeting Card',
@@ -1068,12 +1062,12 @@
                     scene: '场景',
                     decor: '装饰'
                 },
-                angPowTitle: '兴！旺！发呀！',
+                angPowTitle: 'HENG! ONG! HUAT AH!',
                 toastSaved: '新春贺卡已保存！',
                 toastSaveErr: '保存失败，请再试一次',
                 toastRandom: '已随机生成招财造型！',
                 toastLang: '已切换为中文',
-                toastRecStart: '请大声喊“兴旺发！”(3秒)',
+                toastRecStart: '请大声喊“Heng! Ong! Huat!” (5秒)',
                 toastRecSaved: '真人语音已保存！快点红包 🧧',
                 toastRecErr: '无法使用麦克风，将使用内置语音',
                 toastMusicOn: '已开启新春爵士乐 🎷',
@@ -1093,7 +1087,6 @@
                 spinApply: '设为贺词',
                 toastBlessingApplied: '已将幸运祝福设为顶部贺词！✨',
                 cardFooter: '2027 农历羊年 • 招财羊工坊',
-                dockExpand: '展开',
                 dockFocus: '全屏看羊',
                 dockShow: '装扮',
                 cardPreviewTitle: '🧧 新春贺卡',
@@ -1260,22 +1253,20 @@
             } catch (e) { }
         }
 
-        // --- Mobile Portrait Dock Mode (Standard / Expanded / Collapsed) ---
+        // --- Mobile Portrait Dock Mode (Standard / Stage Focus) ---
         let dockMode = 'standard';
 
         function updateDockModeUI() {
             const labelEl = document.getElementById('dock-mode-label');
             const t = i18n[state.lang];
             if (!labelEl || !t) return;
-            if (dockMode === 'standard') labelEl.textContent = t.dockExpand;
-            else if (dockMode === 'expanded') labelEl.textContent = t.dockFocus;
-            else labelEl.textContent = t.dockShow;
+            labelEl.textContent = dockMode === 'collapsed' ? t.dockShow : t.dockFocus;
         }
 
         function setDockMode(mode) {
-            dockMode = mode;
-            document.body.classList.remove('dock-mode-standard', 'dock-mode-expanded', 'dock-mode-collapsed');
-            document.body.classList.add(`dock-mode-${mode}`);
+            dockMode = mode === 'collapsed' ? 'collapsed' : 'standard';
+            document.body.classList.remove('dock-mode-standard', 'dock-mode-collapsed');
+            document.body.classList.add(`dock-mode-${dockMode}`);
             updateDockModeUI();
             requestAnimationFrame(() => {
                 updateTabsSlider();
@@ -1288,9 +1279,9 @@
         }
 
         function cycleDockMode() {
-            const next = dockMode === 'standard' ? 'expanded' : (dockMode === 'expanded' ? 'collapsed' : 'standard');
+            const next = dockMode === 'collapsed' ? 'standard' : 'collapsed';
             triggerHaptic(10);
-            playChime(next === 'expanded' ? 659.25 : (next === 'collapsed' ? 523.25 : 587.33), 0.12, 0.06);
+            playChime(next === 'collapsed' ? 523.25 : 659.25, 0.12, 0.06);
             setDockMode(next);
         }
 
@@ -1447,6 +1438,7 @@
         let recordedChunks = [];
         let recordedVoiceUrl = null;
         let isRecordingVoice = false;
+        let voiceStopTimer = null;
 
         function updateVoiceButtonUI() {
             const btn = document.getElementById('voice-record-btn');
@@ -1493,6 +1485,8 @@
                     if (e.data && e.data.size > 0) recordedChunks.push(e.data);
                 };
                 mediaRecorder.onstop = () => {
+                    clearTimeout(voiceStopTimer);
+                    voiceStopTimer = null;
                     stream.getTracks().forEach(t => t.stop());
                     isRecordingVoice = false;
                     if (recordedChunks.length > 0) {
@@ -1505,11 +1499,12 @@
                 };
 
                 mediaRecorder.start();
-                setTimeout(() => {
+                clearTimeout(voiceStopTimer);
+                voiceStopTimer = setTimeout(() => {
                     if (mediaRecorder && mediaRecorder.state === 'recording') {
                         mediaRecorder.stop();
                     }
-                }, 3000);
+                }, 5000);
             } catch (err) {
                 isRecordingVoice = false;
                 updateVoiceButtonUI();
@@ -2804,12 +2799,14 @@
             state.scene = pick(catalog.scene);
             customBannerGreeting = null;
             const companionIds = ['baby_sheep', 'kitty', 'cute_cat', 'cute_pig'];
-            state.decor = catalog.decor
-                .filter(d => Math.random() < (companionIds.includes(d.id) ? 0.3 : 0.55))
+            const selectedCompanions = state.decor.filter(id => companionIds.includes(id));
+            const randomBgDecor = catalog.decor
+                .filter(d => !companionIds.includes(d.id) && Math.random() < 0.55)
                 .map(d => d.id);
-            if (state.decor.length === 0) {
-                state.decor = ['lanterns', 'medallion'];
+            if (randomBgDecor.length === 0) {
+                randomBgDecor.push('lanterns', 'medallion');
             }
+            state.decor = [...selectedCompanions, ...randomBgDecor];
 
             playChime(523.25);
             setTimeout(() => playChime(659.25), 80);

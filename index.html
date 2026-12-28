@@ -1426,7 +1426,7 @@
                 diffHell: 'Hell Mode ×1.5',
                 arcadeMissedPacket: '💨 Missed!',
                 treasureBowlMsg: '🏆 Overflowing Treasure Bowl! +RM 888',
-                ruyiWandMsg: '🪄 All Wishes Granted! +RM 888',
+                ongLaiMsg: '🍍 ONG LAI! Fortune Rolling In!',
                 secretLockedPrefix: '🔒 Play 30s Rush to unlock: ',
                 blessings: [
                     '🧧 Gong Xi Fa Cai!',
@@ -1527,7 +1527,7 @@
                 diffHell: '炼狱 ×1.5',
                 arcadeMissedPacket: '💨 漏红包!',
                 treasureBowlMsg: '🏆 聚宝金盆爆财气！RM 888',
-                ruyiWandMsg: '🪄 黄金如意神光！万事如意！',
+                ongLaiMsg: '🍍 旺来！HENG! ONG! HUAT!',
                 secretLockedPrefix: '🔒 玩「抢元宝」解锁：',
                 blessings: [
                     '🧧 恭喜发财，红包拿来！',
@@ -1580,8 +1580,8 @@
                 { id: 'rich', name: 'Rich', nameZh: '财迷眼', icon: '🤑' },
                 { id: 'sleepy', name: 'Sleepy', nameZh: '困倦', icon: '😴' },
                 { id: 'cheeky', name: 'Cheeky', nameZh: '调皮', icon: '😜' },
-                { id: 'fever_eyes', name: 'Fever Fire', nameZh: '狂热燃眼', icon: '🔥', secret: true, unlockKey: 'fever_eyes' },
-                { id: 'diamond_eyes', name: 'Diamond', nameZh: '钻石星眸', icon: '💎', secret: true, unlockKey: 'diamond_eyes' }
+                { id: 'sparkle_cute', name: 'Sparkle', nameZh: '萌萌大眼', icon: '🥺', secret: true, unlockKey: 'sparkle_cute' },
+                { id: 'bliss_smile', name: 'Bliss', nameZh: '甜心笑', icon: '🥰', secret: true, unlockKey: 'bliss_smile' }
             ],
             props: [
                 { id: 'hongbao', name: 'Red Packet', nameZh: '招财红包', icon: '🧧' },
@@ -1591,7 +1591,7 @@
                 { id: 'scroll', name: 'Scroll', nameZh: '大吉卷轴', icon: '📜' },
                 { id: 'fan', name: 'Lucky Fan', nameZh: '团扇', icon: '🪭' },
                 { id: 'treasure_bowl', name: 'Treasure', nameZh: '聚宝金盆', icon: '🏆', secret: true, unlockKey: 'treasure_bowl' },
-                { id: 'jade_ruyi', name: 'Gold Ruyi', nameZh: '黄金如意杖', icon: '🪄', secret: true, unlockKey: 'jade_ruyi' },
+                { id: 'golden_pineapple', name: 'Ong Lai', nameZh: '招财旺来', icon: '🍍', secret: true, unlockKey: 'golden_pineapple' },
                 { id: 'none', name: 'None', nameZh: '无道具', icon: '✨' }
             ],
             wool: [
@@ -1755,8 +1755,8 @@
                 check: (p) => p.feverCount >= 2
             },
             {
-                key: 'fever_eyes', tab: 'emotions', id: 'fever_eyes', icon: '🔥',
-                nameZh: '狂热燃眼', nameEn: 'Fever Fire Eyes',
+                key: 'sparkle_cute', tab: 'emotions', id: 'sparkle_cute', icon: '🥺',
+                nameZh: '萌萌大眼', nameEn: 'Sparkle Cute Eyes',
                 hintZh: '累计触发 3 次财神狂热', hintEn: 'Trigger Fever Time 3 times',
                 progressText: (p) => `${Math.min(3, p.feverCount)}/3`,
                 check: (p) => p.feverCount >= 3
@@ -1769,8 +1769,8 @@
                 check: (p) => p.gamesPlayed >= 5
             },
             {
-                key: 'diamond_eyes', tab: 'emotions', id: 'diamond_eyes', icon: '💎',
-                nameZh: '钻石星眸', nameEn: 'Diamond Eyes',
+                key: 'bliss_smile', tab: 'emotions', id: 'bliss_smile', icon: '🥰',
+                nameZh: '甜心笑', nameEn: 'Bliss Smile',
                 hintZh: '单局得分达到 1,000', hintEn: 'Score 1,000+ in 1 round',
                 progressText: (p) => `${Math.min(1000, p.bestScore)}/1000`,
                 check: (p) => p.bestScore >= 1000
@@ -1790,8 +1790,8 @@
                 check: (p) => p.totalWealth >= 2000
             },
             {
-                key: 'jade_ruyi', tab: 'props', id: 'jade_ruyi', icon: '🪄',
-                nameZh: '黄金如意杖', nameEn: 'Golden Ruyi Scepter',
+                key: 'golden_pineapple', tab: 'props', id: 'golden_pineapple', icon: '🍍',
+                nameZh: '招财旺来金凤梨', nameEn: 'Golden Ong Lai',
                 hintZh: '单局得分达到 1,200', hintEn: 'Score 1,200+ in 1 round',
                 progressText: (p) => `${Math.min(1200, p.bestScore)}/1200`,
                 check: (p) => p.bestScore >= 1200
@@ -3190,27 +3190,37 @@
                     <path d="M 140 138 Q 150 146 160 138" fill="none" stroke="${mouthStroke}" stroke-width="2.5" stroke-linecap="round"/>
                     <path d="M 146 141 Q 150 153 156 141 Z" fill="#fb7185" stroke="#e11d48" stroke-width="1.2"/>
                 `;
-            } else if (state.emotion === 'fever_eyes') {
+            } else if (state.emotion === 'sparkle_cute') {
                 eyesHtml = `
-                    <path d="M 132 106 Q 140 114 137 124 Q 132 128 127 124 Q 124 114 132 106 Z" fill="#f97316" stroke="#dc2626" stroke-width="1.5"/>
-                    <path d="M 132 113 Q 135 118 134 123 Q 132 125 130 123 Q 129 118 132 113 Z" fill="#fef08a"/>
-                    <path d="M 168 106 Q 176 114 173 124 Q 168 128 163 124 Q 160 114 168 106 Z" fill="#f97316" stroke="#dc2626" stroke-width="1.5"/>
-                    <path d="M 168 113 Q 171 118 170 123 Q 168 125 166 123 Q 165 118 168 113 Z" fill="#fef08a"/>
+                    <!-- Left Kawaii Sparkle Eye -->
+                    <circle cx="132" cy="118" r="8.2" fill="#18181b" stroke="${isDarkFace ? '#f8fafc' : 'none'}" stroke-width="1.4"/>
+                    <path d="M 127.5 121.5 Q 132 125.5 136.5 121.5" fill="none" stroke="#fde047" stroke-width="2" stroke-linecap="round" opacity="0.8"/>
+                    <circle cx="129.2" cy="114.6" r="2.9" fill="#ffffff"/>
+                    <circle cx="135.4" cy="120.8" r="1.4" fill="#ffffff"/>
+                    <path d="M 135.5 113.5 L 136.3 115.2 L 138 116 L 136.3 116.8 L 135.5 118.5 L 134.7 116.8 L 133 116 L 134.7 115.2 Z" fill="#fef08a"/>
+                    <!-- Right Kawaii Sparkle Eye -->
+                    <circle cx="168" cy="118" r="8.2" fill="#18181b" stroke="${isDarkFace ? '#f8fafc' : 'none'}" stroke-width="1.4"/>
+                    <path d="M 163.5 121.5 Q 168 125.5 172.5 121.5" fill="none" stroke="#fde047" stroke-width="2" stroke-linecap="round" opacity="0.8"/>
+                    <circle cx="165.2" cy="114.6" r="2.9" fill="#ffffff"/>
+                    <circle cx="171.4" cy="120.8" r="1.4" fill="#ffffff"/>
+                    <path d="M 171.5 113.5 L 172.3 115.2 L 174 116 L 172.3 116.8 L 171.5 118.5 L 170.7 116.8 L 169 116 L 170.7 115.2 Z" fill="#fef08a"/>
                 `;
                 mouthHtml = `
-                    <path d="M 137 137 Q 150 155 163 137 Z" fill="#f43f5e" stroke="${mouthStroke}" stroke-width="2.2" stroke-linejoin="round"/>
-                    <path d="M 143 139 L 157 139" stroke="#ffffff" stroke-width="2.5" stroke-linecap="round"/>
+                    <path d="M 141 139 Q 145.5 145 150 140 Q 154.5 145 159 139" fill="none" stroke="${mouthStroke}" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"/>
                 `;
-            } else if (state.emotion === 'diamond_eyes') {
+            } else if (state.emotion === 'bliss_smile') {
                 eyesHtml = `
-                    <polygon points="132,108 141,118 132,128 123,118" fill="#38bdf8" stroke="#0284c7" stroke-width="1.6"/>
-                    <polygon points="132,112 136,118 132,124 128,118" fill="#e0f2fe"/>
-                    <circle cx="129" cy="114" r="1.8" fill="#ffffff"/>
-                    <polygon points="168,108 177,118 168,128 159,118" fill="#38bdf8" stroke="#0284c7" stroke-width="1.6"/>
-                    <polygon points="168,112 172,118 168,124 164,118" fill="#e0f2fe"/>
-                    <circle cx="165" cy="114" r="1.8" fill="#ffffff"/>
+                    <!-- Soft Curved Joyful Eyes -->
+                    <path d="M 123 119 Q 132 109 141 119" fill="none" stroke="${lineStroke}" stroke-width="3.2" stroke-linecap="round"/>
+                    <path d="M 159 119 Q 168 109 177 119" fill="none" stroke="${lineStroke}" stroke-width="3.2" stroke-linecap="round"/>
+                    <path d="M 122 117 L 119 114 M 178 117 L 181 114" fill="none" stroke="${lineStroke}" stroke-width="2" stroke-linecap="round"/>
+                    <!-- Floating Pink Mini Hearts Beside Cheeks -->
+                    <path d="M 114 127 C 109 123 110 118.5 114 121.2 C 118 118.5 119 123 114 127 Z" fill="#f43f5e" opacity="0.9"/>
+                    <path d="M 186 127 C 181 123 182 118.5 186 121.2 C 190 118.5 191 123 186 127 Z" fill="#f43f5e" opacity="0.9"/>
                 `;
-                mouthHtml = `<path d="M 139 138 Q 150 151 161 138" fill="none" stroke="${mouthStroke}" stroke-width="2.8" stroke-linecap="round"/>`;
+                mouthHtml = `
+                    <path d="M 141 138 Q 150 151 159 138 Q 150 141.5 141 138 Z" fill="#fb7185" stroke="${mouthStroke}" stroke-width="2" stroke-linejoin="round"/>
+                `;
             }
 
             if (eyesEl) eyesEl.innerHTML = eyesHtml;
@@ -3498,19 +3508,32 @@
                         <text x="28" y="42" text-anchor="middle" font-size="14" font-weight="bold" fill="#991b1b" class="chinese-font">宝</text>
                     </g>
                 `;
-            } else if (state.prop === 'jade_ruyi') {
+            } else if (state.prop === 'golden_pineapple') {
                 propHtml = `
-                    <g data-interactive-child="true" onclick="triggerRuyiWand(event)" class="cursor-pointer" transform="translate(182, 152) rotate(12)">
-                        <rect x="-12" y="-12" width="68" height="106" rx="14" fill="transparent"/>
-                        <!-- Golden Scepter Handle -->
-                        <path d="M 22 24 C 14 48, 30 66, 20 88" fill="none" stroke="#facc15" stroke-width="9" stroke-linecap="round"/>
-                        <path d="M 22 24 C 14 48, 30 66, 20 88" fill="none" stroke="#b45309" stroke-width="2.5" stroke-linecap="round"/>
-                        <!-- Cloud Ruyi Head with Jade Gem -->
-                        <path d="M 8 24 C 2 8, 22 2, 26 12 C 30 2, 50 8, 42 24 C 36 34, 14 34, 8 24 Z" fill="#facc15" stroke="#b45309" stroke-width="2.5"/>
-                        <ellipse cx="25" cy="19" rx="9" ry="6.5" fill="#10b981" stroke="#fef08a" stroke-width="2"/>
-                        <circle cx="22" cy="17" r="2.2" fill="#d1fae5"/>
-                        <!-- Red Tassel -->
-                        <path d="M 20 88 L 15 100 M 20 88 L 20 102 M 20 88 L 25 100" stroke="#ef4444" stroke-width="2.2" stroke-linecap="round"/>
+                    <g data-interactive-child="true" onclick="triggerOngLai(event)" class="cursor-pointer" transform="translate(178, 160) rotate(6)">
+                        <rect x="-12" y="-10" width="76" height="94" rx="16" fill="transparent"/>
+                        <!-- Lush Green Leaf Crown -->
+                        <path d="M 26 28 Q 12 14 8 4 Q 18 10 24 20 Z" fill="#16a34a" stroke="#15803d" stroke-width="1.6" stroke-linejoin="round"/>
+                        <path d="M 26 28 Q 40 14 44 4 Q 34 10 28 20 Z" fill="#16a34a" stroke="#15803d" stroke-width="1.6" stroke-linejoin="round"/>
+                        <path d="M 26 28 Q 18 10 26 -2 Q 34 10 26 28 Z" fill="#22c55e" stroke="#15803d" stroke-width="1.6" stroke-linejoin="round"/>
+                        <!-- Chubby Golden Pineapple Body -->
+                        <ellipse cx="26" cy="52" rx="20" ry="23" fill="#facc15" stroke="#b45309" stroke-width="2.6"/>
+                        <!-- Warm Criss-Cross Diamond Lattice -->
+                        <g stroke="#d97706" stroke-width="1.6" stroke-linecap="round" opacity="0.75">
+                            <line x1="12" y1="40" x2="36" y2="66"/>
+                            <line x1="18" y1="32" x2="43" y2="58"/>
+                            <line x1="9" y1="51" x2="27" y2="71"/>
+                            <line x1="40" y1="40" x2="16" y2="66"/>
+                            <line x1="34" y1="32" x2="9" y2="58"/>
+                            <line x1="43" y1="51" x2="25" y2="71"/>
+                        </g>
+                        <!-- Cute Glossy Highlight -->
+                        <ellipse cx="16" cy="43" rx="4" ry="7" transform="rotate(-18 16 43)" fill="#fef9c3" opacity="0.7"/>
+                        <!-- Festive Red Ribbon Bow & Gold Coin Charm -->
+                        <path d="M 14 29 Q 26 34 38 29" fill="none" stroke="#dc2626" stroke-width="4.5" stroke-linecap="round"/>
+                        <ellipse cx="19" cy="29" rx="6.5" ry="4" transform="rotate(-14 19 29)" fill="#ef4444" stroke="#fef08a" stroke-width="1.4"/>
+                        <ellipse cx="33" cy="29" rx="6.5" ry="4" transform="rotate(14 33 29)" fill="#ef4444" stroke="#fef08a" stroke-width="1.4"/>
+                        <circle cx="26" cy="30" r="4.5" fill="#fde047" stroke="#b45309" stroke-width="1.4"/>
                     </g>
                 `;
             }
@@ -3901,7 +3924,7 @@
             }
         }
 
-        function triggerRuyiWand(event) {
+        function triggerOngLai(event) {
             if (event) event.stopPropagation();
             awardStudioWealth(25);
             triggerHaptic([14, 24, 18]);
@@ -3910,8 +3933,8 @@
             const popups = document.getElementById('blessing-popups');
             if (popups) {
                 const el = document.createElement('div');
-                el.className = 'absolute left-1/2 top-1/4 max-w-[92%] px-4 py-2 rounded-2xl bg-gradient-to-b from-emerald-400 to-teal-600 text-amber-100 font-extrabold text-xs sm:text-sm shadow-2xl border-2 border-amber-300 text-center z-50 blessing-float-anim';
-                el.textContent = i18n[state.lang].ruyiWandMsg;
+                el.className = 'absolute left-1/2 top-1/4 max-w-[92%] px-4 py-2 rounded-2xl bg-gradient-to-b from-amber-300 to-yellow-500 text-red-950 font-extrabold text-xs sm:text-sm shadow-2xl border-2 border-white text-center z-50 blessing-float-anim';
+                el.textContent = i18n[state.lang].ongLaiMsg;
                 popups.appendChild(el);
                 setTimeout(() => el.remove(), 1450);
             }
